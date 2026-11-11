@@ -1,0 +1,10 @@
+{
+  "description": "Preview and evaluate a portfolio website layout to see how its design presents your work and personal brand.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

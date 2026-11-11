@@ -1,0 +1,689 @@
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import 'tailwindcss';
+
+@theme inline {
+  --color-canvas: var(--canvas-bg);
+  --color-surface: var(--surface-card);
+  --color-ink: var(--ink-primary);
+  --color-ink-2: var(--ink-secondary);
+  --color-grid: var(--grid-dot);
+  --color-m-blue: var(--marker-blue);
+  --color-m-orange: var(--marker-orange);
+  --color-m-red: var(--marker-red);
+  --color-m-green: var(--marker-green);
+  --color-s-yellow: var(--sticky-yellow);
+  --color-s-orange: var(--sticky-orange);
+  --color-s-blue: var(--sticky-blue);
+  --color-paper-ink: #18181b;
+  --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-hand: 'Caveat', 'Kalam', cursive;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+:root {
+  --canvas-bg: #faf8f5;
+  --surface-card: #ffffff;
+  --ink-primary: #18181b;
+  --ink-secondary: #52525b;
+  --grid-dot: #d4d0c8;
+
+  --marker-blue: #2563eb;
+  --marker-orange: #ea580c;
+  --marker-red: #e11d48;
+  --marker-green: #16a34a;
+  --sticky-yellow: #fef08a;
+  --sticky-orange: #fed7aa;
+  --sticky-blue: #bae6fd;
+
+  --cork: #c99d6c;
+  --cork-dark: #a37548;
+  --cork-light: #e2c196;
+  --frame: #6b4423;
+  --manila: #ecd29e;
+  --manila-edge: #d6b46f;
+  --kraft: #cfa877;
+  --rule-blue: rgba(59, 130, 246, 0.28);
+  --rule-red: rgba(225, 29, 72, 0.45);
+}
+
+[data-theme='blueprint'],
+[data-zone='digital'] {
+  --canvas-bg: #0b253c;
+  --surface-card: #10314e;
+  --ink-primary: #e0f2fe;
+  --ink-secondary: #7dd3fc;
+  --grid-dot: rgba(125, 211, 252, 0.18);
+  --marker-red: #5eead4;
+  --marker-orange: #fb923c;
+  --marker-green: #4ade80;
+
+  --cork: #133a5b;
+  --cork-dark: #0b2740;
+  --cork-light: #1f5482;
+  --frame: #7dd3fc;
+  --manila: #174468;
+  --manila-edge: #0f3352;
+  --kraft: #1d4e78;
+  --rule-blue: rgba(125, 211, 252, 0.22);
+  --rule-red: rgba(251, 113, 133, 0.5);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background: var(--canvas-bg);
+    color: var(--ink-primary);
+    font-family: var(--font-display);
+    -webkit-font-smoothing: antialiased;
+    transition:
+      background-color 0.35s ease,
+      color 0.35s ease;
+  }
+  ::selection {
+    background: var(--sticky-yellow);
+    color: #18181b;
+  }
+}
+
+@layer components {
+  /* Background patterns: painted on ::before so they sit behind content but above the canvas colour. */
+  .pattern {
+    position: relative;
+    isolation: isolate;
+    background-color: var(--canvas-bg);
+    transition: background-color 0.35s ease;
+  }
+  .pattern::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  /* Page-level pattern: a viewport-sized fixed layer whose offset tracks scroll (--sy),
+     instead of one huge full-document layer that is expensive to rasterise. */
+  .pattern-page::before {
+    position: fixed;
+    background-position: 0 calc(var(--sy, 0) * -1px);
+    -webkit-mask-position: 0 calc(var(--sy, 0) * -1px);
+    mask-position: 0 calc(var(--sy, 0) * -1px);
+  }
+  .pat-dots::before {
+    background-image: radial-gradient(var(--grid-dot) 1.2px, transparent 1.5px);
+    background-size: 22px 22px;
+  }
+  .pat-grid::before {
+    background-image:
+      linear-gradient(var(--grid-dot) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-dot) 1px, transparent 1px),
+      linear-gradient(color-mix(in srgb, var(--grid-dot) 45%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in srgb, var(--grid-dot) 45%, transparent) 1px, transparent 1px);
+    background-size:
+      110px 110px,
+      110px 110px,
+      22px 22px,
+      22px 22px;
+  }
+  .pat-lined::before {
+    background-image:
+      linear-gradient(
+        90deg,
+        transparent 71px,
+        color-mix(in srgb, var(--marker-red) 45%, transparent) 71px,
+        color-mix(in srgb, var(--marker-red) 45%, transparent) 73px,
+        transparent 73px
+      ),
+      linear-gradient(transparent 31px, var(--grid-dot) 31px);
+    background-size:
+      100% 100%,
+      100% 32px;
+  }
+  .pat-cross::before,
+  .pat-iso::before {
+    background-color: var(--grid-dot);
+    -webkit-mask-repeat: repeat;
+    mask-repeat: repeat;
+  }
+  .pat-cross::before {
+    --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M22 16v12M16 22h12' stroke='black' stroke-width='1.6'/%3E%3C/svg%3E");
+    -webkit-mask-image: var(--m);
+    mask-image: var(--m);
+    -webkit-mask-size: 44px 44px;
+    mask-size: 44px 44px;
+  }
+  .pat-iso::before {
+    --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='32.33'%3E%3Cpath d='M0 0L56 32.33M56 0L0 32.33M0 0V32.33M28 0V32.33' stroke='black' stroke-width='1' fill='none'/%3E%3C/svg%3E");
+    -webkit-mask-image: var(--m);
+    mask-image: var(--m);
+    -webkit-mask-size: 56px 32.33px;
+    mask-size: 56px 32.33px;
+    opacity: 0.8;
+  }
+  .pat-plain::before {
+    background-image: radial-gradient(
+      ellipse at 50% 0%,
+      color-mix(in srgb, var(--grid-dot) 35%, transparent),
+      transparent 70%
+    );
+  }
+
+  .paper {
+    position: relative;
+    background: var(--surface-card);
+    border: 2px solid var(--ink-primary);
+    box-shadow: 4px 4px 0 var(--ink-primary);
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.15s ease,
+      background-color 0.35s ease;
+  }
+
+  .btn-ink {
+    border: 2px solid var(--ink-primary);
+    box-shadow: 3px 3px 0 var(--ink-primary);
+    transition:
+      transform 0.12s ease,
+      box-shadow 0.12s ease;
+  }
+  .btn-ink:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 var(--ink-primary);
+  }
+  .btn-ink:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--ink-primary);
+  }
+
+  .tape {
+    position: absolute;
+    width: 92px;
+    height: 26px;
+    background: rgba(254, 240, 138, 0.65);
+    border-left: 1px dashed rgba(24, 24, 27, 0.15);
+    border-right: 1px dashed rgba(24, 24, 27, 0.15);
+    box-shadow: 0 1px 0 rgba(24, 24, 27, 0.06);
+    pointer-events: none;
+  }
+
+  .sticky-note {
+    color: #18181b;
+    border: 2px solid #18181b;
+    box-shadow: 4px 4px 0 #18181b;
+  }
+
+  .marker-underline {
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-image: linear-gradient(
+      transparent 62%,
+      color-mix(in srgb, var(--marker-orange) 38%, transparent) 62%,
+      color-mix(in srgb, var(--marker-orange) 38%, transparent) 92%,
+      transparent 92%
+    );
+  }
+}
+
+
+@layer components {
+  /* ---------- Cork board ---------- */
+  .cork {
+    background-color: var(--cork);
+    background-image:
+      radial-gradient(var(--cork-dark) 0.9px, transparent 1.5px),
+      radial-gradient(var(--cork-light) 0.9px, transparent 1.5px),
+      radial-gradient(var(--cork-dark) 0.6px, transparent 1.1px);
+    background-size:
+      7px 7px,
+      11px 11px,
+      5px 5px;
+    background-position:
+      0 0,
+      3px 5px,
+      2px 1px;
+  }
+
+  /* ---------- Tapes ---------- */
+  .tape-masking,
+  .tape-duct,
+  .tape-washi-red,
+  .tape-washi-blue,
+  .tape-washi-green {
+    width: 96px;
+    height: 26px;
+    /* Only the short ends are torn; long edges stay straight so the strip reads as one solid piece. */
+    clip-path: polygon(3% 0, 97% 0, 100% 25%, 97% 50%, 100% 75%, 97% 100%, 3% 100%, 0 75%, 3% 50%, 0 25%);
+  }
+  .tape-masking {
+    background: rgba(240, 226, 180, 0.82);
+  }
+  .tape-duct {
+    background: linear-gradient(#c9cdd3, #a3a9b1);
+  }
+  .tape-washi-red {
+    background: repeating-linear-gradient(-45deg, rgba(225, 29, 72, 0.7) 0 6px, rgba(255, 241, 242, 0.85) 6px 12px);
+  }
+  .tape-washi-blue {
+    background:
+      radial-gradient(rgba(255, 255, 255, 0.9) 2px, transparent 2.5px) 0 0 / 10px 10px,
+      rgba(37, 99, 235, 0.65);
+  }
+  .tape-washi-green {
+    background:
+      repeating-linear-gradient(90deg, rgba(22, 163, 74, 0.7) 0 4px, transparent 4px 10px),
+      rgba(220, 252, 231, 0.85);
+  }
+
+  /* ---------- Papers ---------- */
+  .index-card {
+    background-color: var(--surface-card);
+    background-image:
+      linear-gradient(transparent 38px, var(--rule-red) 38px, var(--rule-red) 40px, transparent 40px),
+      repeating-linear-gradient(transparent 0 23px, var(--rule-blue) 23px 24px);
+    background-position:
+      0 0,
+      0 40px;
+    border: 2px solid var(--ink-primary);
+    box-shadow: 3px 3px 0 var(--ink-primary);
+  }
+  .graph-sheet {
+    background-color: var(--surface-card);
+    background-image:
+      linear-gradient(var(--rule-blue) 1px, transparent 1px),
+      linear-gradient(90deg, var(--rule-blue) 1px, transparent 1px);
+    background-size: 18px 18px;
+    border: 2px solid var(--ink-primary);
+    box-shadow: 4px 4px 0 var(--ink-primary);
+  }
+  /* Open hardcover sketchbook spread */
+  .sketchbook {
+    background: #2b2420;
+    padding: 12px;
+    border-radius: 10px;
+    border: 2px solid #18181b;
+    box-shadow: 6px 7px 0 var(--ink-primary);
+  }
+  .sb-page {
+    background-color: #fbf7ee;
+  }
+  .sb-left {
+    border-radius: 4px 2px 2px 4px;
+    background-image: linear-gradient(90deg, transparent 82%, rgba(60, 40, 20, 0.16));
+  }
+  .sb-right {
+    border-radius: 2px 4px 4px 2px;
+    background-image: linear-gradient(270deg, transparent 82%, rgba(60, 40, 20, 0.16));
+  }
+  @media (max-width: 767px) {
+    .sb-left {
+      background-image: linear-gradient(180deg, transparent 90%, rgba(60, 40, 20, 0.14));
+    }
+    .sb-right {
+      background-image: linear-gradient(0deg, transparent 90%, rgba(60, 40, 20, 0.14));
+    }
+  }
+
+  .notebook {
+    background-color: var(--surface-card);
+    background-image:
+      linear-gradient(90deg, transparent 52px, var(--rule-red) 52px, var(--rule-red) 54px, transparent 54px),
+      repeating-linear-gradient(transparent 0 31px, var(--rule-blue) 31px 32px);
+    border: 2px solid var(--ink-primary);
+    border-bottom: 0;
+    /* Torn bottom edge */
+    -webkit-mask:
+      linear-gradient(#000 0 0) top / 100% calc(100% - 10px) no-repeat,
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 18px 10px repeat-x;
+    mask:
+      linear-gradient(#000 0 0) top / 100% calc(100% - 10px) no-repeat,
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 18px 10px repeat-x;
+  }
+  .folder {
+    background: var(--manila);
+    border: 2px solid var(--ink-primary);
+    box-shadow: 4px 4px 0 var(--ink-primary);
+  }
+  .folder-tab {
+    background: var(--manila);
+    border: 2px solid var(--ink-primary);
+    border-bottom: 0;
+    border-radius: 10px 10px 0 0;
+  }
+  .kraft {
+    background-color: var(--kraft);
+  }
+
+  /* ---------- Airmail envelope ---------- */
+  .airmail {
+    padding: 10px;
+    background: repeating-linear-gradient(
+      -45deg,
+      #e11d48 0 14px,
+      var(--surface-card) 14px 24px,
+      #2563eb 24px 38px,
+      var(--surface-card) 38px 48px
+    );
+    border: 2px solid var(--ink-primary);
+    box-shadow: 4px 4px 0 var(--ink-primary);
+  }
+
+  /* Perforated postage stamp edge */
+  .postage {
+    padding: 6px;
+    background: #fdfbf7;
+    -webkit-mask:
+      radial-gradient(3.2px at 3.5px 3.5px, #0000 97%, #000) -3.5px -3.5px / 9px 9px round,
+      linear-gradient(#000 0 0) 6px 6px / calc(100% - 12px) calc(100% - 12px) no-repeat;
+    mask:
+      radial-gradient(3.2px at 3.5px 3.5px, #0000 97%, #000) -3.5px -3.5px / 9px 9px round,
+      linear-gradient(#000 0 0) 6px 6px / calc(100% - 12px) calc(100% - 12px) no-repeat;
+  }
+
+  .ruler {
+    background:
+      repeating-linear-gradient(90deg, #18181b 0 1.5px, transparent 1.5px 50px) 0 0 / 100% 13px no-repeat,
+      repeating-linear-gradient(90deg, #18181b 0 1px, transparent 1px 10px) 0 0 / 100% 7px no-repeat,
+      #f3dfb4;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Blueprint mode = digital engineering workspace.
+   Physical craft props disappear, papers become HUD panels, handwriting
+   becomes mono code comments, and everything snaps square to the grid.
+   ========================================================================== */
+.digital-only:not(:is(:is([data-theme='blueprint'], [data-zone='digital']) *, [data-zone='digital'] *)) {
+  display: none !important;
+}
+
+@layer components {
+  :is([data-theme='blueprint'], [data-zone='digital']) .craft {
+    display: none !important;
+  }
+
+  /* Nothing is tilted in the digital space. */
+  :is([data-theme='blueprint'], [data-zone='digital']) main *,
+  :is([data-theme='blueprint'], [data-zone='digital']) main,
+  [data-zone='digital'] * {
+    rotate: none !important;
+  }
+
+  :is([data-theme='blueprint'], [data-zone='digital']) :is(.paper, .index-card, .graph-sheet, .notebook, .folder, .sketchbook, .airmail, .polaroid) {
+    background: color-mix(in srgb, var(--surface-card) 80%, transparent) !important;
+    border: 1px solid rgba(125, 211, 252, 0.4) !important;
+    border-radius: 2px;
+    box-shadow:
+      inset 0 0 0 1px rgba(125, 211, 252, 0.04),
+      0 0 32px rgba(56, 189, 248, 0.07) !important;
+    -webkit-mask: none !important;
+    mask: none !important;
+  }
+  /* HUD corner brackets */
+  :is([data-theme='blueprint'], [data-zone='digital']) :is(.paper, .index-card, .graph-sheet, .notebook, .folder, .sketchbook, .airmail, .polaroid)::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    pointer-events: none;
+    --c: #7dd3fc;
+    background:
+      linear-gradient(var(--c) 0 0) 0 0 / 14px 2px,
+      linear-gradient(var(--c) 0 0) 0 0 / 2px 14px,
+      linear-gradient(var(--c) 0 0) 100% 0 / 14px 2px,
+      linear-gradient(var(--c) 0 0) 100% 0 / 2px 14px,
+      linear-gradient(var(--c) 0 0) 0 100% / 14px 2px,
+      linear-gradient(var(--c) 0 0) 0 100% / 2px 14px,
+      linear-gradient(var(--c) 0 0) 100% 100% / 14px 2px,
+      linear-gradient(var(--c) 0 0) 100% 100% / 2px 14px;
+    background-repeat: no-repeat;
+  }
+  /* Nested panels (sheet inside a folder) don't need a second frame. */
+  :is([data-theme='blueprint'], [data-zone='digital']) .folder .paper {
+    background: transparent !important;
+    border-color: rgba(125, 211, 252, 0.18) !important;
+    box-shadow: none !important;
+  }
+  :is([data-theme='blueprint'], [data-zone='digital']) .folder .paper::after {
+    display: none;
+  }
+  :is([data-theme='blueprint'], [data-zone='digital']) .airmail {
+    padding: 0;
+  }
+  :is([data-theme='blueprint'], [data-zone='digital']) .airmail > div {
+    border: 0 !important;
+    background: transparent !important;
+  }
+  :is([data-theme='blueprint'], [data-zone='digital']) .notebook-wrap {
+    filter: none !important;
+  }
+  :is([data-theme='blueprint'], [data-zone='digital']) .sketchbook {
+    padding-top: 2rem;
+  }
+
+  :is([data-theme='blueprint'], [data-zone='digital']) .folder-tab {
+    background: color-mix(in srgb, var(--surface-card) 90%, transparent);
+    border: 1px solid rgba(125, 211, 252, 0.4);
+    border-bottom: 0;
+    border-radius: 0;
+    color: var(--ink-secondary);
+  }
+
+  :is([data-theme='blueprint'], [data-zone='digital']) .sketch-box {
+    border-radius: 0 !important;
+    border-width: 1px !important;
+    border-color: rgba(125, 211, 252, 0.5) !important;
+  }
+
+  /* Push pins become connection nodes. */
+  :is([data-theme='blueprint'], [data-zone='digital']) .pushpin > span {
+    border-radius: 2px !important;
+    border: 1px solid #7dd3fc !important;
+    background: #0b253c !important;
+    box-shadow: 0 0 8px rgba(125, 211, 252, 0.7) !important;
+  }
+  :is([data-theme='blueprint'], [data-zone='digital']) .pushpin > span::after {
+    content: '';
+    position: absolute;
+    inset: 30%;
+    background: #7dd3fc;
+  }
+
+  /* Handwriting becomes mono code comments. */
+  :is([data-theme='blueprint'], [data-zone='digital']) .font-hand {
+    font-family: var(--font-mono);
+    font-size-adjust: 0.32;
+    letter-spacing: 0.02em;
+  }
+  :is([data-theme='blueprint'], [data-zone='digital']) p.font-hand::before,
+  :is([data-theme='blueprint'], [data-zone='digital']) span.font-hand::before {
+    content: '// ';
+    opacity: 0.55;
+  }
+
+  :is([data-theme='blueprint'], [data-zone='digital']) .tape-masking {
+    background: rgba(125, 211, 252, 0.08) !important;
+    border: 1px solid rgba(125, 211, 252, 0.45);
+    clip-path: none !important;
+    color: var(--ink-secondary) !important;
+  }
+
+  :is([data-theme='blueprint'], [data-zone='digital']) .marker-underline {
+    background-image: linear-gradient(transparent 90%, var(--ink-secondary) 90%, var(--ink-secondary) 96%, transparent 96%);
+    text-shadow: 0 0 28px rgba(125, 211, 252, 0.35);
+  }
+
+  :is([data-theme='blueprint'], [data-zone='digital']) .btn-ink {
+    border-width: 1px;
+    border-color: var(--ink-secondary);
+    border-radius: 2px;
+    box-shadow: 0 0 0 0 transparent;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  :is([data-theme='blueprint'], [data-zone='digital']) .btn-ink:hover {
+    transform: none;
+    box-shadow: 0 0 18px rgba(125, 211, 252, 0.35);
+  }
+  :is([data-theme='blueprint'], [data-zone='digital']) .btn-ink:active {
+    transform: none;
+  }
+
+  /* Sticky notes become HUD annotations. */
+  :is([data-theme='blueprint'], [data-zone='digital']) .sticky-note,
+  :is([data-theme='blueprint'], [data-zone='digital']) .sticky-note * {
+    color: var(--ink-primary) !important;
+  }
+  :is([data-theme='blueprint'], [data-zone='digital']) .sticky-note {
+    background: rgba(125, 211, 252, 0.08) !important;
+    border: 1px solid rgba(125, 211, 252, 0.55) !important;
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.12) !important;
+    backdrop-filter: blur(4px);
+  }
+
+  /* Photo becomes a scan frame. */
+  :is([data-theme='blueprint'], [data-zone='digital']) .polaroid > div {
+    border: 1px solid rgba(125, 211, 252, 0.4) !important;
+  }
+  :is([data-theme='blueprint'], [data-zone='digital']) .polaroid figcaption {
+    color: var(--ink-secondary) !important;
+  }
+  :is([data-theme='blueprint'], [data-zone='digital']) .photo-ph {
+    background: #0b2a45 !important;
+    color: #7dd3fc !important;
+  }
+  :is([data-theme='blueprint'], [data-zone='digital']) .photo-ph :is(circle, path) {
+    fill: rgba(125, 211, 252, 0.1) !important;
+  }
+  :is([data-theme='blueprint'], [data-zone='digital']) .photo-ph > span {
+    background: #0b2a45 !important;
+  }
+  :is([data-theme='blueprint'], [data-zone='digital']) img {
+    filter: grayscale(1) contrast(1.1) sepia(0.3) hue-rotate(160deg) saturate(2);
+  }
+
+  :is([data-theme='blueprint'], [data-zone='digital']) .stamp > span {
+    border-width: 1px;
+    background: transparent;
+  }
+
+  /* Postage stamp becomes an ID chip. */
+  :is([data-theme='blueprint'], [data-zone='digital']) .postage {
+    -webkit-mask: none !important;
+    mask: none !important;
+    background: transparent !important;
+    border: 1px solid rgba(125, 211, 252, 0.5);
+    filter: none !important;
+  }
+  :is([data-theme='blueprint'], [data-zone='digital']) .postage > div {
+    background: transparent !important;
+    border-color: transparent !important;
+  }
+  :is([data-theme='blueprint'], [data-zone='digital']) .postage p {
+    color: var(--ink-secondary) !important;
+  }
+
+  :is([data-theme='blueprint'], [data-zone='digital']) .ruler {
+    background:
+      repeating-linear-gradient(90deg, var(--ink-secondary) 0 1px, transparent 1px 50px) 0 0 / 100% 13px no-repeat,
+      repeating-linear-gradient(90deg, rgba(125, 211, 252, 0.45) 0 1px, transparent 1px 10px) 0 0 / 100% 7px no-repeat,
+      transparent;
+    border: 1px solid rgba(125, 211, 252, 0.4);
+  }
+  :is([data-theme='blueprint'], [data-zone='digital']) .ruler span {
+    color: var(--ink-secondary);
+  }
+}
+
+@layer components {
+  :is([data-theme='blueprint'], [data-zone='digital']) .sketchbook {
+    padding: 0 !important;
+  }
+  :is([data-theme='blueprint'], [data-zone='digital']) .sb-page {
+    background: transparent !important;
+  }
+  :is([data-theme='blueprint'], [data-zone='digital']) .sb-right {
+    border-left: 1px solid rgba(125, 211, 252, 0.25);
+  }
+  :is([data-theme='blueprint'], [data-zone='digital']) .sb-page :is(.text-\[\#27272a\], .text-\[\#3f3f46\], .text-\[\#52525b\]) {
+    color: var(--ink-primary) !important;
+  }
+  :is([data-theme='blueprint'], [data-zone='digital']) .sb-page .text-\[\#e11d48\] {
+    color: var(--marker-red) !important;
+  }
+  :is([data-theme='blueprint'], [data-zone='digital']) .sb-page .border-\[\#27272a\] {
+    border-color: rgba(125, 211, 252, 0.5) !important;
+  }
+}
+
+@layer components {
+  /* Journey board in the digital workspace: a gridded HUD panel with a cyan signal line. */
+  :is([data-theme='blueprint'], [data-zone='digital']) .journey-board {
+    background-color: color-mix(in srgb, var(--surface-card) 75%, transparent) !important;
+    background-image:
+      linear-gradient(rgba(125, 211, 252, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(125, 211, 252, 0.08) 1px, transparent 1px) !important;
+    background-size: 24px 24px !important;
+    border: 1px solid rgba(125, 211, 252, 0.45) !important;
+    box-shadow: 0 0 40px rgba(56, 189, 248, 0.08) !important;
+  }
+  :is([data-theme='blueprint'], [data-zone='digital']) .journey-string path {
+    stroke: #7dd3fc;
+    stroke-dasharray: none;
+    filter: drop-shadow(0 0 3px #7dd3fc);
+  }
+  :is([data-theme='blueprint'], [data-zone='digital']) .polaroid figcaption span {
+    color: var(--ink-primary) !important;
+  }
+  :is([data-theme='blueprint'], [data-zone='digital']) .polaroid figcaption span:first-child {
+    color: var(--marker-red) !important;
+  }
+}
+
+/* Hybrid mode: whole sections switch to the digital workspace, framed as a dark band with torn paper edges. */
+.zone-digital {
+  position: relative;
+  margin: 24px 0;
+  padding: 20px 0;
+  color: var(--ink-primary);
+  background-color: var(--canvas-bg);
+  background-image:
+    linear-gradient(rgba(125, 211, 252, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(125, 211, 252, 0.08) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.zone-digital::before,
+.zone-digital::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 12px;
+  background: #faf8f5;
+  pointer-events: none;
+  z-index: 1;
+}
+.zone-digital::before {
+  top: -1px;
+  -webkit-mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 20px 100% repeat-x;
+  mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 20px 100% repeat-x;
+}
+.zone-digital::after {
+  bottom: -1px;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 20px 100% repeat-x;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 20px 100% repeat-x;
+}
+.zone-label {
+  position: absolute;
+  top: 22px;
+  right: 20px;
+  z-index: 2;
+}
