@@ -1,9 +1,28 @@
-import type { Project } from './components/Schematic'
+export type Block = { label: string; sub: string; kind: 'io' | 'human' | 'ai' | 'store' }
+export type Project = {
+  id: string
+  name: string
+  /** "Name — what it does": under 6 words after the dash. */
+  tagline: string
+  year: string
+  role: string
+  summary: string
+  outcome: string
+  status: 'DEPLOYED' | 'IN BETA'
+  /** Exactly one project is featured: it gets the feature colour on the homepage. */
+  featured?: boolean
+  blocks: Block[]
+  spec: [string, string][]
+  ports: string[]
+  stack: string[]
+  note: string
+}
 
 export const PROJECTS: Project[] = [
   {
     id: 'SCH_01',
     name: 'Ledgerline',
+    tagline: 'invoices that reconcile themselves',
     year: '2025',
     role: 'Lead engineer',
     summary:
@@ -31,6 +50,7 @@ export const PROJECTS: Project[] = [
   {
     id: 'SCH_02',
     name: 'Fieldnote',
+    tagline: 'surveys that survive no signal',
     year: '2024',
     role: 'Solo build',
     summary:
@@ -58,6 +78,8 @@ export const PROJECTS: Project[] = [
   {
     id: 'SCH_03',
     name: 'Patchbay',
+    tagline: 'AI drafts reviews, engineers sign',
+    featured: true,
     year: '2025',
     role: 'Founding engineer',
     summary:
@@ -102,6 +124,9 @@ export const PROFILE = {
   photoCaption: 'me, mid-sketch',
   location: 'Lisbon, PT · UTC+0',
   email: 'hello@alexrivera.dev',
+  /** Link to your CV (PDF). Shown as the "Download CV" pill in the hero. */
+  cv: '#',
+  available: 'Available from Aug 2025',
   years: 9,
   shipped: '40+',
   languages: ['English', 'Portuguese', 'Spanish'],
@@ -250,4 +275,15 @@ export const JOURNEY: JourneyItem[] = [
   { year: '2023', title: 'Went independent', text: 'Studio Rivera opens its doors in Lisbon.', kind: 'photo', x: 27, y: 50, w: 20, rot: 3 },
   { year: '2024', title: 'Fieldnote ships', text: 'Offline-first app used by 640 researchers.', kind: 'card', x: 52, y: 59, w: 20, rot: -1.5 },
   { year: '2025', title: 'Right now', text: 'Patchbay in beta, and open for new work.', kind: 'photo', x: 77, y: 53, w: 19, rot: 4 },
+]
+
+/** Tech strip under the hero: 6–8 tool names, text only. */
+export const TECH = ['TypeScript', 'React', 'Node.js', 'Go', 'Postgres', 'Redis', 'AWS', 'Claude']
+
+/** "How I work". Exactly one step is the AI step; it gets the accent highlight. */
+export const STEPS = [
+  { n: '01', title: 'Vision', who: 'HUMAN', body: 'Talk to the people involved, sketch the problem on paper, decide what not to build.' },
+  { n: '02', title: 'Blocks', who: 'HUMAN', body: 'Split the system into small, testable blocks with clear inputs and outputs.' },
+  { n: '03', title: 'Hyperboost', who: 'AI + HUMAN', body: 'AI drafts code, tests and refactors at speed. I review every line it writes.', ai: true },
+  { n: '04', title: 'Ship', who: 'HUMAN SIGN-OFF', body: 'Measure, document and deploy. Nothing goes live without my sign-off.' },
 ]

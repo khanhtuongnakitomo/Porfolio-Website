@@ -1,11 +1,15 @@
 import type { AnchorHTMLAttributes, MouseEvent, ReactNode } from 'react'
 
-/** Tiny hash router: #/projects, #/skills, ... Works on any static host without rewrites. */
-export const PATHS = ['/', '/projects', '/skills', '/credentials', '/experience'] as const
+/** Tiny hash router: #/work, #/about, ... Works on any static host without rewrites. */
+export const PATHS = ['/', '/work', '/about', '/skills', '/credentials'] as const
 export type Path = (typeof PATHS)[number]
 
+/** Old routes from the previous design keep working. */
+const REDIRECTS: Record<string, Path> = { '/projects': '/work', '/experience': '/about' }
+
 export function readPath(): Path {
-  const p = window.location.hash.replace(/^#/, '') || '/'
+  const raw = window.location.hash.replace(/^#/, '') || '/'
+  const p = REDIRECTS[raw] ?? raw
   return (PATHS as readonly string[]).includes(p) ? (p as Path) : '/'
 }
 
@@ -45,7 +49,7 @@ export function Link({
       href={`#${to}`}
       onClick={(e: MouseEvent<HTMLAnchorElement>) => {
         onClick?.(e)
-        if (e.metaKey || e.ctrlKey || e.shiftKey) return
+        if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return
         e.preventDefault()
         go(to, section)
       }}
