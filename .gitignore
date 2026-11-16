@@ -19,3 +19,15 @@ logs/
 # beside it.
 /.plugins/
 /.opencode-skills/
+
+# Personal Claude Code settings
+.claude/settings.local.json
+
+# Site check output (pnpm check)
+.quality/
+
+# Machine-specific MCP config (holds a local path)
+.mcp.json
+
+# Review-mode comments made on localhost (src/dev/review.tsx)
+design/review-comments.json

@@ -1,10 +1,11 @@
 {
-  "description": "Preview and evaluate a portfolio website layout to see how its design presents your work and personal brand.",
+  "description": "Alex Rivera builds web and mobile products for small teams. Projects, achievements and contact details.",
   "robots": {
     "index": false
   },
   "accessibility": {
     "addBypassLinks": false,
     "ignoreReducedMotion": false
-  }
+  },
+  "title": "Alex Rivera, full-stack product engineer"
 }

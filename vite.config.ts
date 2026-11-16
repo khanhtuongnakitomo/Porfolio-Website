@@ -5,6 +5,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 import siteConfiguration from './.figma/make/site.json'
+import { reviewPlugin } from './scripts/review-plugin'
 
 
 // Vite config — https://vitejs.dev/config/
@@ -26,6 +27,7 @@ react(),
       figmaReactRefreshBoundaryFallback(),
       figmaMakeKitPlugin({ storiesGlob: '/src/**/*.stories.{ts,tsx,js,jsx}' }),
       figmaLinkedPackageSourcemaps(),
+      reviewPlugin(path.resolve(__dirname, 'design/review-comments.json')),
     ],
     resolve: {
       alias: {
@@ -39,6 +41,10 @@ react(),
       watch: {
         ignored: [
           '**/.figma/**',
+          // Design files, review comments and check output: not app source (also avoids the
+          // Windows EBUSY crash when a big file is written into a watched folder).
+          '**/design/**',
+          '**/.quality/**',
 ],
       },
     },

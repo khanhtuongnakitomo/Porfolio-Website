@@ -60,14 +60,16 @@
   --accent-top: #c4ff94;
   --accent-edge: #5fb42e;
   --on-accent: #1a1a1a;
-  --feature: #5a35f0;
-  --feature-top: #8a6bff;
+  /* Feature: vermilion, like an old disk label. Purple read as a generic AI-tool colour. */
+  --feature: #c43d18;
+  --feature-top: #e2643d;
   --on-feature: #f4f4f4;
 }
 
 /* ---------- §18.3 SK2 Night Studio (dark) ---------- */
-@media (prefers-color-scheme: dark) {
-  :root[data-style='studio']:not([data-palette]) {
+/* Set by the light-bulb knob (src/theme.ts), not the OS directly. */
+:root[data-style='studio'][data-theme='dark']:not([data-palette]) {
+  & {
     --canvas: #171716;
     --surface: #1f1f1d;
     --line: #2c2c2a;
@@ -97,24 +99,22 @@
     --accent-top: #c8ff9c;
     --accent-edge: #4f9a22;
     --on-accent: #121211;
-    --feature: #6840ff;
-    --feature-top: #9277ff;
+    --feature: #d2492a;
+    --feature-top: #ea7350;
   }
 }
 
-/* ---------- Canvas grain (§18.4): two offset dot layers + a soft top-left glow ---------- */
+/* ---------- Canvas grain (§18.4): two offset dot layers, no glow ---------- */
 :root[data-style='studio'] {
-  scroll-padding-top: 120px;
+  scroll-padding-top: 24px;
 }
 :root[data-style='studio'] body {
   background-color: var(--canvas);
   background-image:
     radial-gradient(circle at 1px 1px, var(--grain-dot) 1px, transparent 1.5px),
-    radial-gradient(circle at 1px 1px, var(--grain-dot) 1px, transparent 1.5px),
-    radial-gradient(ellipse 70% 50% at 0% 0%, var(--emboss), transparent 70%);
-  background-size: 5px 5px, 7px 7px, 100% 100%;
-  background-position: 0 0, 2px 3px, 0 0;
-  background-attachment: fixed;
+    radial-gradient(circle at 1px 1px, var(--grain-dot) 1px, transparent 1.5px);
+  background-size: 5px 5px, 7px 7px;
+  background-position: 0 0, 2px 3px;
 }
 
 /* ---------- Type stays flat: section heads get only a 2px emboss (§18.6) ---------- */
@@ -125,7 +125,7 @@
 /* ==========================================================================
    Keys (§18.5 .sk-key): nav links, buttons, chord keys
    ========================================================================== */
-:root[data-style='studio'] :is(.pill, .nav-keys a, .sk-chord__key, .sk-run) {
+:root[data-style='studio'] :is(.pill, .nav-keys :is(a, button)) {
   background: linear-gradient(180deg, var(--key-top), var(--key-bottom));
   color: var(--text);
   border: 0;
@@ -143,15 +143,14 @@
     box-shadow var(--press-out),
     background-color var(--dur-fast) var(--ease);
 }
-:root[data-style='studio'] :is(.pill, .nav-keys a, .sk-run):hover:not(:disabled) {
+:root[data-style='studio'] :is(.pill, .nav-keys :is(a, button)):hover:not(:disabled) {
   transform: translateY(-1px);
   filter: none;
   opacity: 1;
 }
 /* Pressed: sinks by the skirt height. */
-:root[data-style='studio'] :is(.pill, .nav-keys a, .sk-run):active:not(:disabled),
-:root[data-style='studio'] .nav-keys a[aria-current='page'],
-:root[data-style='studio'] .sk-chord__key.is-ai {
+:root[data-style='studio'] :is(.pill, .nav-keys :is(a, button)):active:not(:disabled),
+:root[data-style='studio'] .nav-keys :is(a[aria-current='page'], button[aria-pressed='true']) {
   transform: translateY(3px);
   transition:
     transform var(--press-in),
@@ -164,7 +163,7 @@
 }
 
 /* Accent keys: primary button, the current nav page, RUN, the AI chord key. */
-:root[data-style='studio'] :is(.pill-primary, .nav-keys a[aria-current='page'], .sk-run, .sk-chord__key.is-ai) {
+:root[data-style='studio'] :is(.pill-primary, .nav-keys :is(a[aria-current='page'], button[aria-pressed='true'])) {
   color: var(--on-accent);
   background: linear-gradient(180deg, var(--accent-top), var(--accent));
   box-shadow:
@@ -173,21 +172,17 @@
     0 5px 0 var(--accent-edge),
     0 12px 18px -6px var(--shadow);
 }
-:root[data-style='studio'] :is(.pill-primary, .sk-run):active:not(:disabled),
-:root[data-style='studio'] .nav-keys a[aria-current='page'],
-:root[data-style='studio'] .sk-chord__key.is-ai {
+:root[data-style='studio'] :is(.pill-primary):active:not(:disabled),
+:root[data-style='studio'] .nav-keys :is(a[aria-current='page'], button[aria-pressed='true']) {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.55),
     inset 0 -2px 0 rgba(0, 0, 0, 0.15),
     0 1px 0 var(--accent-edge),
     0 2px 3px rgba(0, 0, 0, 0.25);
 }
-:root[data-style='studio'] .sk-chord__key.is-ai {
-  transform: translateY(4px);
-}
 
 /* Focus ring sits outside the skirt (§18.9). */
-:root[data-style='studio'] :is(.pill, .nav-keys a, .sk-run, .sk-disk, .input):focus-visible {
+:root[data-style='studio'] :is(.pill, .nav-keys :is(a, button), .sk-disk, .input):focus-visible {
   outline: 2px solid var(--text);
   outline-offset: 4px;
 }
@@ -219,23 +214,198 @@
     inset 0 2px 4px rgba(0, 0, 0, 0.25),
     inset 0 -1px 0 var(--emboss);
 }
-:root[data-style='studio'] .nav-keys a {
+:root[data-style='studio'] .nav-keys :is(a, button) {
   display: inline-flex;
-  min-width: 96px;
+  min-width: 104px;
   min-height: 48px;
   align-items: center;
   justify-content: center;
-  padding: 0 14px;
+  padding: 0 18px;
   border-radius: 10px;
-  font: 700 13px/1 var(--font-sans);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font: 700 15px/1 var(--font-sans);
+  letter-spacing: -0.01em;
 }
-:root[data-style='studio'] .nav-keys a::after {
+:root[data-style='studio'] .nav-keys :is(a, button)::after {
   display: none;
 }
-:root[data-style='studio'] .site-nav {
+/* No stretched bar: the keycap plate is the nav; the name and CTA sit free beside it. */
+:root[data-style='studio'] .site-nav,
+:root[data-style='studio'] .site-nav[data-scrolled] {
   padding-block: 8px;
+  padding-inline: 0;
+  border: 0;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* The main nav plate floats: fixed at the top centre, so it follows the scroll. At the top of
+   the page it lines up with the header row; once it sits over content it gets a frame and a
+   cast shadow so it reads clearly against whatever is underneath. */
+@media (min-width: 768px) {
+  :root[data-style='studio'] .nav-float {
+    position: fixed;
+    top: 26px;
+    left: 50%;
+    z-index: 45;
+    translate: -50% 0;
+    transition: box-shadow 200ms var(--ease), background 200ms var(--ease);
+  }
+  :root[data-style='studio'] .nav-float[data-scrolled] {
+    background: linear-gradient(180deg, var(--plate-top), var(--plate-bottom)), var(--canvas);
+    box-shadow:
+      inset 0 2px 4px rgba(0, 0, 0, 0.25),
+      inset 0 -1px 0 var(--emboss),
+      0 0 0 1px var(--frame),
+      0 0 0 5px var(--canvas),
+      0 14px 28px -8px var(--shadow);
+  }
+}
+
+/* ---------- First-visit greeting (src/fx/Hello.tsx): the Hello Effect, written in one cursive line ---------- */
+.hello {
+  position: fixed;
+  inset: 0;
+  z-index: 2147482500;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--canvas);
+  color: var(--text);
+  cursor: pointer;
+  clip-path: inset(0 0 0 0);
+  /* Exit: the curtain is pulled up from the bottom edge, slow-fast-slow. */
+  transition: clip-path 750ms cubic-bezier(0.7, 0, 0.2, 1);
+}
+.hello[data-leaving] {
+  clip-path: inset(0 0 100% 0);
+}
+/* The word drifts up and fades a little ahead of the curtain. */
+.hello[data-leaving] .hello__word {
+  opacity: 0;
+  transform: translateY(-48px) scale(0.97);
+  transition:
+    opacity 380ms var(--ease),
+    transform 600ms cubic-bezier(0.7, 0, 0.2, 1);
+}
+/* Width follows the height, but never wider than the screen. */
+.hello__word {
+  width: min(72vw, 480px);
+  height: auto;
+  overflow: visible;
+}
+/* A dash as long as the stroke (pathLength 1) slides home while the stroke fades in,
+   so the round pen tip never shows before the stroke moves. */
+.hello__stroke {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  animation: hello-effect-draw var(--hello-effect-duration) var(--hello-effect-ease) var(--hello-effect-delay) both;
+}
+@keyframes hello-effect-draw {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+/* ---------- Page transition (src/fx/PageTransition.tsx): cover, hold, lift ---------- */
+.page-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 2147482400; /* under the greeting, over everything else */
+  display: flex;
+  align-items: flex-end;
+  padding: clamp(24px, 5vw, 64px);
+  background: var(--inverse);
+  color: var(--on-inverse);
+  /* Cover: rises from the bottom edge. */
+  animation: pt-cover var(--pt-cover) cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+.page-transition[data-phase='lift'] {
+  /* Lift: pulled up off the top, the same curtain as the greeting. */
+  animation: pt-lift var(--pt-lift) cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+@keyframes pt-cover {
+  from { clip-path: inset(100% 0 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes pt-lift {
+  from { clip-path: inset(0 0 0 0); }
+  to { clip-path: inset(0 0 100% 0); }
+}
+.page-transition__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.page-transition[data-phase='lift'] .page-transition__inner {
+  transform: translateY(-40px);
+  opacity: 0;
+  transition:
+    opacity 300ms var(--ease),
+    transform var(--pt-lift) cubic-bezier(0.7, 0, 0.2, 1);
+}
+/* Each line rises out of a fixed edge under it. */
+.page-transition__mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+.page-transition__count,
+.page-transition__name {
+  display: block;
+  animation: pt-rise 520ms var(--ease) both;
+  animation-delay: calc(var(--pt-cover) * 0.45);
+}
+.page-transition__count {
+  font: 500 13px/1 var(--font-mono);
+  letter-spacing: 0.08em;
+  opacity: 0.7;
+}
+.page-transition__name {
+  /* Same voice as the site's .display headings: condensed Archivo. */
+  font-family: var(--font-display);
+  font-stretch: 62%;
+  font-weight: 500;
+  font-size: var(--text-display);
+  line-height: 0.88;
+  letter-spacing: -0.025em;
+  animation-delay: calc(var(--pt-cover) * 0.45 + 60ms);
+}
+@keyframes pt-rise {
+  from { transform: translateY(105%); }
+  to { transform: none; }
+}
+/* The process line: fills while the cover closes and the new page loads underneath. */
+.page-transition__progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--accent);
+  transform-origin: left;
+  animation: pt-progress calc(var(--pt-cover) + var(--pt-hold)) cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes pt-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Filter keys reuse the nav keys; pressed = selected. */
+:root[data-style='studio'] .sk-filter :is(a, button) {
+  min-width: 0;
+  gap: 8px;
+  padding: 0 16px;
+  cursor: pointer;
 }
 
 /* ---------- Fields (§18.5 .sk-field): inset ---------- */
@@ -266,95 +436,6 @@
   width: 100%;
   min-height: 62px;
   font-size: 17px;
-}
-
-/* ==========================================================================
-   AI console: the one hero device (§18.6)
-   ========================================================================== */
-:root[data-style='studio'] .sk-device {
-  border-radius: 34px;
-  padding: 26px;
-  background: linear-gradient(160deg, var(--body-top), var(--body-bottom));
-  box-shadow:
-    inset 0 2px 0 var(--emboss),
-    inset 0 -6px 12px rgba(0, 0, 0, 0.12),
-    0 2px 2px rgba(0, 0, 0, 0.12),
-    0 30px 50px -20px var(--shadow);
-  transform: rotate(-1.5deg);
-}
-:root[data-style='studio'] .sk-led {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, var(--accent-top), var(--accent) 70%);
-  box-shadow: 0 0 8px var(--accent);
-}
-:root[data-style='studio'] .sk-bezel {
-  padding: 10px;
-  border-radius: 16px;
-  background: linear-gradient(#1b1b1b, #0a0a0a);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 1px 0 var(--emboss);
-}
-:root[data-style='studio'] .sk-screen {
-  position: relative;
-  overflow: hidden;
-  border-radius: 10px;
-  padding: 18px;
-  background: radial-gradient(ellipse at 50% 30%, var(--screen-glow), var(--screen) 70%);
-  color: var(--screen-text);
-  text-shadow: 0 0 6px var(--screen-text);
-}
-:root[data-style='studio'] .sk-screen::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 3px),
-    linear-gradient(160deg, rgba(255, 255, 255, 0.12), transparent 40%);
-}
-@keyframes sk-blink {
-  50% { opacity: 0; }
-}
-:root[data-style='studio'] .sk-caret {
-  animation: sk-blink 1s steps(1) infinite;
-}
-
-/* Knob: 74px, 4px skirt, indicator rotated to the value. */
-:root[data-style='studio'] .sk-knob {
-  position: relative;
-  display: block;
-  width: 74px;
-  height: 74px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 30%, var(--key-top), var(--key-bottom) 70%);
-  box-shadow:
-    inset 0 1px 0 var(--emboss),
-    0 4px 0 var(--key-edge),
-    0 10px 14px -6px var(--shadow);
-}
-:root[data-style='studio'] .sk-knob::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: linear-gradient(var(--text), var(--text)) 50% 8px / 4px 20px no-repeat;
-  transform: rotate(var(--angle, 0deg));
-}
-
-/* RUN key: 110×74 accent key. */
-:root[data-style='studio'] .sk-run {
-  display: inline-flex;
-  width: 110px;
-  height: 74px;
-  margin-bottom: 5px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  border-radius: 14px;
 }
 
 /* ---------- Open-to-work switch (status indicator) ---------- */
@@ -388,6 +469,288 @@
 }
 
 /* ==========================================================================
+   Light-bulb key: theme switch. Rubber key (light material in light mode, dark in dark mode) with a recessed cap (look adapted
+   from "Bluetooth key" by theutkarshmail, 21st.dev), no plate, no LED.
+   It stands on a 6px dark skirt; a press sinks the whole key onto it.
+   Lit = light mode (warm bulb), off = dark mode.
+   ========================================================================== */
+.tk {
+  --tk-body: #e7e7e4;
+  --tk-hi: rgba(255, 255, 255, 0.9);
+  --tk-lip: #c9c9c5;
+  --tk-lip-2: #d9d9d5;
+  --tk-skirt: var(--key-edge);
+  --tk-cast: rgba(30, 25, 25, 0.3);
+  --tk-ring: #e2e2df;
+  --tk-ring-top: #fbfbf9;
+  --tk-ring-bottom: #c4c4c0;
+  --tk-cap-a: #f6f6f3;
+  --tk-cap-b: #dcdcd8;
+  --tk-cap-press: #e6e6e2;
+  --tk-cap-glint: rgba(255, 255, 255, 0.85);
+  --tk-off: #8a8d92;
+  --tk-off-glass: #d4d4d0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 58px;
+  margin-bottom: 6px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.tk:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 6px;
+  border-radius: 16px;
+}
+:root[data-theme='dark'] .tk {
+  --tk-body: #2c3238;
+  --tk-hi: rgba(255, 255, 255, 0.4);
+  --tk-lip: #5a5f66;
+  --tk-lip-2: #2a2e33;
+  --tk-skirt: #16191c;
+  --tk-cast: rgba(0, 0, 0, 0.45);
+  --tk-ring: #2b2b2c;
+  --tk-ring-top: #414244;
+  --tk-ring-bottom: #15161a;
+  --tk-cap-a: #232324;
+  --tk-cap-b: #46484b;
+  --tk-cap-press: #3b3d40;
+  --tk-cap-glint: rgba(255, 255, 255, 0.4);
+  --tk-off: #6a6e74;
+  --tk-off-glass: #2f3236;
+}
+/* The rubber key, on its skirt */
+.tk__key {
+  position: relative;
+  width: 60px;
+  height: 58px;
+  overflow: hidden;
+  border-radius: 13px;
+  background-color: var(--tk-body);
+  box-shadow:
+    inset 0 1px 1px var(--tk-hi),
+    inset 0 -3px 1px -2px var(--tk-lip),
+    inset 0 -7px 3px -4px var(--tk-lip-2),
+    0 6px 0 var(--tk-skirt),
+    0 12px 14px -6px var(--tk-cast);
+  transition:
+    transform var(--press-out),
+    box-shadow var(--press-out),
+    filter 0.3s;
+}
+/* Soft bevel ring: light top edge, dark bottom edge */
+.tk__key::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  filter: blur(3px);
+  border: 15px solid var(--tk-ring);
+  border-top: 19px solid var(--tk-ring-top);
+  border-bottom: 19px solid var(--tk-ring-bottom);
+}
+/* Recessed cap */
+.tk__cap {
+  position: absolute;
+  inset: 8px 8px 9px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: linear-gradient(var(--tk-cap-a) 5%, var(--tk-cap-b));
+  box-shadow:
+    inset 0 -2px 6px -1px rgba(0, 0, 0, 0.3),
+    inset 0 -2px 1px -1px #000,
+    inset 0 -4px 8px -3px var(--tk-cap-glint),
+    inset 0 1px 0 0.5px rgba(255, 255, 255, 0.2);
+  transition: transform var(--press-out), background 0.3s;
+}
+/* Warm light behind the bulb, fading in and out with it */
+.tk__cap::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: 8px;
+  background: radial-gradient(circle at 50% 42%, rgba(255, 200, 40, 0.45), rgba(255, 200, 40, 0) 68%);
+  opacity: 0;
+  transition: opacity 260ms var(--ease);
+}
+.tk[data-lit] .tk__cap::before {
+  opacity: 1;
+}
+.tk:hover .tk__key {
+  transform: translateY(-1px);
+}
+/* Pressed: the whole key sinks onto its skirt, and the cap squashes a little */
+.tk:active .tk__key {
+  filter: contrast(1.07);
+  transform: translateY(6px);
+  transition:
+    transform var(--press-in),
+    box-shadow var(--press-in);
+  box-shadow:
+    inset 0 1px 1px var(--tk-hi),
+    inset 0 -3px 1px -2px var(--tk-lip),
+    inset 0 -7px 3px -4px var(--tk-lip-2),
+    0 0 0 var(--tk-skirt),
+    0 2px 3px rgba(0, 0, 0, 0.4);
+}
+.tk:active .tk__cap {
+  transform: scale(0.94);
+  background: linear-gradient(var(--tk-cap-a) 5%, var(--tk-cap-press));
+}
+/* The bulb: filled glass, filament, screw base */
+.tk__icon {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tk__glass {
+  fill: var(--tk-off-glass);
+  stroke: var(--tk-off);
+  stroke-width: 1.4;
+  transition: fill 260ms var(--ease), stroke 260ms var(--ease);
+}
+.tk__filament {
+  stroke: var(--tk-off);
+  stroke-width: 1.1;
+  transition: stroke 260ms var(--ease);
+}
+.tk__base {
+  stroke: var(--tk-off);
+  stroke-width: 1.5;
+}
+.tk[data-lit] .tk__glass {
+  fill: #ffd43b;
+  stroke: #9a6b00;
+}
+.tk[data-lit] .tk__filament {
+  stroke: #b34d00;
+}
+.tk[data-lit] .tk__base {
+  stroke: #8d8a84;
+}
+
+/* ==========================================================================
+   ID card on a lanyard: the hero object. It is about the person, so it
+   carries the photo, name, role, base and availability.
+   ========================================================================== */
+:root[data-style='studio'] .sk-id {
+  position: relative;
+  width: min(100%, 400px);
+  margin-inline: auto;
+  padding-top: 64px;
+}
+/* Strap runs off the top of the page area; the clip holds the card. */
+:root[data-style='studio'] .sk-id__strap {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 30px;
+  height: 56px;
+  translate: -50% 0;
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0 2px, transparent 2px 6px),
+    linear-gradient(90deg, var(--feature-top), var(--feature) 45%, var(--feature));
+  box-shadow: inset -2px 0 0 rgba(0, 0, 0, 0.18);
+}
+:root[data-style='studio'] .sk-id__clip {
+  position: absolute;
+  top: 40px;
+  left: 50%;
+  width: 58px;
+  height: 30px;
+  translate: -50% 0;
+  z-index: 2;
+  border-radius: 6px 6px 10px 10px;
+  background: linear-gradient(90deg, #8d8d8d, #ececec 30%, #bdbdbd 55%, #f4f4f4 75%, #9a9a9a);
+  box-shadow:
+    inset 0 -2px 3px rgba(0, 0, 0, 0.3),
+    0 3px 4px rgba(0, 0, 0, 0.25);
+}
+:root[data-style='studio'] .sk-id__card {
+  position: relative;
+  padding: 34px 24px 22px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #fdfcf8, #efede6);
+  color: #201d1d;
+  rotate: -2deg;
+  transform-origin: 50% 0;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.06),
+    0 2px 2px rgba(0, 0, 0, 0.1),
+    0 30px 44px -20px var(--shadow);
+}
+/* Punched slot the clip goes through. */
+:root[data-style='studio'] .sk-id__card::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: 46px;
+  height: 9px;
+  translate: -50% 0;
+  border-radius: 6px;
+  background: var(--canvas);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.35);
+}
+:root[data-style='studio'] .sk-id__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 2px solid #201d1d;
+}
+:root[data-style='studio'] .sk-id__photo {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border-radius: 10px;
+  background: linear-gradient(160deg, #3a3737, #1c1a1a);
+  color: #f4f4f2;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2);
+}
+:root[data-style='studio'] .sk-id__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+:root[data-style='studio'] .sk-id__name {
+  font-family: var(--font-display);
+  font-stretch: 62%;
+  font-weight: 600;
+  font-size: 40px;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+:root[data-style='studio'] .sk-id__foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #d6d3cb;
+}
+@media (max-width: 1023px) {
+  :root[data-style='studio'] .sk-id__card {
+    rotate: 0deg;
+  }
+}
+
+/* ==========================================================================
    Floppy disk project cards (§18.5)
    ========================================================================== */
 :root[data-style='studio'] .sk-disks {
@@ -414,7 +777,8 @@
   position: absolute;
   inset: 0;
   background: linear-gradient(160deg, var(--disk-top), var(--disk) 60%);
-  clip-path: polygon(0 0, 94% 0, 100% 6%, 100% 100%, 0 100%);
+  clip-path: polygon(0 0, 92.2% 0, 100% 7.8%, 100% 100%, 0 100%);
+  border-radius: 16px; /* softened corners; the clipped notch top-right stays the floppy tell */
   box-shadow:
     inset 0 2px 0 rgba(255, 255, 255, 0.25),
     inset 0 -4px 10px rgba(0, 0, 0, 0.25);
@@ -469,10 +833,10 @@
   color: #201d1d;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 }
+/* Featured label: a coloured top stripe only (ruled lines ran through the text). */
 :root[data-style='studio'] .sk-disk__label--ruled {
   background:
-    linear-gradient(var(--feature), var(--feature)) 0 0 / 100% 5px no-repeat,
-    repeating-linear-gradient(180deg, transparent 0 25px, rgba(60, 90, 160, 0.18) 25px 26px) 0 40px / 100% calc(100% - 40px) no-repeat,
+    linear-gradient(var(--feature), var(--feature)) 0 0 / 100% 6px no-repeat,
     #fbfaf6;
 }
 :root[data-style='studio'] .sk-disk__title {
@@ -489,40 +853,11 @@
 }
 
 /* ==========================================================================
-   Shortcut chord: the process as keys (§18.6)
-   ========================================================================== */
-:root[data-style='studio'] .sk-chord {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 36px;
-}
-:root[data-style='studio'] .sk-chord__key {
-  display: flex;
-  width: 104px;
-  height: 104px;
-  margin-bottom: 5px;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 12px;
-  border-radius: 16px;
-}
-:root[data-style='studio'] .sk-chord__word {
-  font: 700 15px/1.1 var(--font-sans);
-  letter-spacing: -0.01em;
-}
-:root[data-style='studio'] .sk-chord__plus {
-  font: 700 22px/1 var(--font-sans);
-  color: var(--text-2);
-}
-
-/* ==========================================================================
    Sticker lid: the toolbox (§18.6)
    ========================================================================== */
 :root[data-style='studio'] .sk-lid {
   position: relative;
-  padding: 52px 32px 64px;
+  padding: 48px 32px;
   border-radius: 28px;
   background: linear-gradient(180deg, var(--lid-top), var(--lid));
   box-shadow:
@@ -531,55 +866,84 @@
     0 2px 2px rgba(0, 0, 0, 0.12),
     0 26px 40px -18px var(--shadow);
 }
+/* Vinyl stickers: brand-coloured print, thick white die-cut edge, gloss, one corner lifting. */
 :root[data-style='studio'] .sk-sticker {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 10px 20px;
-  border: 3px solid #fff;
-  font: 700 18px/1 var(--font-sans);
-  letter-spacing: -0.01em;
-  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+  padding: 16px 22px;
+  border: 6px solid #fff;
+  background: var(--brand, #fbfaf6);
+  color: var(--ink, #201d1d);
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.18),
+    0 3px 4px rgba(0, 0, 0, 0.16),
+    0 12px 16px -8px rgba(0, 0, 0, 0.35);
   transform: rotate(var(--tilt, -3deg));
 }
-:root[data-style='studio'] .sk-sticker--pill,
-:root[data-style='studio'] .sk-sticker--serif {
+/* Gloss: light catching the vinyl from the top left. */
+:root[data-style='studio'] .sk-sticker::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.06) 38%, transparent 55%);
+}
+/* A corner starting to peel: the white backing shows, with a soft fold shadow. */
+:root[data-style='studio'] .sk-sticker::after {
+  content: '';
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  z-index: 2;
+  width: 18px;
+  height: 18px;
+  background: linear-gradient(315deg, var(--canvas) 0 46%, #e9e7e1 50%, #ffffff 72%);
+  box-shadow: -2px -2px 3px rgba(0, 0, 0, 0.14);
+  border-top-left-radius: 6px;
+}
+:root[data-style='studio'] .sk-sticker--circle::after {
+  display: none;
+}
+:root[data-style='studio'] .sk-sticker > * {
+  position: relative;
+}
+:root[data-style='studio'] .sk-sticker--pill {
   border-radius: 999px;
+  padding: 16px 30px;
+}
+:root[data-style='studio'] .sk-sticker--pill::after {
+  display: none;
 }
 :root[data-style='studio'] .sk-sticker--rect {
-  border-radius: 6px;
+  border-radius: 12px;
 }
 :root[data-style='studio'] .sk-sticker--circle {
-  width: 104px;
-  height: 104px;
+  width: 108px;
+  height: 108px;
   padding: 0;
   border-radius: 50%;
-  font-size: 16px;
 }
-:root[data-style='studio'] .sk-sticker--serif {
-  font: italic 400 26px/1 var(--font-serif);
-  padding: 10px 24px 12px;
+:root[data-style='studio'] .sk-sticker__logo {
+  width: 44px;
+  height: 44px;
 }
-:root[data-style='studio'] .sk-sticker--light {
-  background: #fbfaf6;
-  color: #201d1d;
+:root[data-style='studio'] .sk-sticker--circle .sk-sticker__logo {
+  width: 50px;
+  height: 50px;
 }
-:root[data-style='studio'] .sk-sticker--ink {
-  background: #201d1d;
-  color: #f4f4f4;
-}
-:root[data-style='studio'] .sk-sticker--accent {
-  background: var(--accent);
-  color: var(--on-accent);
+:root[data-style='studio'] .sk-sticker__word {
+  font: 800 30px/1 var(--font-sans);
+  letter-spacing: -0.04em;
 }
 
 /* ==========================================================================
    Responsive (§18.8)
    ========================================================================== */
 @media (max-width: 1023px) {
-  :root[data-style='studio'] .sk-device {
-    transform: none;
-  }
   :root[data-style='studio'] .sk-disks {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -593,23 +957,11 @@
     --drop: 0px;
     transform: rotate(calc(var(--tilt, 0deg) / 3));
   }
-  :root[data-style='studio'] .sk-chord {
-    display: grid;
-    grid-template-columns: repeat(2, 104px);
-    gap: 16px 20px;
-  }
-  :root[data-style='studio'] .sk-chord__plus {
-    display: none;
-  }
   :root[data-style='studio'] .sk-lid {
-    padding: 36px 16px 52px;
+    padding: 36px 16px;
   }
   :root[data-style='studio'] .sk-lid li:nth-child(n + 7) {
     display: none;
-  }
-  :root[data-style='studio'] .sk-device {
-    padding: 18px;
-    border-radius: 28px;
   }
 }
 
@@ -618,18 +970,15 @@
   :root[data-style='studio'] .sk-disk:hover {
     transform: translateY(var(--drop, 0)) rotate(var(--tilt, 0deg));
   }
-  :root[data-style='studio'] :is(.pill, .nav-keys a, .sk-run):is(:hover, :active) {
+  :root[data-style='studio'] :is(.pill, .nav-keys :is(a, button)):is(:hover, :active) {
     transform: none;
-  }
-  :root[data-style='studio'] .sk-caret {
-    animation: none;
   }
 }
 
 /* ---------- Forced colours (§18.9): drop gradients and shadows, keep 1px borders ---------- */
 @media (forced-colors: active) {
   :root[data-style='studio']
-    :is(.pill, .nav-keys, .nav-keys a, .input, .sk-device, .sk-bezel, .sk-screen, .sk-knob, .sk-run, .sk-switch, .sk-disk__body, .sk-disk__label, .sk-chord__key, .sk-lid, .sk-sticker) {
+    :is(.pill, .nav-keys, .nav-keys :is(a, button), .input, .sk-id, .sk-id__photo, .sk-switch, .sk-disk__body, .sk-disk__label, .sk-lid, .sk-sticker) {
     background: Canvas;
     color: CanvasText;
     box-shadow: none;

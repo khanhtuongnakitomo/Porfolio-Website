@@ -5,6 +5,15 @@
 **Version:** 1.2 · 2026-11 (12 palettes · Studio layer · Pixel layer)
 **Lineage:** Osmo (foundation) × Subframe (serif voice, hairline frames, tech strip). See the Style Lab canvas for side-by-side renders.
 
+> **v1.3 changes (2026-11-15). These override the rest of this document; full rules in `QUALITY.md`.**
+> - **No serif-italic accent word.** Research on AI design tells names it explicitly. Headlines use one face; a quieter second clause sits on its own line in `--text-2`.
+> - **No Inter or Instrument Serif.** Archivo for everything (condensed for display, normal width for text); JetBrains Mono for dates and IDs only.
+> - **No purple.** `--feature` is vermilion (`#c43d18`).
+> - **No all-caps mono stamps.** Labels are sentence case.
+> - **Studio objects:** the AI console, knobs, RUN key and shortcut chord were removed; the hero object is an ID card on a lanyard. The flat "editorial" style switch was removed.
+> - **Structure:** About (the landing page) · Projects (personal and competition, with prizes) · Journey (work, study, certificates, milestones) · Life (beyond code). "Contact me" scrolls to the contact section on any page. Skills have no ratings; the numbered Process section and the stats row were removed.
+> - **Nav** is not sticky and has no bar behind it.
+
 ---
 
 ## 1. Visual Theme & Atmosphere

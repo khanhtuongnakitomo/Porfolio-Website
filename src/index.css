@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&family=Inter:wght@400;500;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=JetBrains+Mono:wght@400;500&display=swap');
 @import 'tailwindcss';
 
 /* ==========================================================================
@@ -13,24 +13,23 @@
   --text: #201d1d; --text-2: #4f4c4c; --stamp: #666262;
   --well: #151313; --on-well: #f4f4f4; --well-muted: #b8b8b8;
   --inverse: #151313; --on-inverse: #f4f4f4; --inverse-surface: #201d1d; --inverse-line: #4f4c4c;
-  --accent: #a1ff62; --on-accent: #201d1d; --feature: #6840ff; --on-feature: #f4f4f4;
+  --accent: #a1ff62; --on-accent: #201d1d; --feature: #c43d18; --on-feature: #f4f4f4;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-palette]) {
-    --canvas: #111110; --surface: #1c1b1a; --line: #2a2928; --frame: #3a3836;
-    --text: #f4f4f4; --text-2: #b8b8b8; --stamp: #9a9794;
-    --well: #000000; --on-well: #f4f4f4; --well-muted: #9a9794;
-    --inverse: #f4f4f4; --on-inverse: #111110; --inverse-surface: #e6e6e6; --inverse-line: #b8b8b8;
-    --accent: #a1ff62; --on-accent: #111110; --feature: #6840ff; --on-feature: #f4f4f4;
-    color-scheme: dark;
-  }
+/* Dark: set by the light-bulb knob (src/theme.ts). It starts from the OS setting, then the visitor's choice wins. */
+:root[data-theme='dark']:not([data-palette]) {
+  --canvas: #111110; --surface: #1c1b1a; --line: #2a2928; --frame: #3a3836;
+  --text: #f4f4f4; --text-2: #b8b8b8; --stamp: #9a9794;
+  --well: #000000; --on-well: #f4f4f4; --well-muted: #9a9794;
+  --inverse: #f4f4f4; --on-inverse: #111110; --inverse-surface: #e6e6e6; --inverse-line: #b8b8b8;
+  --accent: #a1ff62; --on-accent: #111110; --feature: #c43d18; --on-feature: #f4f4f4;
+  color-scheme: dark;
 }
 [data-palette='night'] {
   --canvas: #111110; --surface: #1c1b1a; --line: #2a2928; --frame: #3a3836;
   --text: #f4f4f4; --text-2: #b8b8b8; --stamp: #9a9794;
   --well: #000000; --on-well: #f4f4f4; --well-muted: #9a9794;
   --inverse: #f4f4f4; --on-inverse: #111110; --inverse-surface: #e6e6e6; --inverse-line: #b8b8b8;
-  --accent: #a1ff62; --on-accent: #111110; --feature: #6840ff; --on-feature: #f4f4f4;
+  --accent: #a1ff62; --on-accent: #111110; --feature: #c43d18; --on-feature: #f4f4f4;
   color-scheme: dark;
 }
 [data-palette='blueprint'] {
@@ -125,9 +124,9 @@
   --color-feature: var(--feature);
   --color-on-feature: var(--on-feature);
 
-  --font-display: 'Archivo', 'Inter Tight', system-ui, sans-serif;
-  --font-serif: 'Instrument Serif', Georgia, serif;
-  --font-sans: 'Inter', system-ui, sans-serif;
+  /* One family, two widths: condensed Archivo for headings, normal-width Archivo for text. */
+  --font-display: 'Archivo', system-ui, sans-serif;
+  --font-sans: 'Archivo', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
   --radius-well: 2px;
@@ -145,8 +144,8 @@
     color: var(--text);
     font-family: var(--font-sans);
     font-size: 16px;
-    line-height: 1.3;
-    letter-spacing: -0.01em;
+    line-height: 1.45;
+    letter-spacing: 0;
     -webkit-font-smoothing: antialiased;
   }
   ::selection {
@@ -189,35 +188,25 @@
     font-stretch: 62%;
     font-weight: 500;
   }
-  .display { font-size: var(--text-display); line-height: 0.85; letter-spacing: -0.06em; }
-  .contact-display { font-size: var(--text-contact); line-height: 0.9; letter-spacing: -0.05em; }
-  .heading { font-size: var(--text-heading); line-height: 0.95; letter-spacing: -0.05em; }
-  .heading-sm { font-size: var(--text-heading-sm); line-height: 1; letter-spacing: -0.04em; }
-  .card-title { font-size: var(--text-card-title); line-height: 1; letter-spacing: -0.03em; }
-  .screen-title { font-size: var(--text-screen-title); line-height: 0.95; letter-spacing: -0.03em; }
-  .wordmark { font-size: 26px; font-weight: 600; line-height: 1; letter-spacing: -0.03em; }
+  /* Condensed Archivo has narrow word spaces: keep tracking light and open the word gap a little,
+     or "Recent wins" reads as "Recentwins". */
+  .display { font-size: var(--text-display); line-height: 0.88; letter-spacing: -0.025em; word-spacing: 0.06em; }
+  .contact-display { font-size: var(--text-contact); line-height: 0.92; letter-spacing: -0.02em; word-spacing: 0.06em; }
+  .heading { font-size: var(--text-heading); line-height: 0.95; letter-spacing: -0.02em; word-spacing: 0.06em; }
+  .heading-sm { font-size: var(--text-heading-sm); line-height: 1; letter-spacing: -0.015em; word-spacing: 0.05em; }
+  .card-title { font-size: var(--text-card-title); line-height: 1; letter-spacing: -0.01em; word-spacing: 0.05em; }
+  .screen-title { font-size: var(--text-screen-title); line-height: 0.95; letter-spacing: -0.01em; }
+  .wordmark { display: inline-flex; align-items: center; min-height: 32px; font-size: 26px; font-weight: 600; line-height: 1; letter-spacing: -0.01em; word-spacing: 0.05em; }
   @media (max-width: 767px) {
     .wordmark { font-size: 22px; }
   }
 
-  /* The one serif word per headline: always italic, 4–6% larger than the sans around it. */
-  .serif {
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-weight: 400;
-    font-stretch: normal;
-  }
-  /* Tight negative tracking swallows the word space, so the serif word gets its own. */
-  .display .serif,
-  .contact-display .serif,
-  .heading .serif,
-  .heading-sm .serif { margin-left: 0.1em; }
-  .display .serif { font-size: var(--text-display-serif); line-height: 0.8; letter-spacing: -0.03em; }
-  .contact-display .serif { font-size: 1.05em; letter-spacing: -0.02em; }
-  .heading .serif { font-size: var(--text-heading-serif); line-height: 0.9; letter-spacing: -0.02em; }
-  .heading-sm .serif { font-size: var(--text-heading-sm-serif); letter-spacing: -0.02em; }
+  /* Second line of a headline: same face, smaller, in the muted ink. No second typeface. */
+  .muted { color: var(--text-2); }
+  .display .muted { font-size: 0.5em; line-height: 1.02; margin-top: 0.22em; letter-spacing: -0.01em; }
+  .heading .muted { font-size: 0.6em; margin-top: 0.15em; }
 
-  .body-lg { font-size: 19px; line-height: 1.25; letter-spacing: -0.02em; }
+  .body-lg { font-size: 19px; line-height: 1.4; letter-spacing: 0; }
   @media (max-width: 767px) {
     .body-lg { font-size: 17px; }
   }
@@ -230,12 +219,21 @@
     font-size: 18px;
     line-height: 1.6;
   }
+  /* Small label: sentence case, never all caps. */
   .stamp {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    line-height: 1;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
     letter-spacing: 0;
-    text-transform: uppercase;
+  }
+  /* Data (dates, IDs, numbers): mono, normal case. */
+  .data {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.3;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
   }
   .tabular { font-variant-numeric: tabular-nums; }
 
@@ -270,11 +268,13 @@
   .pill-ghost { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
   .pill-ghost:hover { background: var(--surface); }
 
+  /* 28px tall so it clears the WCAG 2.2 24px touch-target minimum. */
   .ghost-link {
     position: relative;
     display: inline-flex;
     align-items: center;
     gap: 4px;
+    min-height: 28px;
     font-weight: 700;
     color: inherit;
   }
@@ -283,7 +283,7 @@
     position: absolute;
     left: 0;
     right: 0;
-    bottom: -4px;
+    bottom: 1px;
     height: 2px;
     background: currentColor;
     transform: scaleX(0);
@@ -297,24 +297,20 @@
   .tag {
     display: inline-flex;
     align-items: center;
-    padding: 4px 10px;
+    padding: 5px 10px;
     border-radius: var(--radius-pill);
     background: var(--accent);
     color: var(--on-accent);
-    font: 700 12px/1 var(--font-sans);
+    font: 700 13px/1 var(--font-sans);
     letter-spacing: 0;
-    text-transform: uppercase;
   }
   .tag-outline {
     display: inline-flex;
     align-items: center;
-    padding: 4px 10px;
+    padding: 5px 10px;
     border-radius: var(--radius-pill);
-    border: 1px solid var(--text);
-    font-family: var(--font-mono);
-    font-size: 11px;
-    line-height: 1;
-    text-transform: uppercase;
+    border: 1px solid var(--frame);
+    font: 500 13px/1 var(--font-sans);
   }
 
   /* ---------- Surfaces ---------- */
@@ -454,6 +450,32 @@
 }
 .page-fade {
   animation: fade-in var(--dur-base) var(--ease) both;
+}
+/* Content entrance (src/fx/reveal.ts): text rises out of a line under it, media wipes in from the top. */
+.fx-reveal {
+  transition:
+    opacity 750ms var(--ease),
+    transform 750ms var(--ease),
+    clip-path 750ms var(--ease);
+  transition-delay: var(--fx-delay, 0ms);
+}
+.fx-reveal--text {
+  opacity: 0;
+  transform: translateY(0.9em);
+  /* The clip moves with the element, so a bottom inset equal to the offset keeps the "line" fixed. */
+  clip-path: inset(-0.4em -0.4em 0.9em -0.4em);
+}
+.fx-reveal--media {
+  opacity: 0;
+  clip-path: inset(0 0 100% 0);
+}
+.fx-reveal.fx-in {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(-0.4em -0.4em -0.4em -0.4em);
+}
+.fx-reveal--media.fx-in {
+  clip-path: inset(0 0 0 0);
 }
 
 @media (prefers-reduced-motion: reduce) {

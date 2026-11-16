@@ -1,23 +1,34 @@
 import { useEffect, useState } from 'react'
 import { Link, type Path } from '../router'
 import { PROFILE } from '../data'
+import { ThemeKnob } from './ThemeKnob'
 
-
+/** About is the landing page; then the work, the story, and the person outside work. */
 const NAV: { label: string; to: Path }[] = [
-  { label: 'Work', to: '/work' },
-  { label: 'About', to: '/about' },
-  { label: 'Skills', to: '/skills' },
-  { label: 'Credentials', to: '/credentials' },
+  { label: 'About', to: '/' },
+  { label: 'Projects', to: '/projects' },
+  { label: 'Journey', to: '/journey' },
+  { label: 'Life', to: '/life' },
 ]
 
-/* ---------- Floating pill nav (§8.1) ---------- */
+/** "Contact me" stays on the current page and scrolls to its contact section. */
+export function ContactButton({ path, className = 'pill pill-sm pill-primary', onClick }: { path: Path; className?: string; onClick?: () => void }) {
+  return (
+    <Link to={path} section="contact" className={className} onClick={onClick}>
+      Contact me
+    </Link>
+  )
+}
+
+/* ---------- Nav: the keycap plate floats and follows the scroll; name and contact stay in the header ---------- */
 
 export function Nav({ path }: { path: Path }) {
-  const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
 
+  // The floating key plate gets a stronger edge once it sits over content.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8)
+    const onScroll = () => setScrolled(window.scrollY > 40)
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
@@ -41,27 +52,24 @@ export function Nav({ path }: { path: Path }) {
       <a href="#main" className="sr-only-focusable pill pill-secondary fixed top-4 left-4 z-50">
         Skip to content
       </a>
-      <header className="container-x sticky top-4 z-40 mt-5">
-        <nav
-          aria-label="Main"
-          data-scrolled={scrolled || undefined}
-          className="site-nav flex items-center justify-between gap-4 py-2 pr-2 pl-[22px]"
-        >
+      <header className="container-x relative z-40 mt-5">
+        <nav aria-label="Main" className="site-nav flex items-center justify-between gap-4 py-2">
           <Link to="/" className="wordmark shrink-0" aria-label={`${PROFILE.name}, home`}>
             {PROFILE.name}
           </Link>
 
-          <ul className="nav-keys hidden items-center gap-7 md:flex">
+          <ul className="nav-keys nav-float hidden items-center gap-7 md:flex" data-scrolled={scrolled || undefined}>
             {NAV.map((n) => (
               <li key={n.to}>
-                <Link to={n.to} aria-current={path === n.to ? 'page' : undefined} className="ghost-link text-[15px]">
+                <Link to={n.to} aria-current={path === n.to ? 'page' : undefined} className="ghost-link">
                   {n.label}
                 </Link>
               </li>
             ))}
           </ul>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
+            <ThemeKnob />
             <button
               type="button"
               onClick={() => setOpen(true)}
@@ -71,9 +79,7 @@ export function Nav({ path }: { path: Path }) {
             >
               Menu
             </button>
-            <Link to="/" section="contact" className="pill pill-sm pill-primary">
-              Get in touch
-            </Link>
+            <ContactButton path={path} />
           </div>
         </nav>
       </header>
@@ -87,7 +93,7 @@ export function Nav({ path }: { path: Path }) {
             </button>
           </div>
           <ul className="container-x mt-12 flex flex-col gap-3">
-            {[{ label: 'Home', to: '/' as Path }, ...NAV].map((n) => (
+            {NAV.map((n) => (
               <li key={n.to}>
                 <Link to={n.to} aria-current={path === n.to ? 'page' : undefined} onClick={() => setOpen(false)} className="heading block">
                   {n.label}
@@ -96,9 +102,7 @@ export function Nav({ path }: { path: Path }) {
             ))}
           </ul>
           <div className="container-x mt-auto pb-8">
-            <Link to="/" section="contact" onClick={() => setOpen(false)} className="pill pill-primary w-full">
-              Get in touch
-            </Link>
+            <ContactButton path={path} className="pill pill-primary w-full" onClick={() => setOpen(false)} />
           </div>
         </div>
       )}
@@ -106,17 +110,14 @@ export function Nav({ path }: { path: Path }) {
   )
 }
 
-/* ---------- Footer (§8.16) ---------- */
+/* ---------- Footer ---------- */
 
 export function Footer() {
-  const links = [
-    ...PROFILE.socials.filter((s) => s.label !== 'Read.cv'),
-    { label: 'Email', href: `mailto:${PROFILE.email}` },
-  ]
+  const links = [...PROFILE.socials, { label: 'Email', href: `mailto:${PROFILE.email}` }]
   return (
     <footer className="site-footer container-x mt-12 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 pb-8">
-      <p className="stamp text-stamp">
-        © {new Date().getFullYear()} {PROFILE.name} · REV 2.0
+      <p className="text-[14px] text-stamp">
+        © {new Date().getFullYear()} {PROFILE.name}. Built by hand in {PROFILE.city}.
       </p>
       <ul className="flex flex-wrap gap-6 text-[15px]">
         {links.map((l) => (

@@ -1,11 +1,20 @@
 import type { AnchorHTMLAttributes, MouseEvent, ReactNode } from 'react'
+import { smoothScrollTo } from './fx/smooth'
 
 /** Tiny hash router: #/work, #/about, ... Works on any static host without rewrites. */
-export const PATHS = ['/', '/work', '/about', '/skills', '/credentials'] as const
+/** '/' is About: the landing page is the introduction. */
+export const PATHS = ['/', '/projects', '/journey', '/life'] as const
 export type Path = (typeof PATHS)[number]
 
-/** Old routes from the previous design keep working. */
-const REDIRECTS: Record<string, Path> = { '/projects': '/work', '/experience': '/about' }
+/** Old routes from earlier versions keep working. */
+const REDIRECTS: Record<string, Path> = {
+  '/about': '/',
+  '/skills': '/',
+  '/work': '/projects',
+  '/achievements': '/projects',
+  '/experience': '/journey',
+  '/credentials': '/journey',
+}
 
 export function readPath(): Path {
   const raw = window.location.hash.replace(/^#/, '') || '/'
@@ -21,11 +30,14 @@ export function takePendingSection() {
 }
 
 export function scrollToSection(id: string | null, behavior: ScrollBehavior = 'smooth') {
+  const el = id ? document.getElementById(id) : null
+  // Lenis smooth scrolling when it is on; native scrolling otherwise.
+  if (smoothScrollTo(el, behavior === 'instant')) return
   if (!id) {
     window.scrollTo({ top: 0, behavior })
     return
   }
-  document.getElementById(id)?.scrollIntoView({ behavior })
+  el?.scrollIntoView({ behavior })
 }
 
 export function go(path: Path, section?: string) {

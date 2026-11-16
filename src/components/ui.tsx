@@ -1,69 +1,41 @@
 import { useId, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
 import type { Block } from '../data'
-import { useSiteStyle } from '../style'
 import { PROFILE } from '../data'
 
-/* ---------- Headline: condensed sans that ends in one serif italic word (§4.3) ---------- */
+/* ---------- Headline: condensed sans, one face, no accent word ---------- */
 
 type HeadingTag = 'h1' | 'h2' | 'h3'
 
 /**
- * `text` may contain "\n" for line breaks; `serif` is appended to the last line.
- * With `reveal`, each line slides up 24px, staggered 60ms, and the serif word arrives last.
+ * `text` may contain "\n" for line breaks. `muted` is an optional last line in the secondary ink,
+ * for a quieter second clause. With `reveal`, each line slides up 24px, staggered 60ms.
  */
 export function Headline({
   as: Tag = 'h2',
   text,
-  serif,
+  muted,
   className = 'heading',
   reveal = false,
   id,
 }: {
   as?: HeadingTag
   text: string
-  serif: string
+  muted?: string
   className?: string
   reveal?: boolean
   id?: string
 }) {
-  const lines = text.split('\n')
-  const serifEl = (i: number) => (
-    <span
-      className={`serif ${reveal ? 'reveal-line inline-block!' : ''}`}
-      style={reveal ? ({ '--i': i } as CSSProperties) : undefined}
-    >
-      {serif}
-    </span>
-  )
-  if (!reveal) {
-    return (
-      <Tag id={id} className={className}>
-        {lines.map((l, i) => (
-          <span key={i} className="block">
-            {l}
-            {i === lines.length - 1 && (
-              <>
-                {l ? ' ' : ''}
-                {serifEl(0)}
-              </>
-            )}
-          </span>
-        ))}
-      </Tag>
-    )
-  }
+  const lines: [string, boolean][] = [...text.split('\n').map((l): [string, boolean] => [l, false]), ...(muted ? [[muted, true] as [string, boolean]] : [])]
   return (
     <Tag id={id} className={className}>
-      {lines.map((l, i) => (
-        <span key={i} className="block">
-          <span className="reveal-line inline-block!" style={{ '--i': i } as CSSProperties}>
-            {l}
-          </span>
-          {i === lines.length - 1 && (
-            <>
-              {l ? ' ' : ''}
-              {serifEl(lines.length)}
-            </>
+      {lines.map(([l, isMuted], i) => (
+        <span key={i} className={`block ${isMuted ? 'muted' : ''}`}>
+          {reveal ? (
+            <span className="reveal-line inline-block!" style={{ '--i': i } as CSSProperties}>
+              {l}
+            </span>
+          ) : (
+            l
           )}
         </span>
       ))}
@@ -73,74 +45,89 @@ export function Headline({
 
 /* ---------- Small parts ---------- */
 
-export function Stamp({ children, className = '' }: { children: ReactNode; className?: string }) {
+export function Label({ children, className = '' }: { children: ReactNode; className?: string }) {
   return <p className={`stamp text-stamp ${className}`}>{children}</p>
 }
 
-/** Stamp + section heading, left-aligned, 28px gap to content (§8.10). */
+/** Optional label + section heading, left-aligned, 28px gap to content. */
 export function SectionHead({
-  stamp,
-  text,
-  serif,
+  label,
+  title,
+  muted,
   as = 'h2',
   className = 'heading',
   aside,
+  id,
 }: {
-  stamp?: string
-  text: string
-  serif: string
+  label?: string
+  title: string
+  muted?: string
   as?: HeadingTag
   className?: string
   aside?: ReactNode
+  id?: string
 }) {
   return (
-    <div className="mb-7 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
       <div>
-        {stamp && <Stamp className="mb-4">{stamp}</Stamp>}
-        <Headline as={as} text={text} serif={serif} className={className} />
+        {label && <Label className="mb-3">{label}</Label>}
+        <Headline as={as} id={id} text={title} muted={muted} className={className} />
       </div>
       {aside}
     </div>
   )
 }
 
-/* ---------- Wells and frames ---------- */
+/* ---------- Filter keys (Projects, Journey) ---------- */
 
-/** Dark product screen with a stamp top-left and an optional title bottom-left. */
-export function Screen({
-  stamp,
-  title,
-  children,
-  className = '',
+export function FilterKeys<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
 }: {
-  stamp?: string
-  title?: string
-  children?: ReactNode
-  className?: string
+  label: string
+  options: { value: T; label: string; count: number }[]
+  value: T
+  onChange: (v: T) => void
 }) {
   return (
-    <div className={`well flex flex-col ${className}`}>
-      {stamp && <p className="stamp relative z-10 p-4 text-well-muted">{stamp}</p>}
-      <div className="relative min-h-0 flex-1">{children}</div>
-      {title && <p className="screen-title relative z-10 p-4 pt-0 text-on-well">{title}</p>}
+    <div role="group" aria-label={label} className="nav-keys sk-filter inline-flex flex-wrap">
+      {options.map((o) => (
+        <button key={o.value} type="button" aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
+          {o.label} <span className="data opacity-70">{o.count}</span>
+        </button>
+      ))}
     </div>
   )
 }
 
-/* ---------- Architecture: human boxes outlined, AI boxes filled with accent (§8.17) ---------- */
+/** A prize badge: the result in the accent, the event beside it. */
+export function PrizeLine({ prize, className = '' }: { prize: { result: string; event: string; year: string }; className?: string }) {
+  return (
+    <p className={`flex flex-wrap items-center gap-x-3 gap-y-2 ${className}`}>
+      <span className="tag">{prize.result}</span>
+      <span className="text-[15px] font-medium text-ink-2">
+        {prize.event}, {prize.year}
+      </span>
+    </p>
+  )
+}
+
+/* ---------- Architecture: my blocks outlined, the model block filled with accent ---------- */
+
+const KIND_LABEL: Record<Block['kind'], string> = { ai: 'Model', human: 'Built by me', store: 'Storage', io: 'In / out' }
 
 function BlockBox({ b, compact }: { b: Block; compact?: boolean }) {
   const ai = b.kind === 'ai'
   const edge = b.kind === 'io' || b.kind === 'store'
   return (
     <div
-      className={`blk ${ai ? 'blk-ai' : edge ? 'blk-edge' : 'blk-human'} min-w-0 rounded-[2px] ${compact ? 'px-2 py-1.5' : 'flex-1 px-3 py-3'} ${
+      className={`blk min-w-0 rounded-[2px] ${compact ? 'px-2 py-1.5' : 'flex-1 px-3 py-3'} ${
         ai ? 'bg-accent text-on-accent' : edge ? 'border border-dashed border-well-muted text-on-well' : 'border border-on-well text-on-well'
       }`}
     >
-      {!compact && (
-        <p className={`stamp mb-2 ${ai ? '' : 'text-well-muted'}`}>{ai ? 'MODEL' : b.kind === 'human' ? 'BUILT BY ME' : b.kind === 'store' ? 'STORE' : 'I/O'}</p>
-      )}
+      {!compact && <p className={`mb-2 text-[13px] font-semibold ${ai ? '' : 'text-well-muted'}`}>{KIND_LABEL[b.kind]}</p>}
       <p className={`${compact ? 'text-[12px]' : 'text-[15px]'} leading-tight font-bold`}>{b.label}</p>
       {!compact && <p className={`mt-1 text-[13px] leading-snug ${ai ? '' : 'text-well-muted'}`}>{b.sub}</p>}
     </div>
@@ -154,21 +141,8 @@ const Wire = ({ vertical }: { vertical?: boolean }) =>
     <span aria-hidden className="block w-4 shrink-0 self-center border-t border-dashed border-well-muted" />
   )
 
-export function Architecture({ blocks, compact = false, label }: { blocks: Block[]; compact?: boolean; label: string }) {
-  const desc = `${label} architecture: ${blocks.map((b) => `${b.label}${b.kind === 'ai' ? ' (AI model)' : ''}`).join(', then ')}.`
-  if (compact) {
-    return (
-      <div role="img" aria-label={desc} className="flex flex-wrap items-center gap-y-2 p-4">
-        {blocks.map((b, i) => (
-          // A wire stays attached to the box it leads into, so wrapped rows never end on a dangling wire.
-          <div key={b.label} className="flex items-center">
-            {i > 0 && <Wire />}
-            <BlockBox b={b} compact />
-          </div>
-        ))}
-      </div>
-    )
-  }
+export function Architecture({ blocks, label }: { blocks: Block[]; label: string }) {
+  const desc = `${label} architecture: ${blocks.map((b) => `${b.label}${b.kind === 'ai' ? ' (model)' : ''}`).join(', then ')}.`
   return (
     <div role="img" aria-label={desc} className="flex flex-col p-5 md:flex-row md:items-stretch md:p-6">
       {blocks.map((b, i) => (
@@ -190,31 +164,12 @@ export function Architecture({ blocks, compact = false, label }: { blocks: Block
   )
 }
 
-/* ---------- Level meter (skills) ---------- */
-
-export function Meter({ level, max = 5 }: { level: number; max?: number }) {
-  return (
-    <span className="flex items-center gap-3">
-      <span className="flex gap-1" aria-hidden>
-        {Array.from({ length: max }, (_, i) => (
-          <span key={i} className={`meter-seg ${i < level ? 'is-on bg-ink' : 'border border-frame'} h-2.5 w-5 rounded-[2px]`} />
-        ))}
-      </span>
-      <span className="stamp tabular text-stamp">
-        {level}/{max}
-        <span className="sr-only"> level</span>
-      </span>
-    </span>
-  )
-}
-
-/* ---------- Inverse contact block (§8.14) ---------- */
+/* ---------- Contact block ---------- */
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export function ContactBlock() {
   const id = useId()
-  const studio = useSiteStyle() === 'studio'
   const [email, setEmail] = useState('')
   const [error, setError] = useState('')
   const [sent, setSent] = useState(false)
@@ -222,23 +177,29 @@ export function ContactBlock() {
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (!EMAIL_RE.test(email.trim())) {
-      setError('Enter an email address like you@example.com')
+      setError('Enter an email address, like you@example.com')
       return
     }
     setError('')
     setSent(true)
     // No backend: hand off to the visitor's mail app with their address filled in.
-    const subject = encodeURIComponent("Let's build something")
-    const body = encodeURIComponent(`Hi ${PROFILE.name.split(' ')[0]},\n\nI'd like to talk about a project.\n\nReply to: ${email.trim()}\n`)
+    const subject = encodeURIComponent('Hello from your portfolio')
+    const body = encodeURIComponent(`Hi ${PROFILE.firstName},\n\n\n\nReply to: ${email.trim()}\n`)
     window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`
   }
 
   return (
     <section id="contact" aria-labelledby={`${id}-h`} className="container-x section">
-      <div className="inverse-block rounded-tile bg-inverse px-5 py-10 text-center text-on-inverse md:px-12 md:py-16">
-        <p className="stamp mb-6 opacity-70">CONTACT · {PROFILE.location.split('·')[0].trim().toUpperCase()}</p>
-        <Headline id={`${id}-h`} as="h2" className="contact-display" text={"Let's build"} serif="something." />
-        <form onSubmit={submit} noValidate className="contact-form mx-auto mt-10 flex max-w-[520px] flex-col gap-2.5 sm:flex-row">
+      <div className="inverse-block rounded-tile bg-inverse px-5 py-12 text-center text-on-inverse md:px-12 md:py-16">
+        <Headline id={`${id}-h`} as="h2" className="contact-display" text="Hiring, or have a project?" />
+        <p className="mx-auto mt-5 max-w-[46ch] text-[18px] leading-snug opacity-80">
+          Leave your email and I’ll write back within two working days. Or email me directly at{' '}
+          <a href={`mailto:${PROFILE.email}`} className="underline underline-offset-4">
+            {PROFILE.email}
+          </a>
+          .
+        </p>
+        <form onSubmit={submit} noValidate className="contact-form mx-auto mt-9 flex max-w-[520px] flex-col gap-2.5 sm:flex-row">
           <label htmlFor={`${id}-email`} className="sr-only">
             Your email
           </label>
@@ -257,23 +218,17 @@ export function ContactBlock() {
             className="input min-w-0 flex-1 text-left"
           />
           <button type="submit" className="pill pill-primary">
-            {studio ? 'Say hi ⏎' : 'Say hi'}
+            Send
           </button>
         </form>
         <div className="mt-4 min-h-5 text-[15px]" aria-live="polite">
           {error && (
             <p id={`${id}-err`} className="text-on-inverse">
-              ⚠ {error}
+              {error}
             </p>
           )}
           {sent && !error && <p>Opening your mail app. If nothing happens, write to {PROFILE.email}.</p>}
         </div>
-        <p className="stamp mt-4 opacity-70">
-          REPLY WITHIN 2 WORKING DAYS ·{' '}
-          <a href={`mailto:${PROFILE.email}`} className="ghost-link font-normal normal-case">
-            {PROFILE.email}
-          </a>
-        </p>
       </div>
     </section>
   )
