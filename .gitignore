@@ -31,3 +31,9 @@ logs/
 
 # Review-mode comments made on localhost (src/dev/review.tsx)
 design/review-comments.json
+
+# Raw sound sources (the site uses the copies in src/assets/sounds)
+material/
+
+# FigCraft edit backups written by design/fc-refresh.mjs
+design/portfolio-map.your-edits*.figcraft
