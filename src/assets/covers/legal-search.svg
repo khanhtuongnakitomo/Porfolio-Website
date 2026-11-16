@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" font-family="JetBrains Mono, ui-monospace, monospace">
+  <!-- Vietnamese legal search: keyword and meaning search, fused, then reranked. -->
+  <rect width="1280" height="800" fill="#f3efe6"/>
+  <g stroke="#e2dccf" stroke-width="1.5">
+    <path d="M0 100h1280M0 200h1280M0 300h1280M0 400h1280M0 500h1280M0 600h1280M0 700h1280"/>
+  </g>
+  <text x="80" y="110" fill="#6b6258" font-size="22" letter-spacing="3">UIT DATA SCIENCE CHALLENGE · LEGAL RETRIEVAL</text>
+  <!-- stacked law pages -->
+  <g transform="translate(110 190) rotate(-6)">
+    <rect width="340" height="440" rx="6" fill="#fffdf8" stroke="#cfc6b5"/>
+  </g>
+  <g transform="translate(130 180) rotate(-2)">
+    <rect width="340" height="440" rx="6" fill="#fffdf8" stroke="#cfc6b5"/>
+  </g>
+  <g transform="translate(150 175)">
+    <rect width="340" height="440" rx="6" fill="#ffffff" stroke="#bdb2a0"/>
+    <text x="34" y="62" fill="#1f1b16" font-size="22" font-weight="700">Điều 12.</text>
+    <g fill="#d8d0c0">
+      <rect x="34" y="92" width="270" height="12" rx="6"/><rect x="34" y="120" width="240" height="12" rx="6"/>
+      <rect x="34" y="148" width="262" height="12" rx="6"/><rect x="34" y="176" width="200" height="12" rx="6"/>
+    </g>
+    <rect x="30" y="204" width="284" height="66" rx="6" fill="#ffd23f" opacity="0.55"/>
+    <g fill="#8a7f6c">
+      <rect x="34" y="214" width="260" height="12" rx="6"/><rect x="34" y="242" width="230" height="12" rx="6"/>
+    </g>
+    <g fill="#d8d0c0">
+      <rect x="34" y="300" width="255" height="12" rx="6"/><rect x="34" y="328" width="270" height="12" rx="6"/>
+      <rect x="34" y="356" width="190" height="12" rx="6"/>
+    </g>
+  </g>
+  <!-- magnifier -->
+  <g transform="translate(400 470)">
+    <circle r="78" fill="rgba(255,255,255,0.35)" stroke="#1f1b16" stroke-width="14"/>
+    <path d="M55 55 L 120 120" stroke="#1f1b16" stroke-width="22" stroke-linecap="round"/>
+  </g>
+  <!-- pipeline -->
+  <g font-size="21" fill="#1f1b16">
+    <rect x="640" y="200" width="250" height="70" rx="12" fill="#fff" stroke="#bdb2a0"/><text x="664" y="243">BM25 keywords</text>
+    <rect x="640" y="300" width="250" height="70" rx="12" fill="#fff" stroke="#bdb2a0"/><text x="664" y="343">dense meaning</text>
+    <path d="M890 235 C 940 235, 940 285, 970 285 M890 335 C 940 335, 940 285, 970 285" stroke="#1f1b16" stroke-width="3" fill="none"/>
+    <rect x="970" y="250" width="210" height="70" rx="12" fill="#1f1b16"/><text x="994" y="293" fill="#f3efe6">fuse (RRF)</text>
+    <path d="M1075 320 L 1075 400" stroke="#1f1b16" stroke-width="3"/>
+    <rect x="940" y="400" width="270" height="70" rx="12" fill="#c2410c"/><text x="964" y="443" fill="#fff">cross-encoder</text>
+  </g>
+  <!-- ranked results -->
+  <g font-size="20" fill="#1f1b16">
+    <text x="640" y="540">1</text><rect x="680" y="522" width="420" height="22" rx="11" fill="#1f1b16"/>
+    <text x="640" y="590">2</text><rect x="680" y="572" width="330" height="22" rx="11" fill="#57504a"/>
+    <text x="640" y="640">3</text><rect x="680" y="622" width="250" height="22" rx="11" fill="#b5ab98"/>
+  </g>
+  <text x="640" y="720" fill="#57504a" font-size="22">the laws that answer the question, ranked</text>
+</svg>

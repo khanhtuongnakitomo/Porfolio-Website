@@ -3,7 +3,7 @@
  * Opens from the "FX" button at the bottom left. Mounted outside #root, so it never appears in
  * screenshots, checks or the FigCraft map.
  */
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { playClick, setSoundEnabled, soundEnabled, VARIANTS } from '../fx/sound'
 import { burst, setSparksEnabled, sparksEnabled } from '../fx/sparks'
@@ -11,6 +11,8 @@ import { REPLAY_CONTENT, replayIn, revealEnabled, setRevealEnabled, watchSection
 import { setSmoothEnabled, smoothEnabled, smoothScrollTo } from '../fx/smooth'
 import { showHello } from '../fx/Hello'
 import { toggleTheme } from '../theme'
+import { DOCK_POSITIONS, dockPos, setDockPos, subscribeDockPos, TOGGLE_FX_MENU } from '../fx/dockpos'
+import { PIN_MODES, reviewPins, setReviewPins, subscribeReviewPins } from './review'
 
 const font = '600 13px/1.35 system-ui, -apple-system, Segoe UI, sans-serif'
 const btn = (on?: boolean): CSSProperties => ({
@@ -40,6 +42,14 @@ function currentSection() {
 
 function FxMenu() {
   const [open, setOpen] = useState(false)
+  const pos = useSyncExternalStore(subscribeDockPos, dockPos)
+  const pins = useSyncExternalStore(subscribeReviewPins, reviewPins)
+  // The gear key on the Work dock opens and closes this menu.
+  useEffect(() => {
+    const toggle = () => setOpen((o) => !o)
+    window.addEventListener(TOGGLE_FX_MENU, toggle)
+    return () => window.removeEventListener(TOGGLE_FX_MENU, toggle)
+  }, [])
   const [, redraw] = useState(0)
   const flip = (fn: () => void) => () => (fn(), redraw((n) => n + 1))
 
@@ -117,6 +127,23 @@ function FxMenu() {
             <button style={btn(smoothEnabled())} onClick={flip(() => setSmoothEnabled(!smoothEnabled()))}>
               {smoothEnabled() ? 'On' : 'Off'}
             </button>
+          </Row>
+          <Row title={`Work dock position (now: ${pos})`}>
+            {DOCK_POSITIONS.map((p) => (
+              <button key={p} style={btn(p === pos ? true : undefined)} onClick={() => setDockPos(p)}>
+                {p[0].toUpperCase() + p.slice(1)}
+              </button>
+            ))}
+            <button style={btn()} onClick={() => (location.hash = '/projects')}>
+              Open Work
+            </button>
+          </Row>
+          <Row title="Review comment pins on the page">
+            {PIN_MODES.map((p) => (
+              <button key={p} style={btn(p === pins ? true : undefined)} onClick={() => setReviewPins(p)}>
+                {p === 'all' ? 'Show all' : p === 'open' ? 'Open only' : 'Hide all'}
+              </button>
+            ))}
           </Row>
           <Row title="Theme">
             <button style={btn()} onClick={toggleTheme}>Switch light / dark</button>

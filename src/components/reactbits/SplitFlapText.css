@@ -349,3 +349,17 @@
   justify-content: flex-start;
   white-space: pre;
 }
+
+/* Site addition: the board is grouped into words, so a long greeting wraps between words. */
+.split-flap-text__word {
+  display: inline-flex;
+  gap: var(--split-flap-gap, 6px);
+}
+.split-flap-text--fit {
+  flex-wrap: wrap;
+  max-width: 100%;
+  row-gap: 0.04em;
+}
+.split-flap-text--fit .split-flap-text__word {
+  margin-bottom: -0.2em;
+}

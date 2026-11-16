@@ -1,5 +1,6 @@
 import { LIFE } from '../data'
 import { Headline } from '../components/ui'
+import { useT } from '../i18n'
 
 function Photo({ src, title, caption }: { src?: string; title: string; caption?: string }) {
   return (
@@ -11,7 +12,7 @@ function Photo({ src, title, caption }: { src?: string; title: string; caption?:
       ) : (
         // No photo yet: a quiet empty frame, so the page doesn't fill up with black boxes.
         <div aria-hidden className="grid aspect-[3/2] place-items-center rounded-[2px] border border-dashed border-frame bg-canvas">
-          <span className="text-[14px] font-semibold text-stamp">Photo to come</span>
+          <span className="text-[14px] font-semibold text-stamp">{useT().life.photoSoon}</span>
         </div>
       )}
       {caption && <figcaption className="px-1 pt-3 text-[14px] text-stamp">{caption}</figcaption>}
@@ -20,10 +21,11 @@ function Photo({ src, title, caption }: { src?: string; title: string; caption?:
 }
 
 export function Life() {
+  const t = useT()
   return (
     <>
       <section className="container-x mt-12 lg:mt-16">
-        <Headline as="h1" className="display" text="Life" muted="What I do when I’m not building." reveal />
+        <Headline as="h1" className="display" text={t.life.title} muted={t.life.muted} reveal />
         <p className="body-lg mt-8 max-w-[34em] text-ink-2">{LIFE.intro}</p>
       </section>
 

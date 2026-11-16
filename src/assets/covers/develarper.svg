@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" font-family="JetBrains Mono, ui-monospace, monospace">
+  <!-- Develarper agent: tasks are routed to the cheapest path that can answer them. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c1a1a"/><stop offset="1" stop-color="#0e0d0d"/></linearGradient>
+    <pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#2c2929"/></pattern>
+  </defs>
+  <rect width="1280" height="800" fill="url(#bg)"/>
+  <rect width="1280" height="800" fill="url(#dots)"/>
+  <text x="80" y="110" fill="#8f8a85" font-size="22" letter-spacing="3">DEVELARPER AGENT · AMD HACKATHON</text>
+  <text x="80" y="170" fill="#f4f4f4" font-size="44" font-family="Archivo, system-ui, sans-serif" font-weight="600">Answer locally. Pay only for the hard ones.</text>
+  <!-- incoming tasks -->
+  <g font-size="20" fill="#cfcac4">
+    <rect x="80" y="270" width="230" height="64" rx="10" fill="#242121" stroke="#3a3636"/><text x="104" y="310">sentiment?</text>
+    <rect x="80" y="360" width="230" height="64" rx="10" fill="#242121" stroke="#3a3636"/><text x="104" y="400">17 × 23 = ?</text>
+    <rect x="80" y="450" width="230" height="64" rx="10" fill="#242121" stroke="#3a3636"/><text x="104" y="490">prove this…</text>
+    <rect x="80" y="540" width="230" height="64" rx="10" fill="#242121" stroke="#3a3636"/><text x="104" y="580">who wrote…</text>
+  </g>
+  <!-- router -->
+  <g stroke="#a1ff62" stroke-width="3" fill="none" opacity="0.9">
+    <path d="M310 302 C 400 302, 400 440, 470 440"/>
+    <path d="M310 392 C 400 392, 400 440, 470 440"/>
+    <path d="M310 482 C 400 482, 400 440, 470 440"/>
+    <path d="M310 572 C 400 572, 400 440, 470 440"/>
+  </g>
+  <rect x="470" y="370" width="200" height="140" rx="16" fill="#a1ff62"/>
+  <text x="570" y="430" text-anchor="middle" fill="#151313" font-size="22" font-weight="700">ROUTER</text>
+  <text x="570" y="465" text-anchor="middle" fill="#151313" font-size="18">Qwen 2.5 3B</text>
+  <!-- three exits -->
+  <g fill="none" stroke-width="3">
+    <path d="M670 420 C 760 420, 760 300, 850 300" stroke="#f4f4f4"/>
+    <path d="M670 440 L 850 440" stroke="#f4f4f4"/>
+    <path d="M670 460 C 760 460, 760 580, 850 580" stroke="#c43d18" stroke-dasharray="10 8"/>
+  </g>
+  <g font-size="20">
+    <rect x="850" y="260" width="350" height="80" rx="12" fill="#242121" stroke="#3a3636"/>
+    <text x="874" y="296" fill="#f4f4f4">cache + calculator</text><text x="874" y="324" fill="#a1ff62">0 tokens</text>
+    <rect x="850" y="400" width="350" height="80" rx="12" fill="#242121" stroke="#3a3636"/>
+    <text x="874" y="436" fill="#f4f4f4">local answer, on CPU</text><text x="874" y="464" fill="#a1ff62">0 paid tokens</text>
+    <rect x="850" y="540" width="350" height="80" rx="12" fill="#242121" stroke="#c43d18"/>
+    <text x="874" y="576" fill="#f4f4f4">remote model</text><text x="874" y="604" fill="#e58a6b">hard maths, code, logic</text>
+  </g>
+  <text x="80" y="720" fill="#f4f4f4" font-size="64" font-family="Archivo, system-ui, sans-serif" font-weight="600">93%</text>
+  <text x="230" y="712" fill="#8f8a85" font-size="20">accuracy on 200 tasks · 3,235 prompts routed right</text>
+</svg>

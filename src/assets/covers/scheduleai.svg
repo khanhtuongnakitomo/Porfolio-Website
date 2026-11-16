@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" font-family="Archivo, system-ui, sans-serif">
+  <!-- ScheduleAI: calendar, tasks, timer and progress share one state; blocks are tied with strings. -->
+  <rect width="1280" height="800" fill="#eef0ea"/>
+  <text x="80" y="110" fill="#5b6459" font-size="22" letter-spacing="3" font-family="JetBrains Mono, ui-monospace, monospace">SCHEDULEAI · ONE STATE, FOUR VIEWS</text>
+  <!-- calendar -->
+  <rect x="80" y="160" width="640" height="560" rx="18" fill="#ffffff" stroke="#d6dbcf"/>
+  <g fill="#5b6459" font-size="18" font-family="JetBrains Mono, ui-monospace, monospace">
+    <text x="150" y="200">MON</text><text x="270" y="200">TUE</text><text x="390" y="200">WED</text><text x="510" y="200">THU</text><text x="630" y="200">FRI</text>
+  </g>
+  <g stroke="#eef0ea" stroke-width="2"><path d="M80 220h640M80 320h640M80 420h640M80 520h640M80 620h640M200 220v500M320 220v500M440 220v500M560 220v500"/></g>
+  <rect x="210" y="236" width="100" height="120" rx="10" fill="#1f5f3f"/>
+  <rect x="330" y="340" width="100" height="70" rx="10" fill="#ffb347"/>
+  <rect x="450" y="250" width="100" height="160" rx="10" fill="#1f5f3f" opacity="0.75"/>
+  <rect x="90" y="440" width="100" height="90" rx="10" fill="#ffb347"/>
+  <rect x="570" y="460" width="100" height="140" rx="10" fill="#1f5f3f"/>
+  <!-- tasks -->
+  <rect x="820" y="160" width="380" height="250" rx="18" fill="#ffffff" stroke="#d6dbcf"/>
+  <g font-size="22" fill="#1a1f1a">
+    <rect x="850" y="196" width="22" height="22" rx="5" fill="#1f5f3f"/><text x="890" y="215">Write report</text>
+    <rect x="850" y="256" width="22" height="22" rx="5" fill="none" stroke="#1a1f1a" stroke-width="2"/><text x="890" y="275">Study maths</text>
+    <rect x="850" y="316" width="22" height="22" rx="5" fill="none" stroke="#1a1f1a" stroke-width="2"/><text x="890" y="335">Team sync</text>
+  </g>
+  <!-- timer and progress -->
+  <rect x="820" y="450" width="180" height="270" rx="18" fill="#142019"/>
+  <circle cx="910" cy="560" r="62" fill="none" stroke="#1f2e25" stroke-width="12"/>
+  <circle cx="910" cy="560" r="62" fill="none" stroke="#ffb347" stroke-width="12" stroke-dasharray="270 400" transform="rotate(-90 910 560)" stroke-linecap="round"/>
+  <text x="910" y="570" text-anchor="middle" fill="#eef0ea" font-size="30" font-weight="600">24:10</text>
+  <text x="910" y="680" text-anchor="middle" fill="#a9b5a8" font-size="18" font-family="JetBrains Mono, ui-monospace, monospace">FOCUS</text>
+  <rect x="1020" y="450" width="180" height="270" rx="18" fill="#ffffff" stroke="#d6dbcf"/>
+  <g fill="#1f5f3f"><rect x="1050" y="620" width="28" height="70" rx="6"/><rect x="1094" y="580" width="28" height="110" rx="6"/><rect x="1138" y="520" width="28" height="170" rx="6"/></g>
+  <text x="1110" y="500" text-anchor="middle" fill="#1a1f1a" font-size="20" font-weight="600">Progress</text>
+  <!-- strings tying it together -->
+  <g fill="none" stroke="#c2410c" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round">
+    <path d="M310 290 C 520 120, 700 140, 850 207"/>
+    <path d="M430 375 C 600 420, 700 300, 850 267"/>
+    <path d="M670 530 C 740 540, 780 560, 848 560"/>
+  </g>
+  <g fill="#c2410c"><circle cx="310" cy="290" r="7"/><circle cx="850" cy="207" r="7"/><circle cx="430" cy="375" r="7"/><circle cx="850" cy="267" r="7"/><circle cx="670" cy="530" r="7"/><circle cx="848" cy="560" r="7"/></g>
+</svg>

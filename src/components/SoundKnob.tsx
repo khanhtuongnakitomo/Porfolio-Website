@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { playClick, setSoundEnabled, soundEnabled, subscribeSound } from '../fx/sound'
+import { useT } from '../i18n'
 
 /**
  * Speaker key: turns the site-wide click sounds on / off. Same rubber key as the light-bulb
@@ -7,6 +8,7 @@ import { playClick, setSoundEnabled, soundEnabled, subscribeSound } from '../fx/
  */
 export function SoundKnob() {
   const on = useSyncExternalStore(subscribeSound, soundEnabled)
+  const t = useT()
   const toggle = () => {
     const next = !on
     setSoundEnabled(next)
@@ -20,8 +22,8 @@ export function SoundKnob() {
       className="tk"
       data-lit={on || undefined}
       aria-pressed={on}
-      aria-label={on ? 'Turn sound off' : 'Turn sound on'}
-      title={on ? 'Sound on' : 'Sound off'}
+      aria-label={on ? t.keys.soundOff : t.keys.soundOn}
+      title={on ? t.keys.soundOnTitle : t.keys.soundOffTitle}
     >
       <span className="tk__key" aria-hidden>
         <span className="tk__cap">

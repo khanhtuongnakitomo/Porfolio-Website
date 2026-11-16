@@ -6,7 +6,7 @@
  *
  * Mounted outside #root, so it never ends up in screenshots of the site or the FigCraft map.
  */
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
 
 type Kind = 'like' | 'dislike' | 'change'
@@ -76,7 +76,32 @@ const btn = (bg = '#2b2b2b', fg = '#f4f4f4'): CSSProperties => ({ background: bg
 
 /* ---------- the overlay ---------- */
 
+/** Which comment pins show on the page: all, only open ones, or none. Set from the dev FX menu; remembered. */
+export type PinMode = 'all' | 'open' | 'none'
+export const PIN_MODES: PinMode[] = ['all', 'open', 'none']
+let pinMode: PinMode = (() => {
+  try {
+    const v = localStorage.getItem('review-pins') as PinMode | null
+    return v && PIN_MODES.includes(v) ? v : 'all'
+  } catch {
+    return 'all'
+  }
+})()
+const pinListeners = new Set<() => void>()
+export const reviewPins = () => pinMode
+export function setReviewPins(next: PinMode) {
+  pinMode = next
+  try {
+    localStorage.setItem('review-pins', next)
+  } catch {
+    /* private mode */
+  }
+  pinListeners.forEach((l) => l())
+}
+export const subscribeReviewPins = (cb: () => void) => (pinListeners.add(cb), () => void pinListeners.delete(cb))
+
 function Review() {
+  const pins = useSyncExternalStore(subscribeReviewPins, reviewPins)
   const [on, setOn] = useState(false)
   const [list, setList] = useState<Comment[]>([])
   const [hover, setHover] = useState<{ rect: DOMRect; name: string } | null>(null)
@@ -141,7 +166,7 @@ function Review() {
     load()
   }
 
-  const here = list.filter((c) => c.page === page())
+  const here = list.filter((c) => c.page === page() && (pins === 'all' || (pins === 'open' && c.status !== 'done')))
   const openCount = list.filter((c) => c.status === 'open').length
   const find = (c: Comment) => {
     try {

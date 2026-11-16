@@ -3,22 +3,41 @@ import { Link, type Path } from '../router'
 import { PROFILE } from '../data'
 import { ThemeKnob } from './ThemeKnob'
 import { SoundKnob } from './SoundKnob'
+import { LangKnob } from './LangKnob'
+import { fill, useT } from '../i18n'
+import { KeyWord } from './Keycaps'
+import { HELLO_DONE, helloShowing } from '../fx/Hello'
 
 /** About is the landing page; then the work, the story, and the person outside work. */
-const NAV: { label: string; to: Path }[] = [
-  { label: 'About', to: '/' },
-  { label: 'Work', to: '/projects' },
-  { label: 'Journey', to: '/journey' },
-  { label: 'Life', to: '/life' },
+const NAV: { key: 'about' | 'work' | 'journey' | 'life'; to: Path }[] = [
+  { key: 'about', to: '/' },
+  { key: 'work', to: '/projects' },
+  { key: 'journey', to: '/journey' },
+  { key: 'life', to: '/life' },
 ]
 
 /** "Contact me" stays on the current page and scrolls to its contact section. */
 export function ContactButton({ path, className = 'pill pill-sm pill-primary', onClick }: { path: Path; className?: string; onClick?: () => void }) {
   return (
     <Link to={path} section="contact" className={className} onClick={onClick}>
-      Contact me
+      {useT().contactMe}
     </Link>
   )
+}
+
+/** Where each nav word starts in the typing sequence, so the four words type as one line. */
+const startsFor = (labels: string[]) => labels.reduce<number[]>((acc, _l, i) => [...acc, i === 0 ? 0 : acc[i - 1] + labels[i - 1].length + 1], [])
+
+/** The caps stay blank until the page can be seen (after the hello greeting), then type themselves out. */
+function useTypingState() {
+  const [state, setState] = useState<'wait' | 'type'>(() => (helloShowing() ? 'wait' : 'type'))
+  useEffect(() => {
+    if (state === 'type') return
+    const go = () => setState('type')
+    window.addEventListener(HELLO_DONE, go)
+    return () => window.removeEventListener(HELLO_DONE, go)
+  }, [state])
+  return state
 }
 
 /* ---------- Nav: the keycap plate floats and follows the scroll; name and contact stay in the header ---------- */
@@ -26,6 +45,10 @@ export function ContactButton({ path, className = 'pill pill-sm pill-primary', o
 export function Nav({ path }: { path: Path }) {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const typing = useTypingState()
+  const t = useT()
+  const labels = NAV.map((n) => t.nav[n.key])
+  const starts = startsFor(labels)
 
   // The floating key plate gets a stronger edge once it sits over content.
   useEffect(() => {
@@ -51,25 +74,26 @@ export function Nav({ path }: { path: Path }) {
   return (
     <>
       <a href="#main" className="sr-only-focusable pill pill-secondary fixed top-4 left-4 z-50">
-        Skip to content
+        {t.nav.skip}
       </a>
       <header className="container-x relative z-40 mt-5">
-        <nav aria-label="Main" className="site-nav flex items-center justify-between gap-4 py-2">
-          <Link to="/" className="wordmark shrink-0" aria-label={`${PROFILE.name}, home`}>
+        <nav aria-label={t.nav.main} className="site-nav flex items-center justify-between gap-4 py-2">
+          <Link to="/" className="wordmark shrink-0" aria-label={fill(t.nav.home, { name: PROFILE.name })}>
             {PROFILE.name}
           </Link>
 
-          <ul className="nav-keys nav-float hidden items-center gap-7 md:flex" data-scrolled={scrolled || undefined}>
-            {NAV.map((n) => (
+          <ul className="nav-caps nav-float hidden items-center md:flex" data-scrolled={scrolled || undefined} data-typing={typing}>
+            {NAV.map((n, i) => (
               <li key={n.to}>
-                <Link to={n.to} aria-current={path === n.to ? 'page' : undefined} className="ghost-link">
-                  {n.label}
+                <Link to={n.to} aria-current={path === n.to ? 'page' : undefined} className="kw-link">
+                  <KeyWord text={labels[i]} start={starts[i]} on={path === n.to} />
                 </Link>
               </li>
             ))}
           </ul>
 
-          <div className="flex items-center gap-3">
+          <div className="nav-caps-side flex items-center gap-3" data-typing={typing}>
+            <LangKnob />
             <SoundKnob />
             <ThemeKnob />
             <button
@@ -79,7 +103,7 @@ export function Nav({ path }: { path: Path }) {
               aria-controls="menu-sheet"
               className="pill pill-sm pill-ghost md:hidden"
             >
-              Menu
+              {t.nav.menu}
             </button>
             <ContactButton path={path} />
           </div>
@@ -87,18 +111,18 @@ export function Nav({ path }: { path: Path }) {
       </header>
 
       {open && (
-        <div id="menu-sheet" role="dialog" aria-modal="true" aria-label="Menu" className="page-fade fixed inset-0 z-50 flex flex-col bg-canvas md:hidden">
+        <div id="menu-sheet" role="dialog" aria-modal="true" aria-label={t.nav.menu} className="page-fade fixed inset-0 z-50 flex flex-col bg-canvas md:hidden">
           <div className="container-x flex items-center justify-between pt-7">
             <span className="wordmark">{PROFILE.name}</span>
             <button type="button" onClick={() => setOpen(false)} className="pill pill-sm pill-ghost" autoFocus>
-              Close
+              {t.nav.close}
             </button>
           </div>
           <ul className="container-x mt-12 flex flex-col gap-3">
-            {NAV.map((n) => (
+            {NAV.map((n, i) => (
               <li key={n.to}>
                 <Link to={n.to} aria-current={path === n.to ? 'page' : undefined} onClick={() => setOpen(false)} className="heading block">
-                  {n.label}
+                  {labels[i]}
                 </Link>
               </li>
             ))}
@@ -115,11 +139,12 @@ export function Nav({ path }: { path: Path }) {
 /* ---------- Footer ---------- */
 
 export function Footer() {
+  const t = useT()
   const links = [...PROFILE.socials, { label: 'Email', href: `mailto:${PROFILE.email}` }]
   return (
     <footer className="site-footer container-x mt-12 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 pb-8">
       <p className="text-[14px] text-stamp">
-        © {new Date().getFullYear()} {PROFILE.name}. Built by hand in {PROFILE.city}.
+        © {new Date().getFullYear()} {PROFILE.name}. {fill(t.footer, { city: PROFILE.city })}
       </p>
       <ul className="flex flex-wrap gap-6 text-[15px]">
         {links.map((l) => (

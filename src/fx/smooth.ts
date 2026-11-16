@@ -9,7 +9,8 @@ let lenis: Lenis | null = null
 
 export function initSmoothScroll() {
   if (lenis || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
-  lenis = new Lenis({ autoRaf: true, lerp: 0.1, wheelMultiplier: 1 })
+  // lerp 0.16: still smooth, but the page follows the wheel closely instead of floating behind it.
+  lenis = new Lenis({ autoRaf: true, lerp: 0.16, wheelMultiplier: 1 })
 }
 
 export function setSmoothEnabled(on: boolean) {

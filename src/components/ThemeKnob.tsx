@@ -1,4 +1,5 @@
 import { toggleTheme, useTheme } from '../theme'
+import { useT } from '../i18n'
 
 /**
  * Light-bulb key: switches light / dark. Rubber key with a recessed cap (look adapted from
@@ -7,14 +8,15 @@ import { toggleTheme, useTheme } from '../theme'
  */
 export function ThemeKnob() {
   const lit = useTheme() === 'light'
+  const t = useT()
   return (
     <button
       type="button"
       onClick={toggleTheme}
       className="tk"
       data-lit={lit || undefined}
-      aria-label={lit ? 'Switch to dark mode' : 'Switch to light mode'}
-      title={lit ? 'Lights off' : 'Lights on'}
+      aria-label={lit ? t.keys.toDark : t.keys.toLight}
+      title={lit ? t.keys.lightsOff : t.keys.lightsOn}
     >
       <span className="tk__key" aria-hidden>
         <span className="tk__cap">

@@ -316,88 +316,136 @@
   }
 }
 
-/* ---------- Page transition (src/fx/PageTransition.tsx): cover, hold, lift ---------- */
+/* ---------- Page transition (src/fx/PageTransition.tsx): a sheet of notebook paper slides over, then off ---------- */
 .page-transition {
+  /* Light theme: cream paper, dark ink, the signature in vermilion. */
+  --pt-paper: #f4f1ea;
+  --pt-rule: rgba(60, 90, 140, 0.13);
+  --pt-margin: rgba(196, 61, 24, 0.45);
+  --pt-ink: #201d1d;
+  --pt-ink-2: #625e5e;
+  --pt-sign: #c43d18;
+  --pt-mark: color-mix(in srgb, var(--accent) 85%, transparent);
   position: fixed;
   inset: 0;
   z-index: 2147482400; /* under the greeting, over everything else */
-  display: flex;
-  align-items: flex-end;
-  padding: clamp(24px, 5vw, 64px);
-  background: var(--inverse);
-  color: var(--on-inverse);
-  /* Cover: rises from the bottom edge. */
-  animation: pt-cover var(--pt-cover) cubic-bezier(0.7, 0, 0.2, 1) both;
-}
-.page-transition[data-phase='lift'] {
-  /* Lift: pulled up off the top, the same curtain as the greeting. */
-  animation: pt-lift var(--pt-lift) cubic-bezier(0.7, 0, 0.2, 1) both;
-}
-@keyframes pt-cover {
-  from { clip-path: inset(100% 0 0 0); }
-  to { clip-path: inset(0 0 0 0); }
-}
-@keyframes pt-lift {
-  from { clip-path: inset(0 0 0 0); }
-  to { clip-path: inset(0 0 100% 0); }
-}
-.page-transition__inner {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.page-transition[data-phase='lift'] .page-transition__inner {
-  transform: translateY(-40px);
-  opacity: 0;
-  transition:
-    opacity 300ms var(--ease),
-    transform var(--pt-lift) cubic-bezier(0.7, 0, 0.2, 1);
-}
-/* Each line rises out of a fixed edge under it. */
-.page-transition__mask {
-  display: block;
   overflow: hidden;
-  padding-bottom: 0.08em;
+  pointer-events: none;
 }
-.page-transition__count,
-.page-transition__name {
-  display: block;
-  animation: pt-rise 520ms var(--ease) both;
-  animation-delay: calc(var(--pt-cover) * 0.45);
+/* Dark theme: charcoal paper, chalk-white ink, the signature in lime. */
+:root[data-theme='dark'] .page-transition {
+  --pt-paper: #1c1b1a;
+  --pt-rule: rgba(255, 255, 255, 0.06);
+  --pt-margin: rgba(226, 100, 61, 0.35);
+  --pt-ink: #f2f2f0;
+  --pt-ink-2: #9c9a96;
+  --pt-sign: var(--accent);
+  --pt-mark: color-mix(in srgb, var(--accent) 35%, transparent);
 }
-.page-transition__count {
-  font: 500 13px/1 var(--font-mono);
-  letter-spacing: 0.08em;
-  opacity: 0.7;
+.pt-sheet {
+  position: absolute;
+  inset: -4vh -2vw;
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(90deg, transparent calc(9vw - 1px), var(--pt-margin) calc(9vw - 1px) calc(9vw + 1px), transparent calc(9vw + 1px)),
+    repeating-linear-gradient(180deg, transparent 0 39px, var(--pt-rule) 39px 40px),
+    var(--pt-paper);
+  box-shadow: 0 -30px 60px -20px rgba(0, 0, 0, 0.35);
+  /* Cover: slides up from below with a slight tilt */
+  animation: pt-in var(--pt-cover) cubic-bezier(0.7, 0, 0.2, 1) both;
 }
-.page-transition__name {
-  /* Same voice as the site's .display headings: condensed Archivo. */
-  font-family: var(--font-display);
-  font-stretch: 62%;
-  font-weight: 500;
-  font-size: var(--text-display);
-  line-height: 0.88;
-  letter-spacing: -0.025em;
-  animation-delay: calc(var(--pt-cover) * 0.45 + 60ms);
+.page-transition[data-phase='lift'] .pt-sheet {
+  /* Lift: keeps going, off the top */
+  animation: pt-out var(--pt-lift) cubic-bezier(0.7, 0, 0.2, 1) both;
 }
-@keyframes pt-rise {
-  from { transform: translateY(105%); }
+@keyframes pt-in {
+  from { transform: translateY(105%) rotate(2.5deg); }
   to { transform: none; }
 }
-/* The process line: fills while the cover closes and the new page loads underneath. */
-.page-transition__progress {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 4px;
-  background: var(--accent);
-  transform-origin: left;
-  animation: pt-progress calc(var(--pt-cover) + var(--pt-hold)) cubic-bezier(0.4, 0, 0.2, 1) both;
+@keyframes pt-out {
+  from { transform: none; }
+  to { transform: translateY(-108%) rotate(-2deg); }
 }
-@keyframes pt-progress {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
+/* Punch holes down the left edge */
+.pt-holes {
+  position: absolute;
+  left: 3.6vw;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin-top: -11px;
+  border-radius: 50%;
+  background: var(--canvas);
+  box-shadow:
+    inset 0 2px 3px rgba(0, 0, 0, 0.35),
+    0 -24vh 0 0 var(--canvas),
+    0 24vh 0 0 var(--canvas);
+}
+.pt-body {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 4vw, 56px);
+  padding: 0 6vw;
+}
+.pt-jack {
+  width: clamp(240px, 30vw, 420px);
+  height: auto;
+  color: var(--pt-sign);
+  overflow: visible;
+  animation: pt-settle 280ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  animation-delay: calc(var(--pt-cover) * 0.35);
+}
+.pt-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 2vw;
+  animation: pt-settle 280ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  animation-delay: calc(var(--pt-cover) * 0.35 + 40ms);
+}
+@keyframes pt-settle {
+  from { opacity: 0; transform: translateY(18px) rotate(-2deg); }
+  to { opacity: 1; transform: none; }
+}
+.pt-count {
+  font: 600 13px/1 var(--font-mono);
+  letter-spacing: 0.16em;
+  color: var(--pt-ink-2);
+}
+.pt-name {
+  font-family: var(--font-display);
+  font-stretch: 62%;
+  font-weight: 600;
+  font-size: clamp(56px, 7vw, 104px);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  color: var(--pt-ink);
+}
+/* A highlighter swipe under the page name: it draws while the new page loads underneath */
+.pt-underline {
+  width: 100%;
+  height: 20px;
+  margin-top: -4px;
+  overflow: visible;
+}
+.pt-underline path {
+  fill: none;
+  stroke: var(--pt-mark);
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  animation: pt-underline calc(var(--pt-cover) + var(--pt-hold)) cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes pt-underline {
+  to { stroke-dashoffset: 0; }
+}
+@media (max-width: 639px) {
+  .pt-body {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 
 /* Filter keys reuse the nav keys; pressed = selected. */
@@ -428,14 +476,13 @@
 }
 
 /* Contact (§18.6): field, then a 62px full-width accent key "Say hi ⏎". */
+/* Compact contact form: field and Send on one row (stacked on phones). */
 :root[data-style='studio'] .contact-form {
-  flex-direction: column;
-  gap: 18px;
+  gap: 12px;
 }
 :root[data-style='studio'] .contact-form .pill {
-  width: 100%;
-  min-height: 62px;
-  font-size: 17px;
+  min-height: 52px;
+  margin-bottom: 0;
 }
 
 /* ---------- Open-to-work switch (status indicator) ---------- */
@@ -474,108 +521,70 @@
    It stands on a 6px dark skirt; a press sinks the whole key onto it.
    Lit = light mode (warm bulb), off = dark mode.
    ========================================================================== */
+/* Light and sound keys: single 1u keycaps in the same material as the nav keycaps (see .kw below).
+   The icon is the legend; it sits in a dished top. Lit = light mode bulb / sound on. */
 .tk {
-  --tk-body: #e7e7e4;
-  --tk-hi: rgba(255, 255, 255, 0.9);
-  --tk-lip: #c9c9c5;
-  --tk-lip-2: #d9d9d5;
-  --tk-skirt: var(--key-edge);
-  --tk-cast: rgba(30, 25, 25, 0.3);
-  --tk-ring: #e2e2df;
-  --tk-ring-top: #fbfbf9;
-  --tk-ring-bottom: #c4c4c0;
-  --tk-cap-a: #f6f6f3;
-  --tk-cap-b: #dcdcd8;
-  --tk-cap-press: #e6e6e2;
-  --tk-cap-glint: rgba(255, 255, 255, 0.85);
   --tk-off: #8a8d92;
   --tk-off-glass: #d4d4d0;
   position: relative;
   display: grid;
   place-items: center;
-  width: 60px;
+  width: 50px;
   height: 58px;
-  margin-bottom: 6px;
   flex-shrink: 0;
   padding: 0;
   border: 0;
   background: none;
   cursor: pointer;
 }
-.tk:focus-visible {
-  outline: 2px solid var(--text);
-  outline-offset: 6px;
-  border-radius: 16px;
-}
 :root[data-theme='dark'] .tk {
-  --tk-body: #2c3238;
-  --tk-hi: rgba(255, 255, 255, 0.4);
-  --tk-lip: #5a5f66;
-  --tk-lip-2: #2a2e33;
-  --tk-skirt: #16191c;
-  --tk-cast: rgba(0, 0, 0, 0.45);
-  --tk-ring: #2b2b2c;
-  --tk-ring-top: #414244;
-  --tk-ring-bottom: #15161a;
-  --tk-cap-a: #232324;
-  --tk-cap-b: #46484b;
-  --tk-cap-press: #3b3d40;
-  --tk-cap-glint: rgba(255, 255, 255, 0.4);
   --tk-off: #6a6e74;
   --tk-off-glass: #2f3236;
 }
-/* The rubber key, on its skirt */
+.tk:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 6px;
+  border-radius: 12px;
+}
+/* Raised keycap: darker side walls (the skirt) with a smaller, dished top sitting on them. */
 .tk__key {
+  --wall-top: color-mix(in srgb, var(--key-bottom) 88%, black);
+  --wall-bottom: color-mix(in srgb, var(--key-edge) 85%, black);
   position: relative;
-  width: 60px;
-  height: 58px;
-  overflow: hidden;
-  border-radius: 13px;
-  background-color: var(--tk-body);
+  display: block;
+  width: 50px;
+  height: 52px;
+  padding: 3px 6px 10px;
+  border-radius: 11px;
+  background: linear-gradient(180deg, var(--wall-top), var(--wall-bottom));
   box-shadow:
-    inset 0 1px 1px var(--tk-hi),
-    inset 0 -3px 1px -2px var(--tk-lip),
-    inset 0 -7px 3px -4px var(--tk-lip-2),
-    0 6px 0 var(--tk-skirt),
-    0 12px 14px -6px var(--tk-cast);
+    inset 0 1px 0 var(--emboss),
+    0 4px 0 var(--key-edge),
+    0 10px 12px -4px var(--shadow);
   transition:
-    transform var(--press-out),
-    box-shadow var(--press-out),
-    filter 0.3s;
+    translate var(--press-out),
+    box-shadow var(--press-out);
 }
-/* Soft bevel ring: light top edge, dark bottom edge */
-.tk__key::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 10px;
-  filter: blur(3px);
-  border: 15px solid var(--tk-ring);
-  border-top: 19px solid var(--tk-ring-top);
-  border-bottom: 19px solid var(--tk-ring-bottom);
-}
-/* Recessed cap */
 .tk__cap {
-  position: absolute;
-  inset: 8px 8px 9px;
-  z-index: 3;
+  position: relative;
   display: grid;
   place-items: center;
-  border-radius: 10px;
-  background: linear-gradient(var(--tk-cap-a) 5%, var(--tk-cap-b));
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  background:
+    radial-gradient(130% 100% at 50% 0%, rgba(255, 255, 255, 0.22), transparent 60%),
+    linear-gradient(180deg, var(--key-top), var(--key-bottom));
   box-shadow:
-    inset 0 -2px 6px -1px rgba(0, 0, 0, 0.3),
-    inset 0 -2px 1px -1px #000,
-    inset 0 -4px 8px -3px var(--tk-cap-glint),
-    inset 0 1px 0 0.5px rgba(255, 255, 255, 0.2);
-  transition: transform var(--press-out), background 0.3s;
+    inset 0 1px 0 var(--emboss),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.12),
+    0 1px 2px rgba(0, 0, 0, 0.25);
 }
-/* Warm light behind the bulb, fading in and out with it */
 .tk__cap::before {
   content: '';
   position: absolute;
   inset: 2px;
-  border-radius: 8px;
+  border-radius: 6px;
   background: radial-gradient(circle at 50% 42%, rgba(255, 200, 40, 0.45), rgba(255, 200, 40, 0) 68%);
   opacity: 0;
   transition: opacity 260ms var(--ease);
@@ -584,35 +593,30 @@
   opacity: 1;
 }
 .tk:hover .tk__key {
-  transform: translateY(-1px);
+  translate: 0 -1px;
 }
-/* Pressed: the whole key sinks onto its skirt, and the cap squashes a little */
 .tk:active .tk__key {
-  filter: contrast(1.07);
-  transform: translateY(6px);
+  translate: 0 4px;
+  --press: 1;
   transition:
-    transform var(--press-in),
+    translate var(--press-in),
     box-shadow var(--press-in);
   box-shadow:
-    inset 0 1px 1px var(--tk-hi),
-    inset 0 -3px 1px -2px var(--tk-lip),
-    inset 0 -7px 3px -4px var(--tk-lip-2),
-    0 0 0 var(--tk-skirt),
-    0 2px 3px rgba(0, 0, 0, 0.4);
+    inset 0 1px 0 var(--emboss),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.12),
+    0 1px 0 var(--key-edge),
+    0 2px 3px rgba(0, 0, 0, 0.3);
 }
-.tk:active .tk__cap {
-  transform: scale(0.94);
-  background: linear-gradient(var(--tk-cap-a) 5%, var(--tk-cap-press));
-}
-/* The bulb: filled glass, filament, screw base */
+/* The icon legend */
 .tk__icon {
   position: relative;
-  width: 30px;
-  height: 30px;
+  width: 24px;
+  height: 24px;
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
 .tk__glass {
   fill: var(--tk-off-glass);
   stroke: var(--tk-off);
@@ -637,117 +641,6 @@
 }
 .tk[data-lit] .tk__base {
   stroke: #8d8a84;
-}
-
-/* ==========================================================================
-   ID card on a lanyard: the hero object. It is about the person, so it
-   carries the photo, name, role, base and availability.
-   ========================================================================== */
-:root[data-style='studio'] .sk-id {
-  position: relative;
-  width: min(100%, 400px);
-  margin-inline: auto;
-  padding-top: 64px;
-}
-/* Strap runs off the top of the page area; the clip holds the card. */
-:root[data-style='studio'] .sk-id__strap {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 30px;
-  height: 56px;
-  translate: -50% 0;
-  border-radius: 3px;
-  background:
-    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0 2px, transparent 2px 6px),
-    linear-gradient(90deg, var(--feature-top), var(--feature) 45%, var(--feature));
-  box-shadow: inset -2px 0 0 rgba(0, 0, 0, 0.18);
-}
-:root[data-style='studio'] .sk-id__clip {
-  position: absolute;
-  top: 40px;
-  left: 50%;
-  width: 58px;
-  height: 30px;
-  translate: -50% 0;
-  z-index: 2;
-  border-radius: 6px 6px 10px 10px;
-  background: linear-gradient(90deg, #8d8d8d, #ececec 30%, #bdbdbd 55%, #f4f4f4 75%, #9a9a9a);
-  box-shadow:
-    inset 0 -2px 3px rgba(0, 0, 0, 0.3),
-    0 3px 4px rgba(0, 0, 0, 0.25);
-}
-:root[data-style='studio'] .sk-id__card {
-  position: relative;
-  padding: 34px 24px 22px;
-  border-radius: 22px;
-  background: linear-gradient(180deg, #fdfcf8, #efede6);
-  color: #201d1d;
-  rotate: -2deg;
-  transform-origin: 50% 0;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    inset 0 -3px 6px rgba(0, 0, 0, 0.06),
-    0 2px 2px rgba(0, 0, 0, 0.1),
-    0 30px 44px -20px var(--shadow);
-}
-/* Punched slot the clip goes through. */
-:root[data-style='studio'] .sk-id__card::before {
-  content: '';
-  position: absolute;
-  top: 12px;
-  left: 50%;
-  width: 46px;
-  height: 9px;
-  translate: -50% 0;
-  border-radius: 6px;
-  background: var(--canvas);
-  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.35);
-}
-:root[data-style='studio'] .sk-id__head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 14px;
-  margin-bottom: 18px;
-  border-bottom: 2px solid #201d1d;
-}
-:root[data-style='studio'] .sk-id__photo {
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  aspect-ratio: 4 / 5;
-  border-radius: 10px;
-  background: linear-gradient(160deg, #3a3737, #1c1a1a);
-  color: #f4f4f2;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2);
-}
-:root[data-style='studio'] .sk-id__photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-:root[data-style='studio'] .sk-id__name {
-  font-family: var(--font-display);
-  font-stretch: 62%;
-  font-weight: 600;
-  font-size: 40px;
-  line-height: 0.95;
-  letter-spacing: -0.03em;
-}
-:root[data-style='studio'] .sk-id__foot {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 18px;
-  padding-top: 16px;
-  border-top: 1px solid #d6d3cb;
-}
-@media (max-width: 1023px) {
-  :root[data-style='studio'] .sk-id__card {
-    rotate: 0deg;
-  }
 }
 
 /* ==========================================================================
@@ -848,7 +741,8 @@
   position: absolute;
   left: 4%;
   right: 10%;
-  top: 40%;
+  /* Sits on the shutter, just above the picture label (which starts at 39%), so the picture stays clear. */
+  top: 19%;
   z-index: 2;
   display: block;
   padding: 10px 18px 11px;
@@ -889,8 +783,9 @@
 /* Gold rosette: the prize, pinned to the corner. */
 :root[data-style='studio'] .sk-rosette {
   position: absolute;
-  right: -2%;
-  top: 22%;
+  right: -4%;
+  /* Above the picture label, below the clipped corner. */
+  top: 6%;
   z-index: 3;
   display: grid;
   place-content: center;
@@ -1220,6 +1115,89 @@
     0 24px 40px -24px var(--shadow, rgba(0, 0, 0, 0.45));
   transform: rotate(var(--tilt, -1deg));
 }
+/* A second photo, pinned over the corner of the case file picture like a print. */
+.case-file__print {
+  position: absolute;
+  right: -14px;
+  bottom: -34px;
+  z-index: 2;
+  width: 34%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border: 8px solid #fbfaf6;
+  border-bottom-width: 26px;
+  border-radius: 3px;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.25),
+    0 18px 28px -14px rgba(0, 0, 0, 0.5);
+  transform: rotate(4deg);
+}
+.case-file__print--left {
+  right: auto;
+  left: -14px;
+  transform: rotate(-4deg);
+}
+
+/* Prize name plate (Projects > NamePlate, built on ReflectiveCard): engraved text, four screws. */
+.name-plate__link {
+  display: block;
+  border-radius: 10px;
+}
+.name-plate .reflective-card__content {
+  justify-content: center;
+  gap: 6px;
+  padding: 14px 40px;
+  text-align: center;
+}
+.name-plate__result {
+  font-family: var(--font-display);
+  font-stretch: 62%;
+  font-weight: 600;
+  font-size: 34px;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(28, 24, 20, 0.86);
+  /* engraved: light below, dark above */
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.7),
+    0 -1px 0 rgba(0, 0, 0, 0.25);
+}
+.name-plate__event {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: rgba(28, 24, 20, 0.7);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.name-plate__screw {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #b9b6b0 55%, #77736c);
+  box-shadow:
+    inset 0 -1px 1px rgba(0, 0, 0, 0.35),
+    0 1px 1px rgba(255, 255, 255, 0.6);
+}
+.name-plate__screw::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: 5px;
+  height: 1.5px;
+  background: rgba(0, 0, 0, 0.45);
+  transform: rotate(35deg);
+}
+.name-plate__screw--tl { left: 12px; top: 12px; }
+.name-plate__screw--tr { right: 12px; top: 12px; }
+.name-plate__screw--bl { left: 12px; bottom: 12px; }
+.name-plate__screw--br { right: 12px; bottom: 12px; }
+.name-plate__link:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
 .case-file__pic .shot--empty {
   background: repeating-linear-gradient(135deg, transparent 0 12px, rgba(0, 0, 0, 0.035) 12px 13px), #f1efe9;
   border-color: #c9c4ba;
@@ -1293,13 +1271,6 @@
   line-height: 0.9;
   letter-spacing: -0.04em;
 }
-@media (min-width: 1024px) {
-  .journey-year {
-    position: sticky;
-    top: 120px;
-    align-self: start;
-  }
-}
 .journey-line {
   position: relative;
   padding-left: 32px;
@@ -1329,10 +1300,1591 @@
 .journey-item[data-kind='study'] .journey-dot {
   border-style: dotted;
 }
-.journey-learned {
-  padding: 12px 16px;
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--text-2);
+/* Pencil trail: the line fills as you read down it (--fill set by useTrail in Journey.tsx). */
+.journey-line::before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  top: 0;
+  width: 2px;
+  height: calc(var(--fill, 0) * 100%);
+  background: var(--feature, #c43d18);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--feature, #c43d18) 25%, transparent);
+}
+/* A paper plane rides the tip of the line you are reading */
+.journey-plane {
+  position: absolute;
+  left: -15px;
+  top: calc(var(--fill, 0) * 100%);
+  z-index: 2;
+  width: 28px;
+  height: 28px;
+  translate: 0 -50%;
+  opacity: 0;
+  transition: opacity 200ms var(--ease);
+  pointer-events: none;
+}
+.journey-line[data-active] .journey-plane {
+  opacity: 1;
+}
+.journey-plane svg {
+  width: 100%;
+  height: 100%;
+  fill: var(--canvas);
+  stroke: var(--text);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  transform: rotate(135deg);
+}
+/* Year column: the year, with a hand-drawn doodle under it */
+.journey-yearcol {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+@media (min-width: 1024px) {
+  .journey-yearcol {
+    position: sticky;
+    top: 120px;
+    align-self: start;
+  }
+}
+.journey-doodle {
+  width: 54px;
+  height: 54px;
+  fill: none;
+  stroke: var(--feature, #c43d18);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: rotate(var(--tilt, -6deg));
+  opacity: 0.85;
+}
+/* What I learned: a sticky note, clearly apart from the description */
+.journey-note {
+  position: relative;
+  max-width: 36em;
+  padding: 14px 18px 16px;
+  border-radius: 2px 2px 14px 2px;
+  background: linear-gradient(180deg, #fff3a6, #ffe673);
+  color: #2b2618;
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.12),
+    0 10px 16px -10px rgba(0, 0, 0, 0.45);
+  transform: rotate(-0.8deg);
+}
+/* folded corner */
+.journey-note::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 0 0 14px 0;
+  background: linear-gradient(135deg, #e8cf52 50%, transparent 50%);
+}
+.journey-note__label {
+  display: block;
+  margin-bottom: 4px;
+  font: 700 11px/1 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #7a6418;
+}
+.journey-note p {
   font-size: 16px;
+  line-height: 1.45;
+}
+/* Photos from the day: polaroid prints held on with washi tape */
+.journey-prints {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  width: 250px;
+  height: 200px;
+}
+.journey-print {
+  position: absolute;
+  width: 170px;
+  margin: 0;
+  padding: 8px 8px 26px;
+  background: #fbfaf6;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 14px 20px -10px rgba(0, 0, 0, 0.5);
+  transform: rotate(var(--r, -4deg));
+}
+.journey-print:first-child {
+  left: 0;
+  top: 0;
+}
+.journey-print:nth-child(2) {
+  right: 0;
+  top: 46px;
+}
+.journey-print img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.journey-tape {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 70px;
+  height: 18px;
+  translate: -50% 0;
+  rotate: -3deg;
+  background: repeating-linear-gradient(45deg, rgba(143, 182, 255, 0.75) 0 6px, rgba(185, 210, 255, 0.75) 6px 12px);
+}
+@media (max-width: 639px) {
+  .journey-prints {
+    width: 100%;
+    height: 210px;
+  }
+}
+
+/* ==========================================================================
+   Schematic (Projects > CaseStudy): a plain numbered flow, every word visible
+   ========================================================================== */
+.flow {
+  margin: 0;
+  padding: 22px 24px 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.flow__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+  font: 600 12px/1.3 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--stamp);
+}
+.flow__fig {
+  color: var(--text);
+}
+.flow__steps {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 28px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.flow__step {
+  --kind: #4a8cff;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 14px 14px 16px;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--kind);
+  border-radius: 10px;
+  background: var(--canvas);
+}
+.flow__step--ai { --kind: var(--accent-edge, #5fb42e); }
+.flow__step--human { --kind: var(--feature, #c43d18); }
+.flow__step--store { --kind: #d99a10; }
+.flow__step--io { --kind: #4a7fd6; }
+/* Arrow to the next step */
+.flow__step:not(:last-child)::after {
+  content: '→';
+  position: absolute;
+  top: 50%;
+  right: -22px;
+  translate: 0 -50%;
+  font: 600 16px/1 var(--font-sans);
+  color: var(--stamp);
+}
+.flow__top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.flow__num {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--canvas);
+  font: 700 12px/1 var(--font-mono);
+}
+.flow__kind {
+  font: 600 11px/1 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--kind);
+}
+.flow__label {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.flow__sub {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text-2);
+}
+.flow__note {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  color: var(--text-2);
+}
+@media (max-width: 900px) {
+  .flow__steps {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    gap: 22px;
+  }
+  .flow__step:not(:last-child)::after {
+    content: '↓';
+    top: auto;
+    right: auto;
+    bottom: -20px;
+    left: 50%;
+    translate: -50% 0;
+  }
+}
+
+/* Tilt (src/components/Tilt.tsx): TiltedCard sized by its content instead of fixed pixels. */
+.tilt-fluid.tilted-card {
+  display: block;
+  height: 100%;
+}
+.tilt-fluid .tilted-card__body {
+  height: 100% !important;
+}
+.tilt-fluid .tilted-card__front {
+  position: relative;
+  inset: auto;
+  height: 100%;
+}
+.tilt-fluid .tilted-card__front > .mini-card {
+  height: 100%;
+  box-shadow: none;
+}
+.tilt-fluid.tilted-card {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Prize rosette on the award cards: pinned over the certificate's corner, like the floppy disk rosettes. */
+.award-rosette {
+  position: absolute;
+  top: -10px;
+  right: -8px;
+  z-index: 2;
+  width: 78px;
+  height: 96px;
+  pointer-events: none;
+  transform: rotate(8deg);
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.3));
+  --m1: #fff2b3;
+  --m2: #f6c945;
+  --m3: #d9a31c;
+  --ink: #4a3200;
+  --tail: #c43d18;
+}
+.award-rosette--silver { --m1: #ffffff; --m2: #d9dde3; --m3: #9aa1ab; --ink: #2b3036; --tail: #2f4f8f; }
+.award-rosette--bronze { --m1: #ffe1c6; --m2: #e2a36b; --m3: #a8652d; --ink: #3d1f05; --tail: #6b2d10; }
+.award-rosette--steel { --m1: #f4f6f8; --m2: #b9c0c8; --m3: #6f7881; --ink: #22272c; --tail: #3d4650; }
+.award-rosette--green { --m1: #e2ffcc; --m2: #a1ff62; --m3: #5aa827; --ink: #173300; --tail: #201d1d; }
+/* Two ribbon tails with notched ends, behind the medal. */
+.award-rosette__tails::before,
+.award-rosette__tails::after {
+  content: '';
+  position: absolute;
+  top: 46px;
+  width: 22px;
+  height: 46px;
+  background: var(--tail);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+}
+.award-rosette__tails::before { left: 16px; transform: rotate(14deg); }
+.award-rosette__tails::after { right: 16px; transform: rotate(-14deg); }
+.award-rosette__medal {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--m1), var(--m2) 48%, var(--m3));
+  box-shadow:
+    0 0 0 3px var(--m2),
+    0 0 0 5px color-mix(in srgb, var(--m3) 70%, black),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.2);
+}
+.award-rosette__medal::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1.5px dashed color-mix(in srgb, var(--ink) 55%, transparent);
+  border-radius: 50%;
+}
+.award-rosette__text {
+  max-width: 58px;
+  font: 800 15px/1 var(--font-sans);
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+/* ==========================================================================
+   At a glance (About > Glance): education and grades on a readout, experience list
+   ========================================================================== */
+/* The readout: a small piece of studio hardware. Chassis, name plate, screen, knobs and grille. */
+.rig {
+  position: relative;
+  padding: 16px 18px 20px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, var(--body-top), var(--body-bottom));
+  box-shadow:
+    inset 0 1px 0 var(--emboss),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.12),
+    0 3px 0 var(--key-edge),
+    0 28px 44px -26px var(--shadow);
+}
+.rig__screw {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #b9b6b0 55%, #6f6b64);
+  box-shadow: inset 0 -1px 1px rgba(0, 0, 0, 0.35);
+}
+.rig__screw::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: 4.25px;
+  height: 1.5px;
+  background: rgba(0, 0, 0, 0.45);
+  transform: rotate(-30deg);
+}
+.rig__screw--tl { left: 10px; top: 10px; }
+.rig__screw--tr { right: 10px; top: 10px; }
+.rig__screw--bl { left: 10px; bottom: 10px; }
+.rig__screw--br { right: 10px; bottom: 10px; }
+.rig__plate {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 18px 12px;
+  font: 600 11px/1 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--stamp);
+}
+.rig__model {
+  padding: 3px 7px;
+  border: 1px solid var(--frame);
+  border-radius: 3px;
+}
+.rig__power {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+.rig__led {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--screen-text);
+  box-shadow:
+    0 0 6px var(--screen-text),
+    0 0 12px color-mix(in srgb, var(--screen-text) 60%, transparent);
+  animation: rig-blink 3.2s ease-in-out infinite;
+}
+@keyframes rig-blink {
+  0%, 90%, 100% { opacity: 1; }
+  94% { opacity: 0.35; }
+}
+.rig__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px;
+  gap: 16px;
+  align-items: stretch;
+}
+/* The screen: a phosphor glow behind glass, with scanlines and a vignette. */
+.rig__screen {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: 14px;
+  color: var(--screen-text);
+  background: radial-gradient(130% 110% at 30% 15%, var(--screen-glow), var(--screen) 70%);
+  box-shadow:
+    inset 0 3px 10px rgba(0, 0, 0, 0.85),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.6),
+    0 0 0 6px color-mix(in srgb, var(--body-bottom) 70%, black),
+    0 1px 0 7px var(--emboss);
+  font-family: var(--font-mono);
+}
+.rig__screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(140% 120% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.55));
+  pointer-events: none;
+}
+.rig__screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px);
+  pointer-events: none;
+}
+.rig__pane {
+  position: relative;
+  padding: 22px 24px 24px;
+}
+.rig__pane--grades {
+  border-left: 1px dashed color-mix(in srgb, var(--screen-text) 30%, transparent);
+}
+.rig__label {
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+.rig__school {
+  margin-top: 12px;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-shadow: 0 0 10px color-mix(in srgb, var(--screen-text) 45%, transparent);
+}
+.rig__line {
+  margin-top: 4px;
+  font-size: 13.5px;
+  line-height: 1.4;
+  opacity: 0.8;
+}
+.rig__year {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 18px;
+}
+.rig__yearnum {
+  font-size: 26px;
+  font-weight: 500;
+  text-shadow: 0 0 12px color-mix(in srgb, var(--screen-text) 50%, transparent);
+}
+.rig__dim {
+  font-size: 13px;
+  opacity: 0.6;
+}
+.rig__track {
+  display: inline-flex;
+  flex: 1;
+  gap: 4px;
+  max-width: 180px;
+}
+.rig__track > span {
+  flex: 1;
+  height: 10px;
+  border-radius: 2px;
+  border: 1px solid color-mix(in srgb, var(--screen-text) 45%, transparent);
+}
+.rig__track > .is-done {
+  background: var(--screen-text);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--screen-text) 60%, transparent);
+}
+.rig__track > .is-now {
+  background: color-mix(in srgb, var(--screen-text) 55%, transparent);
+  animation: rig-now 1.6s ease-in-out infinite;
+}
+@keyframes rig-now {
+  50% { background: color-mix(in srgb, var(--screen-text) 20%, transparent); }
+}
+.rig__facts {
+  margin: 18px 0 0;
+  padding-top: 12px;
+  border-top: 1px dashed color-mix(in srgb, var(--screen-text) 30%, transparent);
+  font-size: 13px;
+}
+.rig__facts > div {
+  display: grid;
+  grid-template-columns: 82px 1fr;
+  gap: 10px;
+  padding: 4px 0;
+}
+.rig__facts dt {
+  opacity: 0.6;
+}
+.rig__nums {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+.rig__nums p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+.rig__numlabel {
+  width: 100%;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+.rig__big {
+  font-size: clamp(52px, 5vw, 72px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 14px color-mix(in srgb, var(--screen-text) 55%, transparent);
+}
+.rig__unit {
+  font-size: 16px;
+  opacity: 0.6;
+}
+.rig__hd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px dashed color-mix(in srgb, var(--screen-text) 30%, transparent);
+}
+.rig__meter {
+  display: inline-flex;
+  gap: 4px;
+}
+.rig__meter > span {
+  width: 14px;
+  height: 22px;
+  border-radius: 2px;
+  border: 1px solid color-mix(in srgb, var(--screen-text) 35%, transparent);
+}
+.rig__meter > .is-lit {
+  background: var(--screen-text);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--screen-text) 60%, transparent);
+  animation: rig-light 400ms ease-out both;
+  animation-delay: calc(600ms + var(--i) * 140ms);
+}
+@keyframes rig-light {
+  from { background: transparent; box-shadow: none; }
+}
+/* Knobs and speaker grille beside the screen: they work (src/components/Knob.tsx). */
+.rig__controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 0;
+}
+.knob {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.knob__cap {
+  position: relative;
+  width: 62px;
+  height: 62px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+  background:
+    repeating-conic-gradient(from 0deg, rgba(0, 0, 0, 0.12) 0 4deg, transparent 4deg 10deg),
+    radial-gradient(circle at 40% 30%, var(--key-top), var(--key-bottom) 70%);
+  box-shadow:
+    inset 0 1px 0 var(--emboss),
+    0 3px 0 var(--key-edge),
+    0 8px 10px -4px var(--shadow);
+  transform: rotate(var(--turn, 0deg));
+  transition: transform 90ms ease-out;
+}
+.knob__cap:active {
+  cursor: grabbing;
+}
+/* Pointer line */
+.knob__cap::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 3px;
+  height: 15px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--feature, #c43d18);
+}
+.knob__cap:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
+}
+.knob--small .knob__cap {
+  width: 46px;
+  height: 46px;
+}
+.knob--small .knob__cap::after {
+  height: 11px;
+}
+.knob__label {
+  font: 600 10.5px/1 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--stamp);
+  white-space: nowrap;
+}
+/* Speaker grille as a level meter: the bars bounce as high as the volume knob says, as fast as the tuning knob says. */
+@property --amp {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0.3;
+}
+.rig__grille {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 58px;
+  min-height: 70px;
+  padding: 6px 5px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.2);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+.rig__grille > span {
+  height: 3px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--text) 55%, transparent);
+  transform-origin: center;
+  transform: scaleX(calc(0.12 + var(--level, 0.5) * var(--amp) * 0.88));
+  animation: rig-eq var(--speed, 0.7s) ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -0.13s);
+}
+@keyframes rig-eq {
+  0% { --amp: 0.15; }
+  35% { --amp: 0.9; }
+  70% { --amp: 0.45; }
+  100% { --amp: 1; }
+}
+/* School logos on small white chips */
+.rig__logos {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.rig__logo {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 5px;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4), 0 0 10px color-mix(in srgb, var(--screen-text) 25%, transparent);
+}
+.rig__logo img {
+  max-width: 100%;
+  max-height: 100%;
+}
+.rig__numfull {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  opacity: 0.85;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rig__grille > span {
+    animation: none;
+    --amp: 0.6;
+  }
+}
+@media (max-width: 899px) {
+  .rig__body {
+    grid-template-columns: 1fr;
+  }
+  .rig__screen {
+    grid-template-columns: 1fr;
+  }
+  .rig__pane--grades {
+    border-left: 0;
+    border-top: 1px dashed color-mix(in srgb, var(--screen-text) 30%, transparent);
+  }
+  .rig__controls {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rig__led,
+  .rig__track > .is-now,
+  .rig__meter > .is-lit {
+    animation: none;
+  }
+}
+.glance-exp__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.glance-exp__stats > span {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: inset 0 1px 0 var(--emboss), 0 1px 2px rgba(0, 0, 0, 0.15);
+  font-size: 15px;
+  color: var(--text-2);
+}
+.glance-exp__stats strong {
+  margin-right: 4px;
+  font-size: 18px;
+  color: var(--text);
+}
+.glance-exp__list {
+  display: grid;
+  column-gap: 48px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+@media (min-width: 1024px) {
+  .glance-exp__list {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.glance-exp__list > li {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 4px 20px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+.glance-exp__when {
+  padding-top: 2px;
+  font: 500 13px/1.4 var(--font-mono);
+  color: var(--stamp);
+}
+.glance-exp__role {
+  display: block;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.glance-exp__where {
+  display: block;
+  margin-top: 2px;
+  font-size: 15px;
+  color: var(--text-2);
+}
+@media (max-width: 639px) {
+  .glance-exp__list > li {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   Work dock (src/components/WorkDock.tsx): a disk drive tray at the bottom of the window
+   ========================================================================== */
+.dock {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  z-index: 46;
+  translate: -50% 140%;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    translate 420ms cubic-bezier(0.3, 1.3, 0.5, 1),
+    opacity 200ms var(--ease);
+}
+.dock[data-shown] {
+  translate: -50% 0;
+  opacity: 1;
+  pointer-events: auto;
+}
+.dock__tray {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 66px;
+  margin: 0;
+  padding: 0 14px 10px;
+  list-style: none;
+  border-radius: 20px;
+  background: linear-gradient(180deg, var(--plate-top), var(--plate-bottom)), var(--canvas);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.3),
+    inset 0 -1px 0 var(--emboss),
+    0 0 0 1px var(--frame),
+    0 18px 30px -12px var(--shadow);
+}
+/* A slot line along the tray, like a drive mouth. */
+.dock__tray::before {
+  content: '';
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 6px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.35);
+  box-shadow: 0 1px 0 var(--emboss);
+}
+.dock__item {
+  display: flex;
+  align-items: flex-end;
+}
+/* A thin divider between the disks and the rest. */
+.dock__item--split {
+  padding-left: 10px;
+  border-left: 1px solid var(--frame);
+}
+.dock__btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--size, 46px);
+  height: var(--size, 46px);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+  transform-origin: bottom center;
+}
+.dock__svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.35));
+  transition: transform 160ms cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+.dock__btn:active .dock__svg {
+  transform: translateY(3px) scale(0.96);
+}
+.dock__num {
+  font: 700 10px/1 var(--font-mono);
+  fill: #201d1d;
+}
+/* The top key is a small keycap. */
+.dock__btn--top .dock__svg {
+  padding: 7px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, var(--key-top), var(--key-bottom));
+  box-shadow:
+    inset 0 1px 0 var(--emboss),
+    0 3px 0 var(--key-edge);
+  filter: none;
+}
+/* Name on yellow tape above the hovered item. */
+.dock__tape {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  padding: 6px 12px 7px;
+  white-space: nowrap;
+  background: linear-gradient(180deg, rgba(255, 226, 92, 0.97), rgba(250, 210, 60, 0.97));
+  color: #201d1d;
+  font: 700 13px/1 var(--font-sans);
+  clip-path: polygon(0 8%, 3% 0, 97% 6%, 100% 0, 99% 50%, 100% 100%, 96% 94%, 2% 100%, 0 92%, 2% 50%);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  opacity: 0;
+  translate: -50% 6px;
+  rotate: -2deg;
+  pointer-events: none;
+  transition:
+    opacity 140ms var(--ease),
+    translate 200ms cubic-bezier(0.3, 1.5, 0.6, 1);
+}
+.dock__btn:is(:hover, :focus-visible) .dock__tape {
+  opacity: 1;
+  translate: -50% 0;
+}
+/* Activity LED: lit under the section you are reading. */
+.dock__led {
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  translate: -50% 0;
+  background: color-mix(in srgb, var(--text) 25%, transparent);
+  transition: background 200ms var(--ease), box-shadow 200ms var(--ease);
+}
+.dock__btn[aria-current] .dock__led {
+  background: var(--accent);
+  box-shadow: 0 0 6px var(--accent), 0 0 12px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+.dock__btn:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+@media (max-width: 639px) {
+  .dock {
+    bottom: 10px;
+    max-width: calc(100vw - 20px);
+  }
+  .dock__tray {
+    gap: 6px;
+    height: 54px;
+    padding: 0 10px 8px;
+    overflow-x: auto;
+  }
+  .dock__btn {
+    --size: 38px !important;
+  }
+  .dock__tape {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dock {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   Keycaps (src/components/Keycaps.tsx): each nav item is one whole keycap
+   with its word as the legend; Contact me is the Enter key.
+   ========================================================================== */
+:root[data-style='studio'] .nav-caps {
+  gap: 6px;
+  padding: 6px 6px 11px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, var(--plate-top), var(--plate-bottom));
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.3),
+    inset 0 -1px 0 var(--emboss);
+}
+.kw-link {
+  display: block;
+  border-radius: 12px;
+  color: var(--text);
+  text-decoration: none;
+}
+.kw-link:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 5px;
+}
+/* The keycap: the outer shape is the skirt (side walls), darker toward the bottom. */
+.kw {
+  --wall-top: color-mix(in srgb, var(--key-bottom) 88%, black);
+  --wall-bottom: color-mix(in srgb, var(--key-edge) 85%, black);
+  position: relative;
+  display: block;
+  min-width: 104px;
+  height: 52px;
+  padding: 3px 7px 9px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, var(--wall-top), var(--wall-bottom));
+  box-shadow:
+    inset 0 1px 0 var(--emboss),
+    0 4px 0 var(--key-edge),
+    0 9px 12px -4px var(--shadow);
+  transition:
+    translate var(--press-out),
+    box-shadow var(--press-out);
+}
+/* The top: smaller than the skirt and slightly dished, lit from above. */
+.kw__top {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 0 14px;
+  border-radius: 9px;
+  background:
+    radial-gradient(130% 100% at 50% 0%, rgba(255, 255, 255, 0.22), transparent 60%),
+    linear-gradient(180deg, var(--key-top), var(--key-bottom));
+  box-shadow:
+    inset 0 1px 0 var(--emboss),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.12),
+    0 1px 2px rgba(0, 0, 0, 0.25);
+}
+.kw__legend {
+  display: inline-flex;
+  font: 700 13px/1 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.kw-link:hover .kw {
+  translate: 0 -1px;
+}
+/* Pressed: the key sinks onto the plate, then springs back with an overshoot. */
+.kw-link:active .kw {
+  translate: 0 4px;
+  transition:
+    translate var(--press-in),
+    box-shadow var(--press-in);
+  box-shadow:
+    inset 0 1px 0 var(--emboss),
+    0 0 0 var(--key-edge),
+    0 2px 3px rgba(0, 0, 0, 0.3);
+}
+/* Current page: latched down, in the accent. */
+.kw[data-on] {
+  --wall-top: color-mix(in srgb, var(--accent) 80%, black);
+  --wall-bottom: var(--accent-edge);
+  translate: 0 3px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 1px 0 var(--accent-edge),
+    0 3px 5px -1px var(--shadow);
+}
+.kw[data-on] .kw__top {
+  background:
+    radial-gradient(130% 100% at 50% 0%, rgba(255, 255, 255, 0.35), transparent 60%),
+    linear-gradient(180deg, var(--accent-top), var(--accent));
+}
+.kw[data-on] .kw__legend {
+  color: var(--on-accent);
+}
+
+/* Typing out on load: the keys start blank; each legend inks in letter by letter,
+   and the key gives a small press as its first letter lands. */
+[data-typing='wait'] :is(.kw__ch) {
+  opacity: 0;
+}
+[data-typing='type'] .kw__ch {
+  animation: kc-ink 300ms linear both;
+  animation-delay: calc(250ms + var(--t) * 55ms);
+}
+[data-typing='type'] .kw:not([data-on]) {
+  animation: kc-type 420ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  animation-delay: calc(250ms + var(--t) * 55ms);
+}
+@keyframes kc-type {
+  0% {
+    translate: 0 0;
+  }
+  35% {
+    translate: 0 3px;
+  }
+  70% {
+    translate: 0 -1.5px;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+@keyframes kc-ink {
+  0%,
+  30% {
+    opacity: 0;
+  }
+  50%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 1100px) {
+  .kw {
+    min-width: 88px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-typing] :is(.kw, .kw__ch) {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+}
+
+/* Nav keycaps never take the site link underline. */
+.kw-link,
+.kw-link * {
+  text-decoration: none !important;
+}
+
+/* Dock positions (set from the dev FX menu). Default is bottom. */
+.dock[data-pos='top'] {
+  top: 104px;
+  bottom: auto;
+  translate: -50% -160%;
+}
+.dock[data-pos='top'][data-shown] {
+  translate: -50% 0;
+}
+.dock[data-pos='top'] .dock__tray {
+  align-items: flex-start;
+  padding: 10px 14px 0;
+}
+.dock[data-pos='top'] .dock__tray::before {
+  top: 6px;
+  bottom: auto;
+}
+.dock[data-pos='top'] .dock__tape {
+  top: calc(100% + 12px);
+  bottom: auto;
+}
+.dock[data-pos='top'] .dock__led {
+  top: -8px;
+  bottom: auto;
+}
+.dock[data-pos='left'],
+.dock[data-pos='right'] {
+  top: 50%;
+  bottom: auto;
+}
+.dock[data-pos='left'] {
+  left: 18px;
+  translate: -160% -50%;
+}
+.dock[data-pos='right'] {
+  left: auto;
+  right: 18px;
+  translate: 160% -50%;
+}
+.dock[data-pos='left'][data-shown],
+.dock[data-pos='right'][data-shown] {
+  translate: 0 -50%;
+}
+.dock:is([data-pos='left'], [data-pos='right']) .dock__tray {
+  flex-direction: column;
+  width: 66px;
+  height: auto;
+  padding: 14px 0;
+}
+.dock[data-pos='left'] .dock__tray {
+  align-items: flex-start;
+  padding-left: 10px;
+}
+.dock[data-pos='right'] .dock__tray {
+  align-items: flex-end;
+  padding-right: 10px;
+}
+.dock:is([data-pos='left'], [data-pos='right']) .dock__tray::before {
+  top: 18px;
+  bottom: 18px;
+  width: 3px;
+  height: auto;
+}
+.dock[data-pos='left'] .dock__tray::before {
+  left: 5px;
+  right: auto;
+}
+.dock[data-pos='right'] .dock__tray::before {
+  left: auto;
+  right: 5px;
+}
+.dock:is([data-pos='left'], [data-pos='right']) .dock__item--split {
+  padding-left: 0;
+  padding-top: 10px;
+  border-left: 0;
+  border-top: 1px solid var(--frame);
+}
+.dock[data-pos='left'] .dock__tape {
+  left: calc(100% + 14px);
+  bottom: 50%;
+  translate: -6px 50%;
+}
+.dock[data-pos='left'] .dock__btn:is(:hover, :focus-visible) .dock__tape {
+  translate: 0 50%;
+}
+.dock[data-pos='right'] .dock__tape {
+  left: auto;
+  right: calc(100% + 14px);
+  bottom: 50%;
+  translate: 6px 50%;
+}
+.dock[data-pos='right'] .dock__btn:is(:hover, :focus-visible) .dock__tape {
+  translate: 0 50%;
+}
+.dock[data-pos='left'] .dock__led {
+  left: -7px;
+  bottom: 50%;
+  translate: 0 50%;
+}
+.dock[data-pos='right'] .dock__led {
+  left: auto;
+  right: -7px;
+  bottom: 50%;
+  translate: 0 50%;
+}
+.dock__btn--dev {
+  color: var(--stamp);
+}
+
+/* ==========================================================================
+   Card-catalogue drawer (Work page header, src/components/CardDrawer.tsx)
+   ========================================================================== */
+.drawer {
+  width: min(100%, 540px);
+  margin-left: auto;
+}
+.drawer__box {
+  position: relative;
+  padding-top: 40px;
+}
+/* The index cards stand in the drawer; the row scrolls sideways if it has to. */
+.drawer__cards {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 0;
+  margin: 0;
+  padding: 0 24px 0 18px;
+  list-style: none;
+  overflow-x: auto;
+  overflow-y: visible;
+  scrollbar-width: none;
+  height: 236px;
+  align-items: flex-end;
+}
+.drawer__cards::-webkit-scrollbar {
+  display: none;
+}
+.drawer__cards > li {
+  flex: none;
+  margin-right: -12px;
+}
+.icard {
+  --tab: #93f25a;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 116px;
+  height: 186px;
+  padding: 28px 12px 12px;
+  border: 0;
+  border-radius: 4px;
+  background: #fbfaf6;
+  color: #201d1d;
+  text-align: left;
+  box-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.08),
+    -6px 6px 14px -6px rgba(0, 0, 0, 0.35);
+  transform: translateY(calc(var(--i) * 4px)) rotate(calc((var(--i) - 2) * -1.2deg));
+  transition:
+    transform 260ms cubic-bezier(0.3, 1.5, 0.5, 1),
+    box-shadow 200ms var(--ease);
+  cursor: pointer;
+}
+.icard:is(:hover, :focus-visible) {
+  z-index: 5;
+  transform: translateY(-34px) rotate(0deg);
+  box-shadow: -8px 14px 22px -8px rgba(0, 0, 0, 0.45);
+}
+.icard:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+.icard--blue { --tab: #8fb6ff; }
+.icard--gold { --tab: #f6c945; }
+.icard--grey { --tab: #cfcac4; }
+.icard--cv { --tab: #e2643d; }
+/* The coloured tab sticking up from the top edge */
+.icard__tab {
+  position: absolute;
+  top: -16px;
+  left: 14px;
+  min-width: 44px;
+  padding: 5px 10px 9px;
+  border-radius: 6px 6px 0 0;
+  background: var(--tab);
+  font: 700 12px/1 var(--font-mono);
+  text-align: center;
+  color: #201d1d;
+}
+.icard__title {
+  font-family: var(--font-display);
+  font-stretch: 62%;
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 1;
+}
+/* Ruled lines of the index card, with the red header rule */
+.icard__lines {
+  flex: 1;
+  width: 100%;
+  margin-top: 12px;
+  border-top: 2px solid rgba(196, 61, 24, 0.55);
+  background: repeating-linear-gradient(180deg, transparent 0 15px, rgba(60, 90, 140, 0.16) 15px 16px);
+}
+/* Drawer front: warm wood with a brass label holder and a pull */
+.drawer__front {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  height: 104px;
+  margin-top: -66px;
+  padding-top: 18px;
+  border-radius: 10px;
+  background:
+    repeating-linear-gradient(92deg, rgba(0, 0, 0, 0.05) 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, #b77b48, #8d5a31);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.25),
+    0 22px 30px -18px var(--shadow);
+  pointer-events: none;
+}
+.drawer__plate {
+  padding: 6px 16px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #f0d48a, #c99a3a);
+  box-shadow: inset 0 0 0 2px rgba(110, 70, 10, 0.4), 0 1px 0 rgba(255, 255, 255, 0.4);
+  color: #3d2a00;
+  font: 700 12px/1 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.drawer__pull {
+  width: 70px;
+  height: 14px;
+  border-radius: 0 0 14px 14px;
+  background: linear-gradient(180deg, #e6c26a, #a8782a);
+  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.35);
+}
+
+/* CV question: the CV card flies from the drawer to the middle of the screen */
+.cv-dialog {
+  position: fixed;
+  inset: 0;
+  width: fit-content;
+  height: fit-content;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+.cv-dialog::backdrop {
+  background: rgba(10, 10, 10, 0.45);
+  backdrop-filter: blur(2px);
+}
+.cv-card {
+  position: relative;
+  width: min(420px, calc(100vw - 32px));
+  padding: 34px 28px 26px;
+  border-radius: 6px;
+  background:
+    linear-gradient(180deg, transparent 72px, rgba(196, 61, 24, 0.5) 72px 74px, transparent 74px),
+    repeating-linear-gradient(180deg, transparent 0 23px, rgba(60, 90, 140, 0.14) 23px 24px),
+    #fbfaf6;
+  color: #201d1d;
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.6);
+  animation: cv-fly 520ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+@keyframes cv-fly {
+  from {
+    transform: translate(var(--from-x, 0), var(--from-y, 0)) scale(var(--from-scale, 0.4)) rotate(-4deg);
+  }
+  to {
+    transform: none;
+  }
+}
+.cv-card__tab {
+  --tab: #e2643d;
+  top: -18px;
+}
+.cv-card__q {
+  font-family: var(--font-display);
+  font-stretch: 62%;
+  font-weight: 600;
+  font-size: 34px;
+  line-height: 1.05;
+}
+.cv-card__note {
+  margin-top: 22px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #4f4c4c;
+}
+.cv-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cv-card {
+    animation: none;
+  }
+}
+
+
+/* Name plate before its WebGL version starts: brushed metal in the same tint, same size and face. */
+.name-plate--static {
+  height: 104px;
+  overflow: hidden;
+  border-radius: 10px;
+  color: #18181b;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 3px),
+    linear-gradient(160deg, color-mix(in srgb, var(--tint) 55%, white) 0%, color-mix(in srgb, var(--tint) 85%, #bdbdbd) 45%, color-mix(in srgb, var(--tint) 70%, #6f6f6f) 100%);
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 255, 255, 0.35),
+    inset 0 -2px 0 3px rgba(0, 0, 0, 0.08),
+    0 22px 44px -22px rgba(24, 24, 27, 0.3),
+    0 6px 16px -10px rgba(24, 24, 27, 0.16);
+}
+.name-plate--static .reflective-card__content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* Language key: two legends, the active language lit (src/components/LangKnob.tsx). */
+.tk__langs {
+  position: relative;
+  display: grid;
+  gap: 1px;
+  font: 700 11px/1.05 var(--font-mono);
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: color-mix(in srgb, var(--text) 35%, transparent);
+}
+.tk__langs .is-on {
+  color: var(--text);
+}
+
+/* About hero: the lanyard card hangs in the right column (src/components/reactbits/Lanyard.tsx). */
+.hero-lanyard {
+  position: relative;
+  height: 620px;
+  margin-top: -60px;
+}
+@media (max-width: 1023px) {
+  .hero-lanyard {
+    height: 520px;
+    margin-top: 0;
+  }
+}
+
+/* Hanging ID card, 2.5D (src/components/HangingCard.tsx): a clip, a strap, a card that flips. */
+.hang {
+  position: relative;
+  height: 100%;
+  perspective: 1400px;
+}
+.hang__clip {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 3;
+  width: 34px;
+  height: 20px;
+  margin-left: -17px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #8d8d8d, #ececec 35%, #bdbdbd 60%, #9a9a9a);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+.hang__strap {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  z-index: 2;
+  width: 16px;
+  height: 46px;
+  margin-left: -8px;
+  transform-origin: top center;
+  border-radius: 0 0 4px 4px;
+  background:
+    linear-gradient(90deg, transparent 2px, rgba(255, 255, 255, 0.25) 2px 3px, transparent 3px calc(100% - 3px), rgba(255, 255, 255, 0.25) calc(100% - 3px) calc(100% - 2px), transparent calc(100% - 2px)),
+    #201d1d;
+}
+.hang__card {
+  position: absolute;
+  top: 60px;
+  left: 50%;
+  z-index: 1;
+  width: 300px;
+  aspect-ratio: 1024 / 1440;
+  margin-left: -150px;
+  transform-origin: 50% 0;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  will-change: transform;
+}
+.hang__card:active {
+  cursor: grabbing;
+}
+.hang__card:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 6px;
+  border-radius: 20px;
+}
+.hang__flip {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 620ms cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.hang__flip[data-flipped] {
+  transform: rotateY(180deg);
+}
+.hang__face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 20px;
+  backface-visibility: hidden;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.4) inset,
+    0 2px 4px rgba(0, 0, 0, 0.25),
+    0 26px 40px -18px var(--shadow);
+}
+.hang__face--back {
+  transform: rotateY(180deg);
+}
+/* The slot the strap clips into */
+.hang__hole {
+  position: absolute;
+  top: 2.4%;
+  left: 50%;
+  width: 64px;
+  height: 11px;
+  margin-left: -32px;
+  border-radius: 6px;
+  background: #151313;
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.6);
+  transform: translateZ(1px);
+}
+@media (max-width: 1023px) {
+  .hang__card {
+    width: 250px;
+    margin-left: -125px;
+  }
+}
+
+/* Off screen, the readout's animations stop (Glance sets data-live while it is visible). */
+.rig:not([data-live]) * {
+  animation-play-state: paused !important;
 }

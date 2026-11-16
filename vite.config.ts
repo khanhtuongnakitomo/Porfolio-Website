@@ -45,7 +45,9 @@ react(),
           // Windows EBUSY crash when a big file is written into a watched folder).
           '**/design/**',
           '**/.quality/**',
-],
+          // Raw source material (photos, sounds): the site uses the copies in src/assets.
+          '**/material/**',
+        ],
       },
     },
     preview: {

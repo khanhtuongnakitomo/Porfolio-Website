@@ -30,64 +30,8 @@ import {
 } from 'simple-icons'
 import { Link } from '../router'
 import { PROFILE, SKILLS, type Project } from '../data'
+import { fill, useT } from '../i18n'
 import { Shot } from './Media'
-
-/* ---------- Open-to-work switch (a status, not a control) ---------- */
-
-function Switch({ on }: { on: boolean }) {
-  return (
-    <span className="sk-switch shrink-0" data-on={on || undefined} aria-hidden>
-      <span className="sk-switch__knob" />
-    </span>
-  )
-}
-
-/* ---------- ID card on a lanyard: the hero object ---------- */
-
-export function IdCard() {
-  const { availability } = PROFILE
-  return (
-    <figure className="sk-id" aria-label={`${PROFILE.name}, ${PROFILE.role}, ${PROFILE.location}`}>
-      <span className="sk-id__strap" aria-hidden />
-      <span className="sk-id__clip" aria-hidden />
-      <div className="sk-id__card">
-        <div className="sk-id__head">
-          <span className="text-[15px] font-bold">{PROFILE.city}</span>
-          <span className="data text-[#625e5e]">Building since {PROFILE.since}</span>
-        </div>
-        <div className="grid grid-cols-[132px_1fr] gap-5 max-[380px]:grid-cols-1">
-          <div className="sk-id__photo">
-            {PROFILE.photo ? (
-              <img src={PROFILE.photo} alt={`Portrait of ${PROFILE.name}`} />
-            ) : (
-              <span aria-hidden className="font-display text-[44px] font-semibold tracking-[-0.03em] [font-stretch:62%]">
-                {PROFILE.initials}
-              </span>
-            )}
-          </div>
-          <div className="flex min-w-0 flex-col">
-            <p className="sk-id__name">{PROFILE.name}</p>
-            <p className="mt-2 text-[16px] leading-snug font-medium">{PROFILE.role}</p>
-            <dl className="mt-auto space-y-1 pt-4 text-[14px] leading-snug text-[#4f4c4c]">
-              <div>
-                <dt className="sr-only">Based in</dt>
-                <dd>{PROFILE.location}</dd>
-              </div>
-              <div>
-                <dt className="sr-only">Speaks</dt>
-                <dd>{PROFILE.languages.join(', ')}</dd>
-              </div>
-            </dl>
-          </div>
-        </div>
-        <figcaption className="sk-id__foot">
-          <Switch on={availability.open} />
-          <span className="text-[15px] font-semibold">{availability.open ? availability.text : 'Not looking right now'}</span>
-        </figcaption>
-      </div>
-    </figure>
-  )
-}
 
 /* ---------- Floppy disk project cards ---------- */
 
@@ -114,7 +58,7 @@ export function FloppyDisk({ p, i, featured }: { p: Project; i: number; featured
       </span>
       <span className="sk-disk__notch" aria-hidden />
       <span className="sk-disk__label" aria-hidden>
-        <Shot src={p.image} alt={p.name} label="Screenshot to come" />
+        <Shot src={p.image} alt={p.name} label={useT().work.screenshotSoon} />
       </span>
       <span className="sk-tape" aria-hidden>
         <span className="sk-tape__name">{p.name}</span>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" font-family="JetBrains Mono, ui-monospace, monospace">
+  <!-- AI Race inference tuning: the score climbing as the vLLM server is tuned on a fixed GPU budget. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1424"/><stop offset="1" stop-color="#050b16"/></linearGradient>
+    <linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fa8ff" stop-opacity="0.45"/><stop offset="1" stop-color="#7fa8ff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="1280" height="800" fill="url(#bg)"/>
+  <text x="80" y="110" fill="#8ea4cc" font-size="22" letter-spacing="3">VIETTEL AI RACE · INFERENCE TUNING</text>
+  <!-- grid -->
+  <g stroke="#1c2a45" stroke-width="1.5">
+    <path d="M140 220h1060M140 340h1060M140 460h1060M140 580h1060M140 680h1060"/>
+  </g>
+  <g fill="#5d7299" font-size="18" text-anchor="end">
+    <text x="124" y="226">65</text><text x="124" y="346">60</text><text x="124" y="466">55</text><text x="124" y="586">50</text>
+  </g>
+  <!-- score line: 49.81 to about 62 -->
+  <path d="M160 590 L 300 585 L 420 520 L 540 500 L 660 430 L 780 395 L 900 340 L 1020 312 L 1160 292 L 1160 680 L 160 680 Z" fill="url(#area)"/>
+  <path d="M160 590 L 300 585 L 420 520 L 540 500 L 660 430 L 780 395 L 900 340 L 1020 312 L 1160 292" fill="none" stroke="#7fa8ff" stroke-width="5" stroke-linejoin="round"/>
+  <g fill="#0b1424" stroke="#7fa8ff" stroke-width="4">
+    <circle cx="160" cy="590" r="9"/><circle cx="420" cy="520" r="9"/><circle cx="660" cy="430" r="9"/><circle cx="900" cy="340" r="9"/>
+  </g>
+  <circle cx="1160" cy="292" r="14" fill="#ffe14d"/>
+  <text x="160" y="636" fill="#e8efff" font-size="26" font-weight="700">49.81</text>
+  <text x="1160" y="262" fill="#ffe14d" font-size="34" font-weight="700" text-anchor="end">≈ 62</text>
+  <!-- tuning knobs -->
+  <g font-size="18" fill="#a9bfe6">
+    <rect x="300" y="700" width="200" height="44" rx="22" fill="#111d33" stroke="#2a3b5c"/><text x="400" y="728" text-anchor="middle">batch size</text>
+    <rect x="520" y="700" width="200" height="44" rx="22" fill="#111d33" stroke="#2a3b5c"/><text x="620" y="728" text-anchor="middle">KV cache</text>
+    <rect x="740" y="700" width="200" height="44" rx="22" fill="#111d33" stroke="#2a3b5c"/><text x="840" y="728" text-anchor="middle">quantisation</text>
+  </g>
+  <text x="80" y="170" fill="#e8efff" font-size="44" font-family="Archivo, system-ui, sans-serif" font-weight="600">Same GPUs. A faster server.</text>
+</svg>

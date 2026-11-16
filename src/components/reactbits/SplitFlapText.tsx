@@ -380,10 +380,13 @@ const SplitFlapText = ({
     ...style,
   } as CSSProperties
 
-  return (
-    <div ref={rootRef} className={rootClass} style={componentStyle} {...props}>
-      <span className="split-flap-text__sr">{label}</span>
-      {tiles.map((tile, index) => (
+  /** Site addition: tile indices grouped by word (a space ends its word), so the board can wrap between words. */
+  const wordGroups = tiles.reduce<number[][]>((acc, tile, i) => {
+    acc[acc.length - 1].push(i)
+    if (normalizedPhrases[activeIndex]?.[i] === ' ' && i < tiles.length - 1) acc.push([])
+    return acc
+  }, [[]])
+  const renderTile = (tile: Tile, index: number) => (
         <span
           className={`split-flap-text__tile${tile.flipping ? ' is-flipping' : ''}`}
           aria-hidden="true"
@@ -413,6 +416,15 @@ const SplitFlapText = ({
               </span>
             </>
           )}
+        </span>
+  )
+
+  return (
+    <div ref={rootRef} className={rootClass} style={componentStyle} {...props}>
+      <span className="split-flap-text__sr">{label}</span>
+      {wordGroups.map((group, w) => (
+        <span key={w} className="split-flap-text__word">
+          {group.map((index) => renderTile(tiles[index], index))}
         </span>
       ))}
     </div>

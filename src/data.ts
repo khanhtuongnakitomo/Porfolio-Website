@@ -3,6 +3,8 @@
  * Writing rules (see QUALITY.md): plain sentences, real numbers, no em dashes, no "not just X, it's Y",
  * no lists of three adjectives. `pnpm check` flags the common slips.
  */
+import { getLang, onLang, type Lang } from './i18n'
+import { VI_CONTENT } from './data.vi'
 import photo from './assets/photos/profile.jpg'
 import codexPhoto from './assets/photos/codex-hackathon.jpg'
 import certDevcamp from './assets/certs/devcamp-champion.jpg'
@@ -13,10 +15,37 @@ import certUnesco from './assets/certs/unesco.jpg'
 import certAssembly from './assets/certs/assemblyai.jpg'
 import certVaioh from './assets/certs/vaioh.jpg'
 import certBki from './assets/certs/bki-decision.jpg'
+// Project photos (from material/, resized to 1600px)
+import alodiCheque from './assets/photos/alodi-cheque.jpg'
+import alodiTeam from './assets/photos/alodi-team.jpg'
+import enablecodeTeam from './assets/photos/enablecode-team.jpg'
+import enablecodeChampion from './assets/photos/enablecode-champion.jpg'
+import greenguardFinal from './assets/photos/greenguard-bki-final.jpg'
+import weatherriseTeam from './assets/photos/weatherrise-team.jpg'
+import alodiOnstage from './assets/photos/alodi-onstage.jpg'
+import alodiPitching from './assets/photos/alodi-pitching.jpg'
+import enablecodeTeaching from './assets/photos/enablecode-teaching.jpg'
+import enablecodeTester from './assets/photos/enablecode-tester.jpg'
+// Demo clips from the project repos: 960px H.264, no sound, poster frame shown until it loads
+import alodiVideo from './assets/video/alodi-story.mp4'
+import alodiPoster from './assets/video/alodi-story.jpg'
+import weatherriseVideo from './assets/video/weatherrise-ask.mp4'
+import weatherrisePoster from './assets/video/weatherrise-ask.jpg'
+import enablecodeVideo from './assets/video/enablecode-story.mp4'
+import enablecodePoster from './assets/video/enablecode-story.jpg'
+// Landing page screenshots of the live sites
+import roomieShot from './assets/shots/roomie.jpg'
+import lanternShot from './assets/shots/lantern.jpg'
+import architectureShot from './assets/shots/architecturelab.jpg'
+// Drawn covers for projects with no photo, screenshot or live site
+import develarperCover from './assets/covers/develarper.svg'
+import legalCover from './assets/covers/legal-search.svg'
+import airaceCover from './assets/covers/airace.svg'
+import scheduleCover from './assets/covers/scheduleai.svg'
 
 /* ============================================================== About (the landing page) */
 
-export const PROFILE = {
+const EN_PROFILE = {
   name: 'Huynh Khanh Tuong',
   firstName: 'Tuong',
   initials: 'KT',
@@ -35,12 +64,12 @@ export const PROFILE = {
   languages: ['Vietnamese', 'English'],
   /** The first thing people read: who you are and one result that proves it. */
   intro:
-    'I love building things, and I want what I build to make someone’s day a little better. I’m a Computer Science student at UTS in Ho Chi Minh City, and most weekends I’m at a hackathon turning an idea into software that works. In October 2026 my team took 3rd place at the Sea × OpenAI Regional Codex Hackathon Vietnam.',
+    'I love building things, and I want what I build to make someone’s day a little better. I’m curious by nature: when something doesn’t work, I want to know why, and I keep at it until it does. My dream is to make technology that reaches the people it usually leaves out, and to spend my working life building things that help.',
   bio: [
-    'I study Computer Science in the Bachelor of Information Technology at the University of Technology Sydney, taught in Ho Chi Minh City with HCMUT. After my first year my WAM is 86.25 out of 100. So far the courses have covered programming, web systems, discrete maths, networks and business requirements modelling.',
-    'I started at UTS in 2025. In 2026 I began entering hackathons and innovation competitions, and one led to the next: a recycling kiosk that checks bottles with a camera, a hands-free coding platform for people with hand disabilities, a weather planning tool running on eight NVIDIA H200 GPUs, and a delivery agent that took 3rd place at the Codex Hackathon.',
-    'Each project pushed me into something new. I’ve built backends in FastAPI and Express, trained YOLO models and exported them to ONNX for a Jetson, wired AI agents together with LangGraph, and tuned vLLM to answer faster on a GPU.',
-    'Competitions teach me fast, and research keeps me learning between them, like hybrid search over Vietnamese legal text and making a small language model cheaper to run. The goal stays the same: build things that help real people.',
+    'I’m in my second year of a Computer Science degree in Ho Chi Minh City. For most of my first year I learned the way most students do: lectures, assignments and exams.',
+    'Then in 2026 I joined my first hackathon. I knew very little of what we needed, so I learned it on the way, and by the end of the weekend we had something that worked. I wanted more of that feeling.',
+    'One hackathon led to the next, and each one pushed me into something I had never done before: backends in FastAPI and Express, YOLO models running on a Jetson, AI agents wired together with LangGraph, and a vLLM server tuned to answer faster on a GPU.',
+    'Hackathons teach me faster than anything else. There is a hard deadline, a real problem and a team that needs my part to work. Between them I keep learning on my own, like hybrid search over Vietnamese legal text and making a small language model cheaper to run.',
   ],
   socials: [
     { label: 'GitHub', href: 'https://github.com/khanhtuongnakitomo' },
@@ -49,7 +78,7 @@ export const PROFILE = {
 }
 
 /** Grouped tool list for the "What I build with" section. Logos come from Studio.tsx when one exists. */
-export const SKILLS: { title: string; note: string; items: string[] }[] = [
+const EN_SKILLS: { title: string; note: string; items: string[] }[] = [
   { title: 'Languages', note: 'What I write every day', items: ['Python', 'TypeScript', 'JavaScript', 'SQL'] },
   { title: 'Backend and data', note: 'APIs and where the data lives', items: ['FastAPI', 'Node.js', 'Express', 'MongoDB', 'PostgreSQL', 'Redis', 'Qdrant'] },
   { title: 'AI and machine learning', note: 'Models, agents and serving', items: ['PyTorch', 'YOLO', 'ONNX', 'LangGraph', 'vLLM', 'OpenCV', 'NVIDIA'] },
@@ -61,7 +90,8 @@ export const SKILLS: { title: string; note: string; items: string[] }[] = [
 export type Block = { label: string; sub: string; kind: 'io' | 'human' | 'ai' | 'store' }
 
 /** A prize turns a project into a competition project: it gets the prize badge and the Competitions filter. */
-export type Prize = { result: string; event: string; year: string; url?: string }
+export type Medal = 'gold' | 'silver' | 'bronze' | 'steel' | 'green'
+export type Prize = { result: string; event: string; year: string; url?: string; medal?: Medal }
 
 export type Project = {
   id: string
@@ -69,6 +99,10 @@ export type Project = {
   /** Short line under the name: what it does, under 6 words. */
   tagline: string
   year: string
+  /** Dates shown on the case file, e.g. '31 Oct 2026'. */
+  when: string
+  /** The competition it was built for (the prize's event when it won one). */
+  event?: string
   role: string
   prize?: Prize
   summary: string
@@ -78,24 +112,36 @@ export type Project = {
   featured?: boolean
   /** Screenshot or photo for the disk label and case study. Import it from src/assets/. */
   image?: string
+  /** A second photo, shown as a print beside the case file picture. */
+  extra?: string
+  /** Live demo, linked under the case file. */
+  demo?: string
+  /** Short demo clip for the case file; plays muted in a loop, loads only near the screen. */
+  video?: { src: string; poster: string }
   blocks: Block[]
   spec: [string, string][]
   stack: string[]
   note: string
 }
 
-export const PROJECTS: Project[] = [
+const EN_PROJECTS: Project[] = [
   {
     id: 'alodi',
     name: 'Alodi',
     tagline: 'Rescues failed last-mile deliveries',
     year: '2026',
+    when: '31 Oct 2026',
     role: 'Applied AI engineer, team of four',
+    image: alodiCheque,
+    extra: alodiTeam,
+    video: { src: alodiVideo, poster: alodiPoster },
+    demo: 'https://alodi-ai-system.vercel.app/',
     prize: {
       result: '3rd place',
+      medal: 'bronze',
       event: 'Sea × OpenAI Regional Codex Hackathon Vietnam',
       year: '2026',
-      url: 'https://github.com/khanhtuongnakitomo/TeamDevelarper_Alodi_RegionalCodexHackathon',
+      url: 'https://alodi-ai-system.vercel.app/',
     },
     summary:
       'When a delivery fails, one tap from the shipper starts a chat and then a consent-based AI voice call to the buyer. The replies become a delivery window, a drop-off point and a receiver for the next attempt.',
@@ -123,8 +169,13 @@ export const PROJECTS: Project[] = [
     name: 'EnableCode',
     tagline: 'Hands-free coding lessons',
     year: '2026',
+    when: 'Apr to Aug 2026',
     role: 'Backend developer, team of five',
-    prize: { result: '1st place', event: 'Fessior DevCamp 2026: Prometheus', year: '2026' },
+    image: enablecodeTeam,
+    extra: enablecodeChampion,
+    video: { src: enablecodeVideo, poster: enablecodePoster },
+    demo: 'https://enablecode.vercel.app',
+    prize: { result: '1st place', event: 'Fessior DevCamp 2026: Prometheus', year: '2026', medal: 'gold' },
     summary:
       'A block-based coding platform for people with hand disabilities. Learners move the cursor with their head and click with their mouth, and they sign in with their face instead of typing a password.',
     outcome: 'Tested with users with hand disabilities; also submitted to the UNESCO Youth Hackathon 2026.',
@@ -150,8 +201,11 @@ export const PROJECTS: Project[] = [
     name: 'GreenGuard and GreenPoint',
     tagline: 'A recycling kiosk with rewards',
     year: '2026',
+    when: 'May 2026 to now',
     role: 'Computer vision and backend',
-    prize: { result: 'Consolation prize, U-I DOW track', event: 'Bach Khoa Innovation', year: '2026' },
+    image: greenguardFinal,
+    demo: 'https://green-guard26.vercel.app',
+    prize: { result: '4th place', event: 'Bach Khoa Innovation', year: '2026', medal: 'steel' },
     summary:
       'Students put a bottle or can into a kiosk. A camera checks the material and whether a plastic bottle still has its cap, label or ring, then shows a signed QR code that the student scans for reward points.',
     outcome: 'Fixing the ONNX decoder cut inference on a blank frame from over 1 second to about 20 ms.',
@@ -177,12 +231,15 @@ export const PROJECTS: Project[] = [
     name: 'WeatherRise',
     tagline: 'Weather planning for Da Nang',
     year: '2026',
+    when: 'Jun to Jul 2026',
     role: 'Project manager and system designer, team of four',
+    image: weatherriseTeam,
+    video: { src: weatherriseVideo, poster: weatherrisePoster },
     prize: {
       result: 'Top 10 finalist',
+      medal: 'green',
       event: 'Vietnam AI Open Hackathon',
       year: '2026',
-      url: 'https://github.com/khanhtuongnakitomo/WeatherRise-2026',
     },
     summary:
       'A multi-agent tool that turns weather forecasts into plans for tourism, construction and farming in Da Nang. A rules engine makes the weather decision and a language model explains it in English or Vietnamese.',
@@ -209,7 +266,10 @@ export const PROJECTS: Project[] = [
     name: 'Develarper agent',
     tagline: 'An agent that spends few tokens',
     year: '2026',
+    when: '6 to 13 Jul 2026',
+    event: 'AMD Developer Hackathon: ACT II',
     role: 'Team Develarper',
+    image: develarperCover,
     summary:
       'A general-purpose agent for the AMD Developer Hackathon. It answers questions in eight areas while spending as few paid API tokens as possible, by solving what it can locally first.',
     outcome: '93% accuracy on a 200-task test set; the router picked the right path for all 3,235 test prompts.',
@@ -233,17 +293,18 @@ export const PROJECTS: Project[] = [
 ]
 
 /** Smaller builds: a line each, no case study. Add `prize` to a competition entry. */
-export type SideProject = { id: string; name: string; year: string; desc: string; tags: string[]; prize?: Prize; code?: string; live?: string; image?: string }
+export type SideProject = { id: string; name: string; year: string; desc: string; tags: string[]; prize?: Prize; live?: string; image?: string }
 
-export const SIDE_PROJECTS: SideProject[] = [
+const EN_SIDE_PROJECTS: SideProject[] = [
   {
     id: 'roomie',
     name: 'RooMie',
     year: '2026',
     desc: 'A housing and roommate finder for students. I led the team; listings come from three sites through n8n, and roommates are matched by similarity.',
     tags: ['FastAPI', 'Firebase', 'React'],
-    prize: { result: 'Top 30', event: 'GDGoC Hackathon Vietnam', year: '2026' },
-    code: 'https://github.com/khanhtuongnakitomo/gdgoc-hackaphobia-roomie',
+    prize: { result: 'Top 30', event: 'GDGoC Hackathon Vietnam', year: '2026', medal: 'green' },
+    live: 'https://hackaphobia-roomie.web.app/',
+    image: roomieShot,
   },
   {
     id: 'lantern',
@@ -251,7 +312,8 @@ export const SIDE_PROJECTS: SideProject[] = [
     year: '2026',
     desc: 'A restaurant voice service that takes orders in several languages and sends them to the kitchen. Built for the AssemblyAI Voice Agent Hackathon.',
     tags: ['Voice AI', 'Team project'],
-    code: 'https://github.com/BennedictQuanTon/Team-Develarper---AssemblyAI---Voice-Agent-Hackathon',
+    live: 'https://the-lantern-voice-agent.vercel.app',
+    image: lanternShot,
   },
   {
     id: 'architecturelab',
@@ -260,6 +322,7 @@ export const SIDE_PROJECTS: SideProject[] = [
     desc: 'An AI agent sees only the part of a system diagram you select, runs a failure test and proposes a fix. Only a person can apply it.',
     tags: ['WebMCP', 'React'],
     live: 'https://architecturelab.vercel.app',
+    image: architectureShot,
   },
   {
     id: 'legal-search',
@@ -267,6 +330,7 @@ export const SIDE_PROJECTS: SideProject[] = [
     year: '2026',
     desc: 'Finds the laws that answer a question by mixing keyword and meaning search, then reranking the results. Built for the UIT Data Science Challenge.',
     tags: ['Retrieval', 'Python'],
+    image: legalCover,
   },
   {
     id: 'airace',
@@ -274,6 +338,7 @@ export const SIDE_PROJECTS: SideProject[] = [
     year: '2026',
     desc: 'Tuned a vLLM server for the Viettel AI Race on a fixed GPU budget. The score went from 49.81 to about 62.',
     tags: ['vLLM', 'Docker'],
+    image: airaceCover,
   },
   {
     id: 'scheduleai',
@@ -281,7 +346,7 @@ export const SIDE_PROJECTS: SideProject[] = [
     year: '2026',
     desc: 'Two prototypes of a planner where calendar, task list, timer and progress share the same data. You tie blocks together with strings.',
     tags: ['JavaScript', 'Prototype'],
-    code: 'https://github.com/khanhtuongnakitomo/ScheduleAI',
+    image: scheduleCover,
   },
 ]
 
@@ -303,9 +368,26 @@ export type JourneyItem = {
   learned?: string
   /** Optional photo or scan, opened full size on click. */
   proof?: string
+  /** Photos from the day, pinned beside the entry. */
+  photos?: string[]
 }
 
-export const JOURNEY: JourneyItem[] = [
+/** Education and grades at a glance (About page). From the UTS transcript after the first year. */
+const EN_ACADEMICS = {
+  school: 'University of Technology Sydney',
+  short: 'UTS',
+  degree: 'Bachelor of IT, Computer Science major',
+  campus: 'Taught in Ho Chi Minh City with HCMUT',
+  period: 'Aug 2025 to May 2028',
+  year: 2,
+  years: 3,
+  wam: 86.25,
+  gpa: 3.71,
+  hd: 4,
+  subjects: 8,
+}
+
+const EN_JOURNEY: JourneyItem[] = [
   {
     year: '2026', month: 10, when: 'Oct 2026', kind: 'milestone',
     title: 'Applied AI engineer on Alodi, 3rd place',
@@ -313,6 +395,7 @@ export const JOURNEY: JourneyItem[] = [
     detail: 'One day at the Shopee office with a team of four. We built an agent that rescues failed deliveries and kept the AI behind backend rules.',
     learned: 'Writing the rules first made the AI part much easier to trust.',
     proof: codexPhoto,
+    photos: [alodiPitching, alodiOnstage],
   },
   {
     year: '2026', month: 7, when: 'Jul to Oct 2026', kind: 'role',
@@ -348,25 +431,13 @@ export const JOURNEY: JourneyItem[] = [
     where: 'Fessior DevCamp 2026, 1st place',
     detail: 'My first long team project: about 30 commits to a shared TypeScript backend, with pull requests and code review. I built the database schemas, email service, face login and streaks.',
     learned: 'Testing with users with hand disabilities changed what we thought mattered.',
-  },
-  {
-    year: '2026', month: 3, when: 'Mar 2026', kind: 'study',
-    title: 'Second term: modelling, maths and networks',
-    where: 'UTS, Computer Science',
-    detail: 'Business Requirements Modelling, Mathematics 2, Discrete Mathematics and Network Fundamentals. Average 90.5, with High Distinctions in three of the four, and 97 in Mathematics 2.',
-    learned: 'Up from 82 the term before, while doing hackathons on the side.',
+    photos: [enablecodeTeaching, enablecodeTester],
   },
   {
     year: '2026', month: 6, when: 'Mid 2026', kind: 'milestone',
     title: 'First year done: WAM 86.25',
     where: 'UTS, Computer Science',
     detail: 'Eight subjects, all Distinction or High Distinction. GPA 3.71 out of 4 (converted).',
-  },
-  {
-    year: '2025', month: 10, when: 'Oct to Dec 2025', kind: 'study',
-    title: 'First term: programming and the web',
-    where: 'UTS, Computer Science',
-    detail: 'Programming 1, Web Systems, Mathematics 1 and Communication for IT Professionals. Average 82, with a High Distinction (93) in Programming 1.',
   },
   {
     year: '2025', month: 8, when: 'Aug 2025 to May 2028', kind: 'study',
@@ -390,22 +461,25 @@ export type Credential = {
   title: string
   where: string
   detail: string
+  /** Prizes: the short result on the rosette, and its metal. */
+  badge?: string
+  medal?: Medal
   /** Where to verify it online. */
   url?: string
   /** Photo or scan of the certificate, shown as proof and opened full size on click. */
   proof?: string
 }
 
-export const CREDENTIALS: Credential[] = [
-  { year: '2026', kind: 'prize', title: '3rd place, Regional Codex Hackathon Vietnam', proof: codexPhoto, where: 'Sea and OpenAI', detail: 'Alodi, built in one day with a team of four. The prize was USD 5,000 in OpenAI API credits.' },
+const EN_CREDENTIALS: Credential[] = [
+  { year: '2026', kind: 'prize', title: '3rd place, Regional Codex Hackathon Vietnam', badge: '3rd', medal: 'bronze', proof: codexPhoto, where: 'Sea and OpenAI', detail: 'Alodi, built in one day with a team of four. The prize was USD 5,000 in OpenAI API credits.' },
   { year: '2026', kind: 'certificate', title: 'AMD Developer Hackathon: ACT III', proof: certAmd3, where: 'lablab.ai', detail: 'Completed and submitted a project, 12 to 18 October 2026.' },
   { year: '2026', kind: 'certificate', title: 'AssemblyAI Voice Agent Hackathon', proof: certAssembly, where: 'lablab.ai', detail: 'Completed and submitted The Lantern, September 2026.' },
   { year: '2026', kind: 'certificate', title: 'AMD Developer Hackathon: ACT II', proof: certAmd2, where: 'lablab.ai', detail: 'Completed and submitted the Develarper agent, track 1, 6 to 13 July 2026.' },
-  { year: '2026', kind: 'prize', title: '1st place, Fessior DevCamp 2026: Prometheus', proof: certDevcamp, where: 'Fessior, HCMUT', detail: 'EnableCode, hands-free coding for people with hand disabilities.' },
+  { year: '2026', kind: 'prize', title: '1st place, Fessior DevCamp 2026: Prometheus', badge: '1st', medal: 'gold', proof: certDevcamp, where: 'Fessior, HCMUT', detail: 'EnableCode, hands-free coding for people with hand disabilities.' },
   { year: '2026', kind: 'certificate', title: 'UNESCO Youth Hackathon 2026', proof: certUnesco, where: 'UNESCO', detail: 'Certificate of participation for EnableCode, 24 October 2026.' },
-  { year: '2026', kind: 'prize', title: 'Top 10 finalist, Vietnam AI Open Hackathon', proof: certVaioh, where: 'OpenACC and NVIDIA', detail: 'WeatherRise, June 2026. I managed the team and designed the system.' },
-  { year: '2026', kind: 'prize', title: 'Consolation prize, Bach Khoa Innovation', proof: certBki, where: 'HCMUT', detail: 'GreenGuard and GreenPoint, U-I DOW track.' },
-  { year: '2026', kind: 'prize', title: 'Top 30, GDGoC Hackathon Vietnam', proof: certGdgoc, where: 'Google Developer Groups on Campus', detail: 'RooMie, with team Hackaphobia. I led the team.' },
+  { year: '2026', kind: 'prize', title: 'Top 10 finalist, Vietnam AI Open Hackathon', badge: 'Top 10', medal: 'green', proof: certVaioh, where: 'OpenACC and NVIDIA', detail: 'WeatherRise, June 2026. I managed the team and designed the system.' },
+  { year: '2026', kind: 'prize', title: '4th place, Bach Khoa Innovation', badge: '4th', medal: 'steel', proof: certBki, where: 'HCMUT', detail: 'GreenGuard and GreenPoint, U-I DOW track. Grand final on 12 September 2026.' },
+  { year: '2026', kind: 'prize', title: 'Top 30, GDGoC Hackathon Vietnam', badge: 'Top 30', medal: 'green', proof: certGdgoc, where: 'Google Developer Groups on Campus', detail: 'RooMie, with team Hackaphobia. I led the team.' },
   { year: '2024', kind: 'certificate', title: 'IELTS 7.0', where: 'British Council', detail: 'Academic English.' },
 ]
 
@@ -414,7 +488,7 @@ export const CREDENTIALS: Credential[] = [
 /** Photos: import them from src/assets/ like the profile photo. Without one, the frame shows the title. */
 export type LifeItem = { title: string; text: string; photo?: string; caption?: string }
 
-export const LIFE = {
+const EN_LIFE = {
   intro: 'Outside class, most of my weekends in 2026 went to hackathons. This is where a lot of what I know came from.',
   items: [
     {
@@ -426,7 +500,64 @@ export const LIFE = {
     {
       title: 'Building with users',
       text: 'For EnableCode we tested the platform with people with hand disabilities. Watching someone code with only their head taught me more about design than any lecture.',
+      photo: enablecodeTeaching,
       caption: 'EnableCode user testing',
     },
   ] as LifeItem[],
 }
+
+/* ============================================================== Language: English source, Vietnamese overlay */
+
+type Overlay = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
+
+export let PROFILE = EN_PROFILE
+export let SKILLS = EN_SKILLS
+export let PROJECTS = EN_PROJECTS
+export let SIDE_PROJECTS = EN_SIDE_PROJECTS
+export let ACADEMICS = EN_ACADEMICS
+export let JOURNEY = EN_JOURNEY
+export let CREDENTIALS = EN_CREDENTIALS
+export let LIFE = EN_LIFE
+
+/** Swap every content export to the language. Runs before React re-renders (it subscribes first). */
+function applyContentLang(lang: Lang) {
+  if (lang === 'en') {
+    PROFILE = EN_PROFILE
+    SKILLS = EN_SKILLS
+    PROJECTS = EN_PROJECTS
+    SIDE_PROJECTS = EN_SIDE_PROJECTS
+    ACADEMICS = EN_ACADEMICS
+    JOURNEY = EN_JOURNEY
+    CREDENTIALS = EN_CREDENTIALS
+    LIFE = EN_LIFE
+    return
+  }
+  const V = VI_CONTENT
+  const vp = V.profile
+  PROFILE = { ...EN_PROFILE, name: vp.name, firstName: vp.firstName, role: vp.role, city: vp.city, location: vp.location, languages: vp.languages, intro: vp.intro, bio: vp.bio, availability: { ...EN_PROFILE.availability, text: vp.availability } }
+  SKILLS = EN_SKILLS.map((g, i) => ({ ...g, ...V.skills[i] }))
+  const projects = V.projects as Overlay
+  PROJECTS = EN_PROJECTS.map((p) => {
+    const v = projects[p.id]
+    if (!v) return p
+    return {
+      ...p,
+      ...v,
+      prize: p.prize && { ...p.prize, ...v.prize },
+      blocks: p.blocks.map((b, i) => ({ ...b, ...v.blocks?.[i] })),
+      spec: v.spec ?? p.spec,
+    }
+  })
+  const side = V.side as Overlay
+  SIDE_PROJECTS = EN_SIDE_PROJECTS.map((p) => {
+    const v = side[p.id]
+    return v ? { ...p, ...v, prize: p.prize && { ...p.prize, ...v.prize } } : p
+  })
+  ACADEMICS = { ...EN_ACADEMICS, ...V.academics }
+  JOURNEY = EN_JOURNEY.map((j, i) => ({ ...j, ...V.journey[i] }))
+  CREDENTIALS = EN_CREDENTIALS.map((c, i) => ({ ...c, ...V.credentials[i] }))
+  LIFE = { ...EN_LIFE, intro: V.life.intro, items: EN_LIFE.items.map((it, i) => ({ ...it, ...V.life.items[i] })) }
+}
+applyContentLang(getLang())
+onLang(applyContentLang)
+

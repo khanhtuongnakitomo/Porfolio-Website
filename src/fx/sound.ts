@@ -100,3 +100,28 @@ export function initClickSounds() {
     playClick()
   })
 }
+
+/**
+ * Radio dial tick: a very short burst of filtered noise, like the detent of a tuning knob. Made in code
+ * (no file). `pitch` shifts the filter, so a small knob ticks a little higher than a big one.
+ */
+export function playTick(pitch = 1) {
+  if (!enabled) return
+  const ac = audioContext()
+  if (!ac) return
+  if (ac.state === 'suspended') void ac.resume()
+  const length = Math.floor(ac.sampleRate * 0.018)
+  const buffer = ac.createBuffer(1, length, ac.sampleRate)
+  const data = buffer.getChannelData(0)
+  for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 4)
+  const src = ac.createBufferSource()
+  src.buffer = buffer
+  const band = ac.createBiquadFilter()
+  band.type = 'bandpass'
+  band.frequency.value = 2400 * pitch * (0.94 + Math.random() * 0.12)
+  band.Q.value = 1.4
+  const gain = ac.createGain()
+  gain.gain.value = 0.55
+  src.connect(band).connect(gain).connect(ac.destination)
+  src.start()
+}

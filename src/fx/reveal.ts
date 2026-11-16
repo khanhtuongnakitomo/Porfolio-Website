@@ -66,11 +66,14 @@ export function watchSections(all = false) {
   if (reduced() || !enabled) return
   const main = document.querySelector('#root main')
   if (!main) return
+  // A hidden image is clipped to zero height, and Chrome then reports it as never intersecting.
+  // So images and videos are watched through their parent, which keeps its full size.
+  const watched = new Map<Element, HTMLElement[]>()
   observer = new IntersectionObserver(
     (entries) => {
-      const batch = entries.filter((e) => e.isIntersecting).map((e) => e.target as HTMLElement)
+      const batch = entries.filter((e) => e.isIntersecting).flatMap((e) => watched.get(e.target) ?? [])
+      entries.filter((e) => e.isIntersecting).forEach((e) => observer!.unobserve(e.target))
       if (!batch.length) return
-      batch.forEach((el) => observer!.unobserve(el))
       // Reading order: top to bottom, then left to right.
       batch.sort((a, b) => {
         const ra = a.getBoundingClientRect()
@@ -79,13 +82,15 @@ export function watchSections(all = false) {
       })
       show(batch)
     },
-    { threshold: 0.12, rootMargin: '0px 0px -6% 0px' },
+    { threshold: 0, rootMargin: '0px 0px -8% 0px' },
   )
   for (const el of blocks(main)) {
     // Only hide what is still out of sight (unless the dev menu asks for everything).
     if (!all && el.getBoundingClientRect().top < innerHeight * 0.92) continue
     hide(el)
-    observer.observe(el)
+    const target = el.classList.contains('fx-reveal--media') && el.parentElement ? el.parentElement : el
+    watched.set(target, [...(watched.get(target) ?? []), el])
+    observer.observe(target)
   }
 }
 
