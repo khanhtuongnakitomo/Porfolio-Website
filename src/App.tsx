@@ -15,14 +15,14 @@ import TargetCursor from './components/reactbits/TargetCursor'
 const CURSOR_TARGETS = 'a[href], button, [role="button"], summary, label[for], input[type="submit"], .cursor-target'
 
 /** Names on the transition screen: the nav labels, so "/" reads About. */
-const NAV_LABELS: Record<Path, string> = { '/': 'About', '/projects': 'Projects', '/journey': 'Journey', '/life': 'Life' }
+const NAV_LABELS: Record<Path, string> = { '/': 'About', '/projects': 'Work', '/journey': 'Journey', '/life': 'Life' }
 import { PROFILE } from './data'
 import { Hello, HELLO_DONE, helloShowing } from './fx/Hello'
 import { REPLAY_CONTENT, watchSections } from './fx/reveal'
 
 const PAGES: Record<Path, { title: string; render: () => ReactNode }> = {
   '/': { title: PROFILE.role, render: () => <About /> },
-  '/projects': { title: 'Projects', render: () => <Projects /> },
+  '/projects': { title: 'Work, prizes and certificates', render: () => <Projects /> },
   '/journey': { title: 'Journey', render: () => <Journey /> },
   '/life': { title: 'Life', render: () => <Life /> },
 }

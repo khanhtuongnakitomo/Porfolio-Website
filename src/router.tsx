@@ -12,8 +12,10 @@ const REDIRECTS: Record<string, Path> = {
   '/skills': '/',
   '/work': '/projects',
   '/achievements': '/projects',
+  '/awards': '/projects',
+  '/certificates': '/projects',
   '/experience': '/journey',
-  '/credentials': '/journey',
+  '/credentials': '/projects',
 }
 
 export function readPath(): Path {

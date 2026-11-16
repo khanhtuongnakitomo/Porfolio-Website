@@ -1,9 +1,9 @@
 import type { CSSProperties } from 'react'
 import SplitFlapText from '../components/reactbits/SplitFlapText'
 import { Link } from '../router'
-import { PROFILE, PROJECTS, SKILLS } from '../data'
-import { Headline, Label, SectionHead } from '../components/ui'
-import { FloppyDisk, IdCard, StickerLid } from '../components/Studio'
+import { PROFILE, PROJECTS, SIDE_PROJECTS } from '../data'
+import { Headline, SectionHead } from '../components/ui'
+import { FloppyDisk, IdCard, SkillShelf } from '../components/Studio'
 
 const featured = PROJECTS.find((p) => p.featured) ?? PROJECTS[0]
 const others = PROJECTS.filter((p) => p !== featured).slice(0, 2)
@@ -36,7 +36,7 @@ function Intro() {
           </span>
           <span className="block muted">
             <span className="reveal-line inline-block!" style={{ '--i': 1 } as CSSProperties}>
-              I build software small teams rely on.
+              I build AI that knows when to ask a person.
             </span>
           </span>
         </h1>
@@ -93,8 +93,11 @@ function ProudOf() {
         id="proud-h"
         title="Projects I’m proud of"
         aside={
-          <Link to="/projects" className="ghost-link">
-            All projects
+          <Link to="/projects" className="pill pill-secondary group gap-2">
+            See all {PROJECTS.length + SIDE_PROJECTS.length} projects
+            <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
           </Link>
         }
       />
@@ -107,29 +110,13 @@ function ProudOf() {
   )
 }
 
-/* ---------- Skills: toolbox + two honest lists ---------- */
+/* ---------- Skills: four groups of tools ---------- */
 
 function Skills() {
-  const groups: [string, string[]][] = [
-    ['I use these every day', SKILLS.daily],
-    ['I’ve shipped products with', SKILLS.shipped],
-  ]
   return (
     <section id="skills" aria-labelledby="skills-h" className="container-x section">
       <SectionHead id="skills-h" title="What I build with" />
-      <StickerLid />
-      <div className="mt-12 grid gap-x-12 gap-y-10 md:grid-cols-2">
-        {groups.map(([title, items]) => (
-          <div key={title}>
-            <Label className="mb-3 border-b border-ink pb-3">{title}</Label>
-            <ul className="flex flex-wrap gap-x-6 gap-y-2 text-[17px]">
-              {items.map((s) => (
-                <li key={s}>{s}</li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
+      <SkillShelf />
     </section>
   )
 }

@@ -191,7 +191,7 @@ export function ContactBlock() {
   return (
     <section id="contact" aria-labelledby={`${id}-h`} className="container-x section">
       <div className="inverse-block rounded-tile bg-inverse px-5 py-12 text-center text-on-inverse md:px-12 md:py-16">
-        <Headline id={`${id}-h`} as="h2" className="contact-display" text="Hiring, or have a project?" />
+        <Headline id={`${id}-h`} as="h2" className="contact-display" text="Hiring an intern, or building a team?" />
         <p className="mx-auto mt-5 max-w-[46ch] text-[18px] leading-snug opacity-80">
           Leave your email and I’ll write back within two working days. Or email me directly at{' '}
           <a href={`mailto:${PROFILE.email}`} className="underline underline-offset-4">

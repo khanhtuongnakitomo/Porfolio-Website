@@ -3,9 +3,34 @@
  * Rule of thumb: only add an object when it says something about the person (ID card, disks, toolbox).
  */
 import type { CSSProperties } from 'react'
-import { siClaude, siGo, siNodedotjs, siPostgresql, siReact, siRedis, siTypescript, type SimpleIcon } from 'simple-icons'
+import {
+  siDocker,
+  siExpress,
+  siFastapi,
+  siFirebase,
+  siGit,
+  siGooglecloud,
+  siJavascript,
+  siLanggraph,
+  siMongodb,
+  siNextdotjs,
+  siNodedotjs,
+  siNvidia,
+  siOnnx,
+  siOpencv,
+  siPostgresql,
+  siPython,
+  siPytorch,
+  siQdrant,
+  siReact,
+  siRedis,
+  siTypescript,
+  siYolo,
+  type SimpleIcon,
+} from 'simple-icons'
 import { Link } from '../router'
-import { PROFILE, TECH, type Project } from '../data'
+import { PROFILE, SKILLS, type Project } from '../data'
+import { Shot } from './Media'
 
 /* ---------- Open-to-work switch (a status, not a control) ---------- */
 
@@ -68,92 +93,121 @@ export function IdCard() {
 
 const TILTS = [-2, -0.5, 1.5]
 const DROPS = [0, 6, 14]
+const TAPE_TILT = [-3, 2, -1.5]
 
+/**
+ * The label is the project's picture. A strip of yellow tape across it carries the name,
+ * and a gold rosette in the corner shows the prize when there is one.
+ */
 export function FloppyDisk({ p, i, featured }: { p: Project; i: number; featured?: boolean }) {
   return (
     <Link
       to="/projects"
       section={p.id}
-      aria-label={`${p.name}: ${p.tagline}`}
+      aria-label={`${p.name}: ${p.tagline}${p.prize ? `. ${p.prize.result}, ${p.prize.event}` : ''}`}
       className={`sk-disk ${featured ? 'sk-disk--feature' : ''}`}
-      style={{ '--tilt': `${TILTS[i % 3]}deg`, '--drop': `${DROPS[i % 3]}px` } as CSSProperties}
+      style={{ '--tilt': `${TILTS[i % 3]}deg`, '--drop': `${DROPS[i % 3]}px`, '--tape': `${TAPE_TILT[i % 3]}deg` } as CSSProperties}
     >
       <span className="sk-disk__body" aria-hidden />
       <span className="sk-disk__shutter" aria-hidden>
         <span className="sk-disk__slot" />
       </span>
       <span className="sk-disk__notch" aria-hidden />
-      <span className={`sk-disk__label ${featured ? 'sk-disk__label--ruled' : ''}`}>
-        <span className="stamp block text-[#625e5e]">
-          {p.year} · {p.prize ? p.prize.result : p.status}
-        </span>
-        <span className="sk-disk__title mt-2.5 block">{p.name}</span>
-        <span className="mt-1.5 block text-[16px] leading-snug text-[#4f4c4c]">{p.tagline}</span>
-        <span className="mt-auto block text-[14px] font-medium text-[#625e5e]">{p.stack.slice(0, 3).join(', ')}</span>
+      <span className="sk-disk__label" aria-hidden>
+        <Shot src={p.image} alt={p.name} label="Screenshot to come" />
       </span>
+      <span className="sk-tape" aria-hidden>
+        <span className="sk-tape__name">{p.name}</span>
+        <span className="sk-tape__line">{p.tagline}</span>
+      </span>
+      {p.prize ? (
+        <span className="sk-rosette" aria-hidden title={`${p.prize.result}, ${p.prize.event}`}>
+          {/* Only the part before the comma fits on the rosette; the full prize is in the aria-label. */}
+          <span className={`sk-rosette__result ${p.prize.result.split(',')[0].length > 9 ? 'sk-rosette__result--long' : ''}`}>
+            {p.prize.result.split(',')[0]}
+          </span>
+          <span className="sk-rosette__year">{p.prize.year}</span>
+        </span>
+      ) : (
+        <span className="sk-disk__status" aria-hidden>
+          {p.year} · {p.status}
+        </span>
+      )}
     </Link>
   )
 }
 
-/* ---------- Sticker lid: the toolbox (logos only; the named stack is on About and in each case study) ---------- */
+/* ---------- Skill shelf: four labelled groups, each tool with its logo ---------- */
 
 const LOGOS: Record<string, SimpleIcon> = {
+  Python: siPython,
   TypeScript: siTypescript,
-  React: siReact,
+  JavaScript: siJavascript,
+  FastAPI: siFastapi,
   'Node.js': siNodedotjs,
-  Go: siGo,
-  Postgres: siPostgresql,
+  Express: siExpress,
+  MongoDB: siMongodb,
+  PostgreSQL: siPostgresql,
   Redis: siRedis,
-  Claude: siClaude,
-}
-const STICKER_SHAPES = ['rect', 'circle', 'rect', 'circle', 'rect', 'pill', 'circle', 'rect', 'pill'] as const
-const TILT = [-8, 3, -4, 5, -2, 4, -6, 2, -3]
-
-/** Each sticker is printed in the tool's own colours: background, then the logo colour. */
-const BRAND: Record<string, { bg: string; ink: string }> = {
-  TypeScript: { bg: '#3178C6', ink: '#ffffff' },
-  React: { bg: '#20232A', ink: '#61DAFB' },
-  'Node.js': { bg: '#5FA04E', ink: '#ffffff' },
-  Go: { bg: '#00ADD8', ink: '#ffffff' },
-  Postgres: { bg: '#336791', ink: '#ffffff' },
-  Redis: { bg: '#FF4438', ink: '#ffffff' },
-  AWS: { bg: '#232F3E', ink: '#FF9900' },
-  Claude: { bg: '#D97757', ink: '#ffffff' },
+  Qdrant: siQdrant,
+  PyTorch: siPytorch,
+  YOLO: siYolo,
+  ONNX: siOnnx,
+  LangGraph: siLanggraph,
+  OpenCV: siOpencv,
+  NVIDIA: siNvidia,
+  React: siReact,
+  'Next.js': siNextdotjs,
+  Docker: siDocker,
+  Git: siGit,
+  Firebase: siFirebase,
+  'Google Cloud': siGooglecloud,
 }
 
-function StickerMark({ name }: { name: string }) {
+/** Very dark brand colours vanish on the dark theme, so those logos take the text colour instead. */
+function logoColor(hex: string) {
+  const n = parseInt(hex, 16)
+  const lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255
+  return lum < 0.2 ? 'currentColor' : `#${hex}`
+}
+
+function ToolMark({ name }: { name: string }) {
   const icon = LOGOS[name]
   if (!icon) {
-    // No free logo (AWS's was withdrawn from Simple Icons): a lowercase wordmark stands in.
     return (
-      <span aria-hidden className="sk-sticker__word">
-        {name.toLowerCase()}
+      <span aria-hidden className="sk-tool__mono">
+        {name.slice(0, 2)}
       </span>
     )
   }
   return (
-    <svg aria-hidden viewBox="0 0 24 24" className="sk-sticker__logo" fill="currentColor">
+    <svg aria-hidden viewBox="0 0 24 24" className="sk-tool__logo" style={{ color: logoColor(icon.hex) }} fill="currentColor">
       <path d={icon.path} />
     </svg>
   )
 }
 
-export function StickerLid() {
+export function SkillShelf() {
   return (
-    <div className="sk-lid">
-      <ul aria-label="Tools I use most" className="relative z-[1] flex flex-wrap items-center justify-center gap-x-5 gap-y-6">
-        {TECH.map((t, i) => (
-          <li
-            key={t}
-            title={t}
-            className={`sk-sticker sk-sticker--${STICKER_SHAPES[i % STICKER_SHAPES.length]}`}
-            style={{ '--tilt': `${TILT[i % TILT.length]}deg`, '--brand': BRAND[t]?.bg, '--ink': BRAND[t]?.ink } as CSSProperties}
-          >
-            <StickerMark name={t} />
-            <span className="sr-only">{t}</span>
-          </li>
-        ))}
-      </ul>
+    <div className="sk-shelf">
+      {SKILLS.map((g, gi) => (
+        <section key={g.title} className="sk-shelf__group" aria-labelledby={`skill-g${gi}`}>
+          <header className="sk-shelf__head">
+            <h3 id={`skill-g${gi}`} className="sk-shelf__title">
+              {g.title}
+            </h3>
+            <p className="text-[14px] text-ink-2">{g.note}</p>
+          </header>
+          <ul className="sk-shelf__tools">
+            {g.items.map((t) => (
+              <li key={t} className="sk-tool">
+                <ToolMark name={t} />
+                <span>{t}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
   )
 }

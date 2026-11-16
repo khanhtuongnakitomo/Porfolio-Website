@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react'
 import { Link, type Path } from '../router'
 import { PROFILE } from '../data'
 import { ThemeKnob } from './ThemeKnob'
+import { SoundKnob } from './SoundKnob'
 
 /** About is the landing page; then the work, the story, and the person outside work. */
 const NAV: { label: string; to: Path }[] = [
   { label: 'About', to: '/' },
-  { label: 'Projects', to: '/projects' },
+  { label: 'Work', to: '/projects' },
   { label: 'Journey', to: '/journey' },
   { label: 'Life', to: '/life' },
 ]
@@ -69,6 +70,7 @@ export function Nav({ path }: { path: Path }) {
           </ul>
 
           <div className="flex items-center gap-3">
+            <SoundKnob />
             <ThemeKnob />
             <button
               type="button"

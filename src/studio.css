@@ -824,120 +824,192 @@
   left: 8%;
   right: 8%;
   bottom: 7%;
-  height: 50%;
-  display: flex;
-  flex-direction: column;
-  padding: 16px;
+  height: 54%;
+  overflow: hidden;
   border-radius: 4px;
   background: #fbfaf6;
-  color: #201d1d;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 }
-/* Featured label: a coloured top stripe only (ruled lines ran through the text). */
-:root[data-style='studio'] .sk-disk__label--ruled {
+:root[data-style='studio'] .sk-disk__label .shot {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+:root[data-style='studio'] .sk-disk__label .shot--empty {
+  padding-top: 28%;
+  border: 0;
   background:
-    linear-gradient(var(--feature), var(--feature)) 0 0 / 100% 6px no-repeat,
+    repeating-linear-gradient(135deg, transparent 0 10px, rgba(0, 0, 0, 0.035) 10px 11px),
     #fbfaf6;
+  color: #8a8580;
 }
-:root[data-style='studio'] .sk-disk__title {
-  font-family: var(--font-display);
-  font-stretch: 62%;
-  font-weight: 500;
-  font-size: clamp(30px, 2.8vw, 40px);
-  line-height: 1;
-  letter-spacing: -0.03em;
+/* Yellow tape across the top of the label: the project's name, written on. */
+:root[data-style='studio'] .sk-tape {
+  position: absolute;
+  left: 4%;
+  right: 10%;
+  top: 40%;
+  z-index: 2;
+  display: block;
+  padding: 10px 18px 11px;
+  background: linear-gradient(180deg, rgba(255, 226, 92, 0.96), rgba(250, 210, 60, 0.96));
+  color: #201d1d;
+  transform: rotate(var(--tape, -2deg));
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.22);
+  /* torn ends */
+  clip-path: polygon(0 6%, 2% 0, 98% 4%, 100% 0, 99% 50%, 100% 100%, 97% 95%, 1% 100%, 0 94%, 1.5% 50%);
 }
-:root[data-style='studio'] .sk-disk:hover .sk-disk__title {
-  text-decoration: underline 2px;
-  text-underline-offset: 5px;
-}
-
-/* ==========================================================================
-   Sticker lid: the toolbox (§18.6)
-   ========================================================================== */
-:root[data-style='studio'] .sk-lid {
-  position: relative;
-  padding: 48px 32px;
-  border-radius: 28px;
-  background: linear-gradient(180deg, var(--lid-top), var(--lid));
-  box-shadow:
-    inset 0 2px 0 var(--emboss),
-    inset 0 -6px 12px rgba(0, 0, 0, 0.1),
-    0 2px 2px rgba(0, 0, 0, 0.12),
-    0 26px 40px -18px var(--shadow);
-}
-/* Vinyl stickers: brand-coloured print, thick white die-cut edge, gloss, one corner lifting. */
-:root[data-style='studio'] .sk-sticker {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  padding: 16px 22px;
-  border: 6px solid #fff;
-  background: var(--brand, #fbfaf6);
-  color: var(--ink, #201d1d);
-  box-shadow:
-    0 1px 1px rgba(0, 0, 0, 0.18),
-    0 3px 4px rgba(0, 0, 0, 0.16),
-    0 12px 16px -8px rgba(0, 0, 0, 0.35);
-  transform: rotate(var(--tilt, -3deg));
-}
-/* Gloss: light catching the vinyl from the top left. */
-:root[data-style='studio'] .sk-sticker::before {
+:root[data-style='studio'] .sk-tape::before {
   content: '';
   position: absolute;
   inset: 0;
-  z-index: 1;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0.35), transparent 40%);
   pointer-events: none;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.06) 38%, transparent 55%);
 }
-/* A corner starting to peel: the white backing shows, with a soft fold shadow. */
-:root[data-style='studio'] .sk-sticker::after {
+:root[data-style='studio'] .sk-tape__name {
+  display: block;
+  font-family: var(--font-display);
+  font-stretch: 62%;
+  font-weight: 600;
+  font-size: clamp(28px, 2.6vw, 38px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+:root[data-style='studio'] .sk-tape__line {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #4f4433;
+}
+:root[data-style='studio'] .sk-disk:hover .sk-tape__name {
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
+}
+/* Gold rosette: the prize, pinned to the corner. */
+:root[data-style='studio'] .sk-rosette {
+  position: absolute;
+  right: -2%;
+  top: 22%;
+  z-index: 3;
+  display: grid;
+  place-content: center;
+  width: 92px;
+  aspect-ratio: 1;
+  padding: 10px;
+  border-radius: 50%;
+  text-align: center;
+  color: #4a3200;
+  background: radial-gradient(circle at 35% 30%, #fff2b3, #f6c945 45%, #d9a31c);
+  box-shadow:
+    0 0 0 4px #f6c945,
+    0 0 0 6px rgba(120, 80, 0, 0.35),
+    0 8px 14px rgba(0, 0, 0, 0.3);
+  transform: rotate(8deg);
+}
+:root[data-style='studio'] .sk-rosette::after {
   content: '';
   position: absolute;
-  right: -1px;
-  bottom: -1px;
-  z-index: 2;
-  width: 18px;
-  height: 18px;
-  background: linear-gradient(315deg, var(--canvas) 0 46%, #e9e7e1 50%, #ffffff 72%);
-  box-shadow: -2px -2px 3px rgba(0, 0, 0, 0.14);
-  border-top-left-radius: 6px;
-}
-:root[data-style='studio'] .sk-sticker--circle::after {
-  display: none;
-}
-:root[data-style='studio'] .sk-sticker > * {
-  position: relative;
-}
-:root[data-style='studio'] .sk-sticker--pill {
-  border-radius: 999px;
-  padding: 16px 30px;
-}
-:root[data-style='studio'] .sk-sticker--pill::after {
-  display: none;
-}
-:root[data-style='studio'] .sk-sticker--rect {
-  border-radius: 12px;
-}
-:root[data-style='studio'] .sk-sticker--circle {
-  width: 108px;
-  height: 108px;
-  padding: 0;
+  inset: 6px;
+  border: 1.5px dashed rgba(110, 72, 0, 0.55);
   border-radius: 50%;
 }
-:root[data-style='studio'] .sk-sticker__logo {
-  width: 44px;
-  height: 44px;
+:root[data-style='studio'] .sk-rosette__result {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.1;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
-:root[data-style='studio'] .sk-sticker--circle .sk-sticker__logo {
-  width: 50px;
-  height: 50px;
+:root[data-style='studio'] .sk-rosette__result--long {
+  font-size: 10.5px;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
 }
-:root[data-style='studio'] .sk-sticker__word {
-  font: 800 30px/1 var(--font-sans);
-  letter-spacing: -0.04em;
+:root[data-style='studio'] .sk-rosette__year {
+  margin-top: 2px;
+  font: 600 11px/1 var(--font-mono, monospace);
+}
+:root[data-style='studio'] .sk-disk__status {
+  position: absolute;
+  right: 6%;
+  top: 33%;
+  z-index: 3;
+  padding: 4px 8px;
+  border-radius: 3px;
+  background: #fbfaf6;
+  color: #4f4c4c;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+/* ==========================================================================
+   Skill shelf: four groups in the lid material, each tool a small key with its logo
+   ========================================================================== */
+:root[data-style='studio'] .sk-shelf {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+:root[data-style='studio'] .sk-shelf__group {
+  padding: 26px 26px 28px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, var(--lid-top), var(--lid));
+  box-shadow:
+    inset 0 2px 0 var(--emboss),
+    inset 0 -4px 10px rgba(0, 0, 0, 0.08),
+    0 2px 2px rgba(0, 0, 0, 0.1),
+    0 20px 32px -20px var(--shadow);
+}
+:root[data-style='studio'] .sk-shelf__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  align-items: baseline;
+  padding-bottom: 16px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--frame);
+}
+:root[data-style='studio'] .sk-shelf__title {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+:root[data-style='studio'] .sk-shelf__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+:root[data-style='studio'] .sk-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 14px 8px 10px;
+  border-radius: 12px;
+  background: var(--canvas);
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow:
+    inset 0 1px 0 var(--emboss),
+    0 1px 0 rgba(0, 0, 0, 0.12),
+    0 3px 6px -3px var(--shadow);
+}
+:root[data-style='studio'] .sk-tool__logo {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+:root[data-style='studio'] .sk-tool__mono {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  background: var(--text);
+  color: var(--canvas);
+  font: 800 10px/1 var(--font-sans);
 }
 
 /* ==========================================================================
@@ -946,6 +1018,9 @@
 @media (max-width: 1023px) {
   :root[data-style='studio'] .sk-disks {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  :root[data-style='studio'] .sk-shelf {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 639px) {
@@ -957,11 +1032,11 @@
     --drop: 0px;
     transform: rotate(calc(var(--tilt, 0deg) / 3));
   }
-  :root[data-style='studio'] .sk-lid {
-    padding: 36px 16px;
+  :root[data-style='studio'] .sk-shelf__group {
+    padding: 20px 16px 22px;
   }
-  :root[data-style='studio'] .sk-lid li:nth-child(n + 7) {
-    display: none;
+  :root[data-style='studio'] .sk-rosette {
+    width: 82px;
   }
 }
 
@@ -978,7 +1053,7 @@
 /* ---------- Forced colours (§18.9): drop gradients and shadows, keep 1px borders ---------- */
 @media (forced-colors: active) {
   :root[data-style='studio']
-    :is(.pill, .nav-keys, .nav-keys :is(a, button), .input, .sk-id, .sk-id__photo, .sk-switch, .sk-disk__body, .sk-disk__label, .sk-lid, .sk-sticker) {
+    :is(.pill, .nav-keys, .nav-keys :is(a, button), .input, .sk-id, .sk-id__photo, .sk-switch, .sk-disk__body, .sk-disk__label, .sk-shelf__group, .sk-tool, .sk-tape, .sk-rosette) {
     background: Canvas;
     color: CanvasText;
     box-shadow: none;
@@ -991,4 +1066,273 @@
   :root[data-style='studio'] .sk-disk__body {
     clip-path: none;
   }
+}
+
+/* Sound key: same rubber key as the bulb, with a speaker (waves when on, a cross when muted) */
+.tk__speaker {
+  fill: var(--tk-off-glass);
+  stroke: var(--tk-off);
+  stroke-width: 1.4;
+  transition: fill 260ms var(--ease), stroke 260ms var(--ease);
+}
+.tk__waves,
+.tk__mute {
+  stroke: var(--tk-off);
+  stroke-width: 1.5;
+}
+.tk[data-lit] .tk__speaker {
+  fill: #ffd43b;
+  stroke: #9a6b00;
+}
+.tk[data-lit] .tk__waves {
+  stroke: #b34d00;
+}
+
+/* ==========================================================================
+   Pictures: slots that wait for a screenshot, proof thumbnails, the lightbox
+   ========================================================================== */
+.shot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+}
+.shot--img {
+  object-fit: cover;
+}
+.shot--empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1.5px dashed var(--frame);
+  background: repeating-linear-gradient(135deg, transparent 0 12px, color-mix(in srgb, var(--text) 4%, transparent) 12px 13px), var(--surface);
+  color: var(--stamp);
+}
+.shot__icon {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.shot__text {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.proof {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.2),
+    0 10px 20px -12px var(--shadow, rgba(0, 0, 0, 0.4));
+  cursor: zoom-in;
+  transition: transform 200ms var(--ease), box-shadow 200ms var(--ease);
+}
+.proof img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.proof:hover {
+  transform: translateY(-3px);
+}
+.proof:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.proof__hint {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px 5px 8px;
+  border-radius: 999px;
+  background: rgba(20, 18, 18, 0.82);
+  color: #f4f4f4;
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.9;
+}
+.proof__hint svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.lightbox {
+  max-width: min(1100px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--canvas);
+  color: var(--text);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+}
+.lightbox::backdrop {
+  background: rgba(10, 9, 9, 0.78);
+  backdrop-filter: blur(3px);
+}
+.lightbox__figure img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100vh - 110px);
+  margin: 0 auto;
+  object-fit: contain;
+}
+.lightbox__caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 14px 18px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Projects page: case files (picture pinned with tape, number, prize ribbon)
+   ========================================================================== */
+.case-file__pic {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  padding: 12px;
+  border-radius: 8px;
+  background: #fbfaf6;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.22),
+    0 24px 40px -24px var(--shadow, rgba(0, 0, 0, 0.45));
+  transform: rotate(var(--tilt, -1deg));
+}
+.case-file__pic .shot--empty {
+  background: repeating-linear-gradient(135deg, transparent 0 12px, rgba(0, 0, 0, 0.035) 12px 13px), #f1efe9;
+  border-color: #c9c4ba;
+  color: #57524c;
+}
+.case-file__pic::before {
+  content: '';
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  z-index: 1;
+  width: 120px;
+  height: 28px;
+  translate: -50% 0;
+  rotate: 3deg;
+  background: rgba(255, 220, 80, 0.88);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  clip-path: polygon(0 8%, 3% 0, 97% 6%, 100% 0, 98% 50%, 100% 100%, 96% 94%, 2% 100%, 0 92%, 2% 50%);
+}
+.case-file__num {
+  font-family: var(--font-display);
+  font-stretch: 62%;
+  font-weight: 600;
+  font-size: clamp(64px, 7vw, 104px);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--text);
+}
+.case-file__ribbon {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px 8px 12px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, #fff2b3, #f6c945 50%, #e0ad2a);
+  color: #3d2a00;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(120, 80, 0, 0.3);
+}
+.case-file__ribbon svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.mini-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 0 var(--emboss, rgba(255, 255, 255, 0.6)),
+    0 1px 2px rgba(0, 0, 0, 0.12);
+}
+.mini-card__pic {
+  aspect-ratio: 16 / 9;
+  padding: 10px 10px 0;
+}
+
+/* ==========================================================================
+   Journey: a year column and a line with one dot per step
+   ========================================================================== */
+.journey-year {
+  font-family: var(--font-display);
+  font-stretch: 62%;
+  font-weight: 600;
+  font-size: clamp(56px, 6vw, 88px);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+@media (min-width: 1024px) {
+  .journey-year {
+    position: sticky;
+    top: 120px;
+    align-self: start;
+  }
+}
+.journey-line {
+  position: relative;
+  padding-left: 32px;
+  border-left: 2px solid var(--line);
+}
+.journey-item {
+  position: relative;
+  padding-bottom: 40px;
+}
+.journey-item:last-child {
+  padding-bottom: 0;
+}
+.journey-dot {
+  position: absolute;
+  left: -42px;
+  top: 4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--canvas);
+  border: 3px solid var(--text);
+}
+.journey-item[data-kind='milestone'] .journey-dot {
+  background: var(--accent);
+  border-color: var(--text);
+}
+.journey-item[data-kind='study'] .journey-dot {
+  border-style: dotted;
+}
+.journey-learned {
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 16px;
 }

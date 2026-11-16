@@ -1,55 +1,60 @@
 /**
- * All site content lives here. Everything below is SAMPLE content: replace it with your own.
+ * All site content lives here. Sources: the CV, certificates and project notes in PersonalDocs.
  * Writing rules (see QUALITY.md): plain sentences, real numbers, no em dashes, no "not just X, it's Y",
  * no lists of three adjectives. `pnpm check` flags the common slips.
  */
+import photo from './assets/photos/profile.jpg'
+import codexPhoto from './assets/photos/codex-hackathon.jpg'
+import certDevcamp from './assets/certs/devcamp-champion.jpg'
+import certGdgoc from './assets/certs/gdgoc-top30.jpg'
+import certAmd3 from './assets/certs/amd-act3.jpg'
+import certAmd2 from './assets/certs/amd-act2.jpg'
+import certUnesco from './assets/certs/unesco.jpg'
+import certAssembly from './assets/certs/assemblyai.jpg'
+import certVaioh from './assets/certs/vaioh.jpg'
+import certBki from './assets/certs/bki-decision.jpg'
 
 /* ============================================================== About (the landing page) */
 
-/**
- * Your details. To show your face, drop a photo into src/assets/ and import it here,
- * e.g. `import me from './assets/me.jpg'` then set `photo: me`.
- */
 export const PROFILE = {
-  name: 'Alex Rivera',
-  firstName: 'Alex',
-  initials: 'AR',
-  role: 'Full-stack product engineer',
-  photo: '' as string,
-  city: 'Lisbon',
-  location: 'Lisbon, Portugal',
-  timezone: 'UTC+0',
-  email: 'hello@alexrivera.dev',
-  /** Link to your CV (PDF). */
-  cv: '#',
+  name: 'Huynh Khanh Tuong',
+  firstName: 'Tuong',
+  initials: 'KT',
+  role: 'AI and backend developer',
+  photo: photo as string,
+  city: 'Ho Chi Minh City',
+  location: 'Ho Chi Minh City, Vietnam',
+  timezone: 'UTC+7',
+  email: 'tuongnakitomo@gmail.com',
+  /** Link to the CV (PDF in public/). */
+  cv: '/Huynh_Khanh_Tuong_CV.pdf',
   /** Shown on the ID card. Set `open: false` when you are not looking. */
-  availability: { open: true, text: 'Open to work from August 2025' },
-  years: 9,
+  availability: { open: true, text: 'Open to internships' },
   /** Year you started building; shown on the ID card. */
-  since: 2016,
-  languages: ['English', 'Portuguese', 'Spanish'],
+  since: 2025,
+  languages: ['Vietnamese', 'English'],
   /** The first thing people read: who you are and one result that proves it. */
   intro:
-    'I’ve spent nine years building web and mobile products for small teams. My last hackathon project came 2nd of 80 teams and grew into an invoicing engine that agencies use every week.',
+    'I love building things, and I want what I build to make someone’s day a little better. I’m a Computer Science student at UTS in Ho Chi Minh City, and most weekends I’m at a hackathon turning an idea into software that works. In October 2026 my team took 3rd place at the Sea × OpenAI Regional Codex Hackathon Vietnam.',
   bio: [
-    'I started programming in 2016 on a borrowed laptop in a café in Lisbon, building a booking site for a surf school. It is still online.',
-    'Since then I’ve been the first engineer at a startup, led a platform team through a hard migration, and gone independent. I like work where the people using the software can’t afford for it to break, like a finance team closing the month or a researcher a week away from the nearest signal.',
-    'Before I write code I sit with the people who will use the thing and agree on what we are not building. I use AI tools where they save time, and I review everything that ships.',
+    'I study Computer Science in the Bachelor of Information Technology at the University of Technology Sydney, taught in Ho Chi Minh City with HCMUT. After my first year my WAM is 86.25 out of 100. So far the courses have covered programming, web systems, discrete maths, networks and business requirements modelling.',
+    'I started at UTS in 2025. In 2026 I began entering hackathons and innovation competitions, and one led to the next: a recycling kiosk that checks bottles with a camera, a hands-free coding platform for people with hand disabilities, a weather planning tool running on eight NVIDIA H200 GPUs, and a delivery agent that took 3rd place at the Codex Hackathon.',
+    'Each project pushed me into something new. I’ve built backends in FastAPI and Express, trained YOLO models and exported them to ONNX for a Jetson, wired AI agents together with LangGraph, and tuned vLLM to answer faster on a GPU.',
+    'Competitions teach me fast, and research keeps me learning between them, like hybrid search over Vietnamese legal text and making a small language model cheaper to run. The goal stays the same: build things that help real people.',
   ],
   socials: [
-    { label: 'GitHub', href: '#' },
-    { label: 'LinkedIn', href: '#' },
+    { label: 'GitHub', href: 'https://github.com/khanhtuongnakitomo' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/tuong-huynh-978180311/' },
   ],
 }
 
-/** Two honest levels instead of ratings. */
-export const SKILLS = {
-  daily: ['TypeScript', 'React', 'Node.js', 'PostgreSQL', 'React Native', 'Tailwind CSS'],
-  shipped: ['Go', 'Redis', 'AWS', 'Docker', 'Terraform', 'GitHub Actions', 'tRPC', 'LLM integration'],
-}
-
-/** Toolbox stickers: logos only (see Studio.tsx for the logo map). */
-export const TECH = ['TypeScript', 'React', 'Node.js', 'Go', 'Postgres', 'Redis', 'AWS', 'Claude']
+/** Grouped tool list for the "What I build with" section. Logos come from Studio.tsx when one exists. */
+export const SKILLS: { title: string; note: string; items: string[] }[] = [
+  { title: 'Languages', note: 'What I write every day', items: ['Python', 'TypeScript', 'JavaScript', 'SQL'] },
+  { title: 'Backend and data', note: 'APIs and where the data lives', items: ['FastAPI', 'Node.js', 'Express', 'MongoDB', 'PostgreSQL', 'Redis', 'Qdrant'] },
+  { title: 'AI and machine learning', note: 'Models, agents and serving', items: ['PyTorch', 'YOLO', 'ONNX', 'LangGraph', 'vLLM', 'OpenCV', 'NVIDIA'] },
+  { title: 'Frontend and tools', note: 'Interfaces and shipping', items: ['React', 'Next.js', 'Docker', 'Git', 'Firebase', 'Google Cloud'] },
+]
 
 /* ============================================================== Projects */
 
@@ -65,14 +70,14 @@ export type Project = {
   tagline: string
   year: string
   role: string
-  /** Your own project (not for an employer or client). */
-  personal?: boolean
   prize?: Prize
   summary: string
   outcome: string
-  status: 'Live' | 'In beta' | 'Archived'
+  status: 'Live' | 'In beta' | 'Prototype' | 'Archived'
   /** Exactly one project is featured: it gets the feature colour on the landing page. */
   featured?: boolean
+  /** Screenshot or photo for the disk label and case study. Import it from src/assets/. */
+  image?: string
   blocks: Block[]
   spec: [string, string][]
   stack: string[]
@@ -81,138 +86,327 @@ export type Project = {
 
 export const PROJECTS: Project[] = [
   {
-    id: 'ledgerline',
-    name: 'Ledgerline',
-    tagline: 'Invoicing that reconciles itself',
-    year: '2023',
-    role: 'Team of three, then lead engineer',
-    prize: { result: '2nd of 80 teams', event: 'ETHLisbon hackathon, fintech track', year: '2023' },
+    id: 'alodi',
+    name: 'Alodi',
+    tagline: 'Rescues failed last-mile deliveries',
+    year: '2026',
+    role: 'Applied AI engineer, team of four',
+    prize: {
+      result: '3rd place',
+      event: 'Sea × OpenAI Regional Codex Hackathon Vietnam',
+      year: '2026',
+      url: 'https://github.com/khanhtuongnakitomo/TeamDevelarper_Alodi_RegionalCodexHackathon',
+    },
     summary:
-      'Built in 36 hours at a hackathon with two friends, then turned into a product for mid-size agencies. It replaced four spreadsheets and a two-hour finance meeting every Friday.',
-    outcome: 'Reconciliation went from 2 hours a week to 6 minutes.',
-    status: 'Live',
+      'When a delivery fails, one tap from the shipper starts a chat and then a consent-based AI voice call to the buyer. The replies become a delivery window, a drop-off point and a receiver for the next attempt.',
+    outcome: '255 automated tests pass on 4,000 simulated orders.',
+    status: 'Prototype',
     featured: true,
     blocks: [
-      { label: 'Bank feeds', sub: 'Plaid and CSV imports', kind: 'io' },
-      { label: 'Ingest gateway', sub: 'Normalise, dedupe', kind: 'human' },
-      { label: 'Categoriser', sub: 'Rules first, model for the rest', kind: 'ai' },
-      { label: 'Ledger core', sub: 'Double-entry Postgres', kind: 'store' },
-      { label: 'Dashboard', sub: 'Live P&L view', kind: 'io' },
+      { label: 'Shipper tap', sub: 'Failed delivery reported', kind: 'io' },
+      { label: 'Chat and voice call', sub: 'Buyer gives consent first', kind: 'ai' },
+      { label: 'Structured reply', sub: 'Window, place, receiver', kind: 'ai' },
+      { label: 'Backend rules', sub: 'Unclear cases go to a person', kind: 'human' },
+      { label: 'Next attempt', sub: 'Shipper sees the new plan', kind: 'io' },
     ],
     spec: [
-      ['Runtime', 'Node 22, Fastify, tRPC'],
-      ['Storage', 'Postgres 16, event-sourced ledger'],
-      ['Categorising', 'Rules engine plus an LLM fallback at 0.92 precision'],
-      ['Latency', 'p95 of 140 ms on sync'],
-      ['Tests', '1,240 unit and 86 end-to-end'],
+      ['Backend', 'FastAPI with rules that limit what the model may change'],
+      ['AI', 'OpenAI voice, transcription and structured outputs'],
+      ['Tests', '255 automated, run on 4,000 simulated orders'],
+      ['Built in', 'One day, 31 October 2026, at Shopee Vietnam'],
     ],
-    stack: ['TypeScript', 'Postgres', 'tRPC', 'React'],
-    note: 'The ledger is boring on purpose.',
+    stack: ['Python', 'FastAPI', 'OpenAI'],
+    note: 'The model suggests the change. The rules decide whether it happens.',
   },
   {
-    id: 'fieldnote',
-    name: 'Fieldnote',
-    tagline: 'Surveys that work without signal',
-    year: '2024',
-    role: 'Solo build',
-    personal: true,
-    prize: { result: '1st place', event: 'GBIF Ebbe Nielsen Challenge', year: '2024' },
+    id: 'enablecode',
+    name: 'EnableCode',
+    tagline: 'Hands-free coding lessons',
+    year: '2026',
+    role: 'Backend developer, team of five',
+    prize: { result: '1st place', event: 'Fessior DevCamp 2026: Prometheus', year: '2026' },
     summary:
-      'An offline-first survey app for ecologists. Researchers record observations for weeks without a connection, and the data syncs cleanly once a phone finds a network.',
-    outcome: '38,000 observations synced with no lost edits.',
-    status: 'Live',
+      'A block-based coding platform for people with hand disabilities. Learners move the cursor with their head and click with their mouth, and they sign in with their face instead of typing a password.',
+    outcome: 'Tested with users with hand disabilities; also submitted to the UNESCO Youth Hackathon 2026.',
+    status: 'Prototype',
     blocks: [
-      { label: 'Field device', sub: 'React Native, GPS', kind: 'io' },
-      { label: 'Local store', sub: 'SQLite with a CRDT log', kind: 'store' },
-      { label: 'Sync engine', sub: 'Hand-written merge rules', kind: 'human' },
-      { label: 'Species hints', sub: 'On-device vision model', kind: 'ai' },
-      { label: 'Research API', sub: 'Exports to GBIF', kind: 'io' },
+      { label: 'Webcam', sub: 'Face landmarks, 9-point calibration', kind: 'io' },
+      { label: 'Blockly workspace', sub: 'Lessons built from blocks', kind: 'human' },
+      { label: 'Face login', sub: 'InsightFace on ONNX', kind: 'ai' },
+      { label: 'Express API', sub: 'Roles for students, teachers, admins', kind: 'human' },
+      { label: 'MongoDB Atlas', sub: 'Vector search for face match', kind: 'store' },
     ],
     spec: [
-      ['Client', 'React Native, Expo, SQLite'],
-      ['Sync', 'Automerge CRDT over HTTPS'],
-      ['Species hints', 'TFLite classifier running on the phone'],
-      ['Offline', 'Tested for 45 days disconnected'],
-      ['Users', '640 researchers in 12 countries'],
+      ['My part', 'Database schemas, lessons, email, face login, streaks'],
+      ['Backend', 'Node.js, Express 5, TypeScript, MongoDB Atlas'],
+      ['Face login', 'SCRFD and MobileFaceNet in onnxruntime-node, cosine match at 0.8'],
+      ['Code runs', 'In a separate Python sandbox, not in the API'],
     ],
-    stack: ['React Native', 'SQLite', 'CRDT'],
-    note: 'I drew the merge rules on paper before writing any of them.',
+    stack: ['TypeScript', 'Express', 'MongoDB', 'ONNX'],
+    note: 'I moved face embeddings from Gemini to InsightFace to stop the server running out of memory.',
   },
   {
-    id: 'patchbay',
-    name: 'Patchbay',
-    tagline: 'Faster code review for busy teams',
-    year: '2025',
-    role: 'Founding engineer',
-    prize: { result: 'Winner, Best Developer Tool', event: 'European Product Awards', year: '2025' },
+    id: 'greenguard',
+    name: 'GreenGuard and GreenPoint',
+    tagline: 'A recycling kiosk with rewards',
+    year: '2026',
+    role: 'Computer vision and backend',
+    prize: { result: 'Consolation prize, U-I DOW track', event: 'Bach Khoa Innovation', year: '2026' },
     summary:
-      'A code review assistant that drafts review notes on pull requests. Engineers approve, edit or delete each note before anything is posted.',
-    outcome: 'Median review time dropped 41% across 9 teams.',
+      'Students put a bottle or can into a kiosk. A camera checks the material and whether a plastic bottle still has its cap, label or ring, then shows a signed QR code that the student scans for reward points.',
+    outcome: 'Fixing the ONNX decoder cut inference on a blank frame from over 1 second to about 20 ms.',
     status: 'In beta',
     blocks: [
-      { label: 'GitHub PR', sub: 'Webhook trigger', kind: 'io' },
-      { label: 'Diff analyser', sub: 'Syntax-aware chunking', kind: 'human' },
-      { label: 'Note drafter', sub: 'Suggested comments', kind: 'ai' },
-      { label: 'Engineer check', sub: 'Approve, edit, delete', kind: 'human' },
-      { label: 'Merge', sub: 'Signed review', kind: 'io' },
+      { label: 'Kiosk camera', sub: 'PC or Jetson Nano', kind: 'io' },
+      { label: 'Material check', sub: 'YOLO: PET, aluminium, other', kind: 'ai' },
+      { label: 'Bottle check', sub: 'Cap, label, ring; 4 of 7 frames', kind: 'ai' },
+      { label: 'Signed QR', sub: 'HMAC, claimed once only', kind: 'human' },
+      { label: 'Points and vouchers', sub: 'MongoDB, mobile app', kind: 'store' },
     ],
     spec: [
-      ['Runtime', 'Go 1.23 workers, Redis queues'],
-      ['Parsing', 'Tree-sitter for 14 languages'],
-      ['Drafting', 'Model-agnostic, checked against 900 real PRs'],
-      ['Rule', 'It never merges anything on its own'],
-      ['Throughput', '3,200 PRs a day'],
+      ['Vision', 'YOLOv8 oriented boxes, exported to ONNX and TensorRT'],
+      ['Data', '7,486 images, mAP50 about 0.79 on the material model'],
+      ['Backend', 'Express, TypeScript, MongoDB, JWT, Zod'],
+      ['Clients', 'Expo mobile app and a staff dashboard'],
     ],
-    stack: ['Go', 'Redis', 'Tree-sitter'],
-    note: 'Every note it posts has a person’s name on it.',
+    stack: ['Python', 'YOLO', 'ONNX', 'TypeScript', 'MongoDB'],
+    note: 'The QR shows at once. The kiosk’s record can arrive a moment later, and the claim waits for it.',
+  },
+  {
+    id: 'weatherrise',
+    name: 'WeatherRise',
+    tagline: 'Weather planning for Da Nang',
+    year: '2026',
+    role: 'Project manager and system designer, team of four',
+    prize: {
+      result: 'Top 10 finalist',
+      event: 'Vietnam AI Open Hackathon',
+      year: '2026',
+      url: 'https://github.com/khanhtuongnakitomo/WeatherRise-2026',
+    },
+    summary:
+      'A multi-agent tool that turns weather forecasts into plans for tourism, construction and farming in Da Nang. A rules engine makes the weather decision and a language model explains it in English or Vietnamese.',
+    outcome: 'Ran self-hosted NVIDIA models on eight H200 GPUs during the hackathon.',
+    status: 'Prototype',
+    blocks: [
+      { label: 'Request', sub: 'Parsed by Qwen into JSON', kind: 'io' },
+      { label: 'Orchestrator', sub: 'LangGraph agents', kind: 'ai' },
+      { label: 'Weather fusion', sub: 'Several sources, compared', kind: 'human' },
+      { label: 'Knowledge', sub: 'Qdrant, PostgreSQL', kind: 'store' },
+      { label: 'Answer', sub: 'Rules first, then Nemotron explains', kind: 'ai' },
+    ],
+    spec: [
+      ['My part', 'Request parser, weather fusion, Vietnamese answers, GPU setup'],
+      ['Models', 'Nemotron 120B and Qwen 27B as NVIDIA NIMs on 8 × H200'],
+      ['Services', 'FastAPI, MCP gateway, Next.js, Redis, Docker Compose'],
+      ['Safety', 'NeMo Guardrails on input and output'],
+    ],
+    stack: ['Python', 'LangGraph', 'FastAPI', 'Qdrant'],
+    note: 'A senior developer from NVIDIA mentored our team during the hackathon.',
+  },
+  {
+    id: 'develarper',
+    name: 'Develarper agent',
+    tagline: 'An agent that spends few tokens',
+    year: '2026',
+    role: 'Team Develarper',
+    summary:
+      'A general-purpose agent for the AMD Developer Hackathon. It answers questions in eight areas while spending as few paid API tokens as possible, by solving what it can locally first.',
+    outcome: '93% accuracy on a 200-task test set; the router picked the right path for all 3,235 test prompts.',
+    status: 'Prototype',
+    blocks: [
+      { label: 'Task', sub: 'One of eight kinds', kind: 'io' },
+      { label: 'Cache and maths', sub: 'Repeats and sums cost 0 tokens', kind: 'human' },
+      { label: 'Local router', sub: 'Qwen 2.5 3B, grammar-limited', kind: 'ai' },
+      { label: 'Local answer', sub: 'Sentiment, names, short facts', kind: 'ai' },
+      { label: 'Remote model', sub: 'Only for hard maths, code, logic', kind: 'io' },
+    ],
+    spec: [
+      ['Local model', 'Qwen 2.5 3B in 4-bit through llama.cpp, on CPU'],
+      ['Remote', 'Fireworks API with short, per-category prompts'],
+      ['Safety net', 'Watchdog saves partial results before the time limit'],
+      ['Quality', 'mypy strict, pytest, GitHub Actions'],
+    ],
+    stack: ['Python', 'llama.cpp', 'Docker'],
+    note: 'The cheapest token is the one a calculator saves you.',
   },
 ]
 
 /** Smaller builds: a line each, no case study. Add `prize` to a competition entry. */
-export type SideProject = { id: string; name: string; year: string; desc: string; tags: string[]; prize?: Prize; code?: string; live?: string }
+export type SideProject = { id: string; name: string; year: string; desc: string; tags: string[]; prize?: Prize; code?: string; live?: string; image?: string }
 
 export const SIDE_PROJECTS: SideProject[] = [
-  { id: 'inkwell', name: 'Inkwell', year: '2025', desc: 'A markdown notebook that turns hand-drawn diagrams into editable SVG.', tags: ['Canvas', 'TypeScript'], code: '#', live: '#' },
-  { id: 'evalkit', name: 'evalkit', year: '2025', desc: 'A command-line tool that re-runs LLM prompts in CI and flags changed answers.', tags: ['Open source'], code: '#' },
   {
-    id: 'stoplight',
-    name: 'Stoplight',
-    year: '2024',
-    desc: 'A live map of Lisbon tram delays, built in one weekend from open city data.',
-    tags: ['Open data', 'Maps'],
-    prize: { result: 'People’s choice', event: 'Lisbon Open Data Weekend', year: '2024' },
-    live: '#',
+    id: 'roomie',
+    name: 'RooMie',
+    year: '2026',
+    desc: 'A housing and roommate finder for students. I led the team; listings come from three sites through n8n, and roommates are matched by similarity.',
+    tags: ['FastAPI', 'Firebase', 'React'],
+    prize: { result: 'Top 30', event: 'GDGoC Hackathon Vietnam', year: '2026' },
+    code: 'https://github.com/khanhtuongnakitomo/gdgoc-hackaphobia-roomie',
   },
-  { id: 'tidepool', name: 'Tidepool', year: '2024', desc: 'Tide and swell forecasts for Portuguese surf spots on one screen.', tags: ['Next.js'], live: '#' },
-  { id: 'shelfie', name: 'Shelfie', year: '2024', desc: 'Photograph a bookshelf and get a searchable list of your books.', tags: ['React Native', 'OCR'], code: '#' },
-  { id: 'quorum', name: 'Quorum', year: '2023', desc: 'Short written decision records for remote teams.', tags: ['Go', 'HTMX'], code: '#', live: '#' },
+  {
+    id: 'lantern',
+    name: 'The Lantern',
+    year: '2026',
+    desc: 'A restaurant voice service that takes orders in several languages and sends them to the kitchen. Built for the AssemblyAI Voice Agent Hackathon.',
+    tags: ['Voice AI', 'Team project'],
+    code: 'https://github.com/BennedictQuanTon/Team-Develarper---AssemblyAI---Voice-Agent-Hackathon',
+  },
+  {
+    id: 'architecturelab',
+    name: 'ArchitectureLab',
+    year: '2026',
+    desc: 'An AI agent sees only the part of a system diagram you select, runs a failure test and proposes a fix. Only a person can apply it.',
+    tags: ['WebMCP', 'React'],
+    live: 'https://architecturelab.vercel.app',
+  },
+  {
+    id: 'legal-search',
+    name: 'Vietnamese legal search',
+    year: '2026',
+    desc: 'Finds the laws that answer a question by mixing keyword and meaning search, then reranking the results. Built for the UIT Data Science Challenge.',
+    tags: ['Retrieval', 'Python'],
+  },
+  {
+    id: 'airace',
+    name: 'AI Race inference tuning',
+    year: '2026',
+    desc: 'Tuned a vLLM server for the Viettel AI Race on a fixed GPU budget. The score went from 49.81 to about 62.',
+    tags: ['vLLM', 'Docker'],
+  },
+  {
+    id: 'scheduleai',
+    name: 'ScheduleAI',
+    year: '2026',
+    desc: 'Two prototypes of a planner where calendar, task list, timer and progress share the same data. You tie blocks together with strings.',
+    tags: ['JavaScript', 'Prototype'],
+    code: 'https://github.com/khanhtuongnakitomo/ScheduleAI',
+  },
 ]
 
-/* ============================================================== Journey */
+/* ============================================================== Journey (growing up as a student and developer) */
 
-export type JourneyKind = 'work' | 'study' | 'milestone' | 'certificate' | 'award'
+/** study: a term or the degree; role: a part I played on a team; milestone: a moment that changed something. */
+export type JourneyKind = 'study' | 'role' | 'milestone'
 export type JourneyItem = {
   year: string
-  /** End of a span ('now' for a current role). Leave out for one-off events. */
-  to?: string
+  /** Month it started (1 to 12), only used to order items inside a year. */
+  month: number
+  /** Shown instead of the year when it says more, e.g. 'Apr to Aug 2026'. */
+  when?: string
   kind: JourneyKind
   title: string
   where: string
   detail: string
-  /** For certificates: where to verify it. */
-  url?: string
+  /** What I took away from it; shown as a short line under the detail. */
+  learned?: string
+  /** Optional photo or scan, opened full size on click. */
+  proof?: string
 }
 
 export const JOURNEY: JourneyItem[] = [
-  { year: '2025', kind: 'certificate', title: 'AWS Solutions Architect Professional', where: 'Amazon Web Services', detail: 'Credential AWS-SAP-8841-2025.', url: '#' },
-  { year: '2023', to: 'now', kind: 'work', title: 'Independent product engineer', where: 'Studio Rivera, Lisbon', detail: 'Design and build products end to end for 11 clients so far.' },
-  { year: '2023', kind: 'milestone', title: 'Went independent', where: 'Lisbon', detail: 'Left a steady job to work directly with small teams.' },
-  { year: '2024', kind: 'certificate', title: 'Certified Kubernetes Application Developer', where: 'The Linux Foundation', detail: 'Credential CKAD-2400-1187.', url: '#' },
-  { year: '2021', kind: 'award', title: 'Engineering Excellence Award', where: 'Northwind Logistics', detail: 'For the monolith split that cut deploy time from 50 minutes to 7.' },
-  { year: '2020', to: '2023', kind: 'work', title: 'Senior engineer, Platform', where: 'Northwind Logistics', detail: 'Led the split of a monolith into six services. Deploys went from 50 minutes to 7.' },
-  { year: '2016', to: '2020', kind: 'work', title: 'Full-stack engineer', where: 'Brightloop', detail: 'First engineering hire. Helped grow the team from 1 to 14.' },
-  { year: '2017', kind: 'milestone', title: 'First paid project', where: 'Lisbon', detail: 'A booking site for a surf school. It is still online.' },
-  { year: '2012', to: '2016', kind: 'study', title: 'BSc Computer Science', where: 'University of Lisbon', detail: 'Final project: a route planner for the city’s night buses.' },
+  {
+    year: '2026', month: 10, when: 'Oct 2026', kind: 'milestone',
+    title: 'Applied AI engineer on Alodi, 3rd place',
+    where: 'Sea × OpenAI Regional Codex Hackathon Vietnam',
+    detail: 'One day at the Shopee office with a team of four. We built an agent that rescues failed deliveries and kept the AI behind backend rules.',
+    learned: 'Writing the rules first made the AI part much easier to trust.',
+    proof: codexPhoto,
+  },
+  {
+    year: '2026', month: 7, when: 'Jul to Oct 2026', kind: 'role',
+    title: 'Online hackathons with team Develarper',
+    where: 'AMD Developer Hackathon ACT II and III, AssemblyAI Voice Agent Hackathon',
+    detail: 'Three online hackathons in four months: a token-saving AI agent, a restaurant voice service and an AMD cloud project.',
+    learned: 'How to run a small model locally and only pay for the hard questions.',
+  },
+  {
+    year: '2026', month: 6, when: 'Jun to Jul 2026', kind: 'role',
+    title: 'Project manager and system designer, WeatherRise',
+    where: 'Vietnam AI Open Hackathon, top 10 finalist',
+    detail: 'My first time running a team instead of a part of the code. I planned the system, split the work between four people and ran our models on eight NVIDIA H200 GPUs.',
+    learned: 'A senior developer from NVIDIA mentored us; I learned to plan the system around GPU memory as well as the code.',
+  },
+  {
+    year: '2026', month: 5, when: 'May 2026 to now', kind: 'role',
+    title: 'Computer vision and backend, GreenGuard and GreenPoint',
+    where: 'Bach Khoa Innovation 2026',
+    detail: 'Trained YOLO models to check bottles and cans, exported them for a Jetson kiosk and connected them to a rewards service with signed QR codes.',
+    learned: 'A model that scores well in training can still be slow on the device. Fixing the decoder took it from over a second to about 20 ms.',
+  },
+  {
+    year: '2026', month: 4, when: 'Apr to May 2026', kind: 'role',
+    title: 'Team leader, RooMie',
+    where: 'GDGoC Hackathon Vietnam, top 30',
+    detail: 'The first team I led. We built a housing and roommate finder for students with FastAPI, Firebase and React.',
+    learned: 'Leading means deciding what not to build so the team finishes on time.',
+  },
+  {
+    year: '2026', month: 4, when: 'Apr to Aug 2026', kind: 'role',
+    title: 'Backend developer, EnableCode',
+    where: 'Fessior DevCamp 2026, 1st place',
+    detail: 'My first long team project: about 30 commits to a shared TypeScript backend, with pull requests and code review. I built the database schemas, email service, face login and streaks.',
+    learned: 'Testing with users with hand disabilities changed what we thought mattered.',
+  },
+  {
+    year: '2026', month: 3, when: 'Mar 2026', kind: 'study',
+    title: 'Second term: modelling, maths and networks',
+    where: 'UTS, Computer Science',
+    detail: 'Business Requirements Modelling, Mathematics 2, Discrete Mathematics and Network Fundamentals. Average 90.5, with High Distinctions in three of the four, and 97 in Mathematics 2.',
+    learned: 'Up from 82 the term before, while doing hackathons on the side.',
+  },
+  {
+    year: '2026', month: 6, when: 'Mid 2026', kind: 'milestone',
+    title: 'First year done: WAM 86.25',
+    where: 'UTS, Computer Science',
+    detail: 'Eight subjects, all Distinction or High Distinction. GPA 3.71 out of 4 (converted).',
+  },
+  {
+    year: '2025', month: 10, when: 'Oct to Dec 2025', kind: 'study',
+    title: 'First term: programming and the web',
+    where: 'UTS, Computer Science',
+    detail: 'Programming 1, Web Systems, Mathematics 1 and Communication for IT Professionals. Average 82, with a High Distinction (93) in Programming 1.',
+  },
+  {
+    year: '2025', month: 8, when: 'Aug 2025 to May 2028', kind: 'study',
+    title: 'Started the Bachelor of IT, Computer Science major',
+    where: 'University of Technology Sydney, taught with HCMUT in Ho Chi Minh City',
+    detail: 'A transnational program: UTS degree, taught in Vietnam. Expected to finish in May 2028.',
+  },
+  {
+    year: '2024', month: 6, when: '2024', kind: 'milestone',
+    title: 'IELTS 7.0',
+    where: 'British Council',
+    detail: 'Ready to study in English.',
+  },
+]
+
+/* ============================================================== Prizes and certificates (bottom of the Work page) */
+
+export type Credential = {
+  year: string
+  kind: 'prize' | 'certificate'
+  title: string
+  where: string
+  detail: string
+  /** Where to verify it online. */
+  url?: string
+  /** Photo or scan of the certificate, shown as proof and opened full size on click. */
+  proof?: string
+}
+
+export const CREDENTIALS: Credential[] = [
+  { year: '2026', kind: 'prize', title: '3rd place, Regional Codex Hackathon Vietnam', proof: codexPhoto, where: 'Sea and OpenAI', detail: 'Alodi, built in one day with a team of four. The prize was USD 5,000 in OpenAI API credits.' },
+  { year: '2026', kind: 'certificate', title: 'AMD Developer Hackathon: ACT III', proof: certAmd3, where: 'lablab.ai', detail: 'Completed and submitted a project, 12 to 18 October 2026.' },
+  { year: '2026', kind: 'certificate', title: 'AssemblyAI Voice Agent Hackathon', proof: certAssembly, where: 'lablab.ai', detail: 'Completed and submitted The Lantern, September 2026.' },
+  { year: '2026', kind: 'certificate', title: 'AMD Developer Hackathon: ACT II', proof: certAmd2, where: 'lablab.ai', detail: 'Completed and submitted the Develarper agent, track 1, 6 to 13 July 2026.' },
+  { year: '2026', kind: 'prize', title: '1st place, Fessior DevCamp 2026: Prometheus', proof: certDevcamp, where: 'Fessior, HCMUT', detail: 'EnableCode, hands-free coding for people with hand disabilities.' },
+  { year: '2026', kind: 'certificate', title: 'UNESCO Youth Hackathon 2026', proof: certUnesco, where: 'UNESCO', detail: 'Certificate of participation for EnableCode, 24 October 2026.' },
+  { year: '2026', kind: 'prize', title: 'Top 10 finalist, Vietnam AI Open Hackathon', proof: certVaioh, where: 'OpenACC and NVIDIA', detail: 'WeatherRise, June 2026. I managed the team and designed the system.' },
+  { year: '2026', kind: 'prize', title: 'Consolation prize, Bach Khoa Innovation', proof: certBki, where: 'HCMUT', detail: 'GreenGuard and GreenPoint, U-I DOW track.' },
+  { year: '2026', kind: 'prize', title: 'Top 30, GDGoC Hackathon Vietnam', proof: certGdgoc, where: 'Google Developer Groups on Campus', detail: 'RooMie, with team Hackaphobia. I led the team.' },
+  { year: '2024', kind: 'certificate', title: 'IELTS 7.0', where: 'British Council', detail: 'Academic English.' },
 ]
 
 /* ============================================================== Life (beyond code) */
@@ -221,28 +415,18 @@ export const JOURNEY: JourneyItem[] = [
 export type LifeItem = { title: string; text: string; photo?: string; caption?: string }
 
 export const LIFE = {
-  intro:
-    'Most of my good ideas arrive away from the screen. This is what fills the rest of my week, and some of it ends up in the work.',
+  intro: 'Outside class, most of my weekends in 2026 went to hackathons. This is where a lot of what I know came from.',
   items: [
     {
-      title: 'Surfing before work',
-      text: 'Carcavelos at seven, most weekdays from May to October. Tidepool started because I was tired of checking four forecast sites before getting in the water.',
-      caption: 'Carcavelos, a calm morning',
+      title: 'Hackathon weekends',
+      text: 'I spent most weekends of 2026 at hackathons, usually with the same friends from team Develarper. The best day was 31 October at the Shopee office, when we took 3rd place at the Regional Codex Hackathon.',
+      photo: codexPhoto,
+      caption: 'Regional Codex Hackathon Vietnam, 31 October 2026',
     },
     {
-      title: 'Pen plotter drawings',
-      text: 'I write small programs that draw, then let an old plotter put them on paper. A group of friends shares one new drawing every week.',
-      caption: 'Plot number 112',
-    },
-    {
-      title: 'Teaching kids to code',
-      text: 'On Saturday mornings I help run a free coding club at the local library. Watching a ten-year-old debug is the best lesson in patience I know.',
-      caption: 'Saturday club at the library',
-    },
-    {
-      title: 'Reading on the tram',
-      text: 'Mostly history and the occasional design book. Right now it is a history of the Lisbon earthquake of 1755.',
-      caption: 'Line 28, the long way round',
+      title: 'Building with users',
+      text: 'For EnableCode we tested the platform with people with hand disabilities. Watching someone code with only their head taught me more about design than any lecture.',
+      caption: 'EnableCode user testing',
     },
   ] as LifeItem[],
 }

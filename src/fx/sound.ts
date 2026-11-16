@@ -20,12 +20,28 @@ const rand = (a: number, b: number) => a + Math.random() * (b - a)
 let ctx: AudioContext | null = null
 const buffers: (AudioBuffer | null)[] = VARIANTS.map(() => null)
 let last = -1
-let enabled = true
+const KEY = 'sound'
+let enabled = (() => {
+  try {
+    return localStorage.getItem(KEY) !== 'off'
+  } catch {
+    return true
+  }
+})()
+const listeners = new Set<() => void>()
 
+/** Turn click sounds on or off; the choice is remembered (localStorage). */
 export function setSoundEnabled(on: boolean) {
   enabled = on
+  try {
+    localStorage.setItem(KEY, on ? 'on' : 'off')
+  } catch {
+    /* private mode: the choice lasts for this page view */
+  }
+  listeners.forEach((l) => l())
 }
 export const soundEnabled = () => enabled
+export const subscribeSound = (cb: () => void) => (listeners.add(cb), () => void listeners.delete(cb))
 
 function audioContext() {
   if (ctx) return ctx
