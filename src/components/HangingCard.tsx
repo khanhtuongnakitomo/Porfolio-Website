@@ -1,184 +1,315 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useId, useRef, useState, type PointerEvent } from 'react'
 
 /**
- * The ID card on its clip, in 2.5D: plain HTML and CSS transforms with a small spring simulation, no WebGL.
+ * The ID card on a lanyard, in 2.5D: an HTML card on a simulated rope, drawn as an SVG band. No WebGL.
  *
- * - It hangs from a clip on a short strap, drops in when first seen, and swings with a little bounce.
- * - Drag it to pull it around, within MAX_STRETCH of where it hangs and never past the edges of its box,
- *   so it can't be dragged off screen or cropped. Let go and it springs back.
- * - A click (no drag) flips it to show the back.
- * - The simulation only runs while the card moves, and stops when it settles or scrolls out of view.
+ * The rope works like the React Bits Lanyard (reactbits.dev/c/components/lanyard): a chain of joints from the
+ * clip to the card, each with a capped length, so the rope itself is what limits how far the card can go.
+ * - The band is a little elastic: drag the card and the rope stretches, up to STRETCH times its length, then
+ *   holds. There is no other limit than the rope (and the edges of the window).
+ * - Let go and it springs back and swings until it settles. A click (no drag) flips the card.
+ * - The simulation only runs while something moves, and pauses when the card is off screen.
  */
-const MAX_STRETCH = 130 // px the card can be pulled from rest
-const STIFFNESS = 140 // spring back to rest
-const DAMPING = 9 // a few soft swings, then still
-const STRAP = 46 // px of strap between the clip and the card
+const SEGMENTS = 8 // joints in the rope
+const STRETCH = 1.6 // the rope can be pulled to this many times its resting length, no further
+const ELASTIC = 0.06 // how hard a stretched rope pulls back (per solver pass)
+const GRAVITY = 2600 // px/s²
+const DAMP = 0.992 // air drag per substep
+const SUBSTEP = 1 / 120
+const ITERATIONS = 14
+const BAND = 18 // band width at rest, px
 
-export function HangingCard({ front, back, alt }: { front: string; back: string; alt: string }) {
+type P = { x: number; y: number; px: number; py: number }
+
+export function HangingCard({ front, back, alt, label = '' }: { front: string; back: string; alt: string; label?: string }) {
   const boxRef = useRef<HTMLDivElement>(null)
   const cardRef = useRef<HTMLDivElement>(null)
-  const strapRef = useRef<HTMLSpanElement>(null)
+  const bandRef = useRef<SVGPathElement>(null)
+  const edgeRef = useRef<SVGPathElement>(null)
+  const pathId = 'hang-band-' + useId().replace(/:/g, '')
+  const ringRef = useRef<SVGGElement>(null)
   const [flipped, setFlipped] = useState(false)
-  const sim = useRef({ x: 0, y: -320, vx: 0, vy: 0, dragging: false, raf: 0, last: 0, visible: true })
-  const drawRef = useRef<() => void>(() => {})
-  const drag = useRef<{ px: number; py: number; ox: number; oy: number; moved: boolean; t: number; lx: number; ly: number } | null>(null)
+  const api = useRef<{ grab: (x: number, y: number) => void; move: (x: number, y: number) => void; release: (flip: boolean) => void } | null>(null)
+  const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null)
 
   useEffect(() => {
     const box = boxRef.current!
     const card = cardRef.current!
-    const strap = strapRef.current!
-    const s = sim.current
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (still) {
-      s.y = 0
+
+    // Geometry, measured from the layout.
+    let anchor = { x: 0, y: 10 }
+    let rope = 160 // resting rope length
+    let seg = rope / SEGMENTS
+    let cw = 300
+    let ch = 420
+    let holeY = 15 // where the band meets the card, from its top edge
+
+    const pts: P[] = []
+    let angle = 0
+    let av = 0
+    let dragging = false
+    let grabOff = { x: 0, y: 0 }
+    let target = { x: 0, y: 0 }
+    let raf = 0
+    let last = 0
+    let calm = 0
+    let visible = true
+
+    const at = (x: number, y: number): P => ({ x, y, px: x, py: y })
+    const measure = () => {
+      cw = card.offsetWidth
+      ch = card.offsetHeight
+      holeY = ch * 0.024 + 5.5
+      anchor = { x: box.clientWidth / 2, y: 10 }
+      // Half of what the box allows (that would put the card's bottom just above the box's bottom).
+      rope = 0.5 * Math.max(90, Math.min(240, box.clientHeight - anchor.y - (ch - holeY) - 24))
+      seg = rope / SEGMENTS
+    }
+    const layout = (sx: number, sy: number) => {
+      pts.length = 0
+      for (let i = 0; i <= SEGMENTS; i++) {
+        const t = i / SEGMENTS
+        pts.push(at(anchor.x + (sx - anchor.x) * t, anchor.y + (sy - anchor.y) * t))
+      }
+    }
+
+    // Catmull-Rom through the rope points, as cubic Béziers.
+    const curve = () => {
+      let d = `M${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[Math.max(0, i - 1)]
+        const p1 = pts[i]
+        const p2 = pts[i + 1]
+        const p3 = pts[Math.min(pts.length - 1, i + 2)]
+        const c1x = p1.x + (p2.x - p0.x) / 6
+        const c1y = p1.y + (p2.y - p0.y) / 6
+        const c2x = p2.x - (p3.x - p1.x) / 6
+        const c2y = p2.y - (p3.y - p1.y) / 6
+        d += ` C${c1x.toFixed(1)} ${c1y.toFixed(1)} ${c2x.toFixed(1)} ${c2y.toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`
+      }
+      return d
+    }
+    const ropeLength = () => {
+      let l = 0
+      for (let i = 0; i < SEGMENTS; i++) l += Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y)
+      return l
     }
 
     const draw = () => {
-      // Swing: the strap angle, plus a lean from sideways speed; a slight 3D tilt from vertical speed.
-      // The card hangs mostly upright: it leans a little with the strap and with sideways speed.
-      const angle = Math.max(-12, Math.min(12, ((Math.atan2(s.x, STRAP + 160 + s.y) * 180) / Math.PI) * 0.4 - s.vx * 0.006))
-      const tiltX = Math.max(-14, Math.min(14, -s.vy * 0.01))
-      card.style.transform = `translate3d(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px, 0) rotate(${angle.toFixed(2)}deg) rotateX(${tiltX.toFixed(2)}deg)`
-      // The strap runs from the clip (top centre) to the card's top edge.
-      const dx = s.x
-      const dy = STRAP + s.y
-      const len = Math.max(8, Math.hypot(dx, dy))
-      strap.style.height = `${len.toFixed(1)}px`
-      strap.style.transform = `rotate(${((-Math.atan2(dx, dy) * 180) / Math.PI).toFixed(2)}deg)`
+      const c = pts[SEGMENTS]
+      const d = curve()
+      // A stretched band gets a little thinner.
+      const width = BAND * Math.max(0.6, Math.min(1, Math.sqrt(rope / Math.max(rope, ropeLength()))))
+      bandRef.current!.setAttribute('d', d)
+      bandRef.current!.style.strokeWidth = `${width.toFixed(1)}px`
+      edgeRef.current!.setAttribute('d', d)
+      edgeRef.current!.style.strokeWidth = `${(width - 4).toFixed(1)}px`
+      const vy = c.y - c.py
+      const tiltX = Math.max(-14, Math.min(14, -vy * 0.6))
+      const deg = (angle * 180) / Math.PI
+      card.style.transformOrigin = `50% ${holeY.toFixed(1)}px`
+      card.style.transform = `translate3d(${(c.x - cw / 2).toFixed(1)}px, ${(c.y - holeY).toFixed(1)}px, 0) rotate(${deg.toFixed(2)}deg) rotateX(${tiltX.toFixed(2)}deg)`
+      ringRef.current!.setAttribute('transform', `translate(${c.x.toFixed(1)} ${c.y.toFixed(1)}) rotate(${deg.toFixed(2)})`)
     }
 
-    const step = (now: number) => {
-      s.raf = 0
-      const dt = Math.min(0.033, (now - (s.last || now)) / 1000) || 1 / 60
-      s.last = now
-      if (!s.dragging) {
-        // Damped spring back to rest, integrated in two half steps for stability.
-        for (let i = 0; i < 2; i++) {
-          const h = dt / 2
-          s.vx += (-STIFFNESS * s.x - DAMPING * s.vx) * h
-          s.vy += (-STIFFNESS * s.y - DAMPING * s.vy) * h
-          s.x += s.vx * h
-          s.y += s.vy * h
+    const solve = () => {
+      const last = SEGMENTS
+      for (let k = 0; k < ITERATIONS; k++) {
+        if (dragging) {
+          pts[last].x = target.x
+          pts[last].y = target.y
+        }
+        for (let i = 0; i < SEGMENTS; i++) {
+          const a = pts[i]
+          const b = pts[i + 1]
+          const dx = b.x - a.x
+          const dy = b.y - a.y
+          const d = Math.hypot(dx, dy) || 0.0001
+          if (d <= seg) continue // a rope only pulls, it never pushes
+          // Hard cap at the rope's full stretch; between rest and the cap, an elastic pull.
+          const over = d > seg * STRETCH ? d - seg * STRETCH + (seg * STRETCH - seg) * ELASTIC : (d - seg) * ELASTIC
+          const wa = i === 0 ? 0 : 1
+          const wb = i + 1 === last ? (dragging ? 0 : 0.35) : 1 // the card is heavier than the band
+          const w = wa + wb
+          if (!w) continue
+          const ux = dx / d
+          const uy = dy / d
+          a.x += ux * over * (wa / w)
+          a.y += uy * over * (wa / w)
+          b.x -= ux * over * (wb / w)
+          b.y -= uy * over * (wb / w)
         }
       }
-      draw()
-      const moving = s.dragging || Math.abs(s.x) + Math.abs(s.y) > 0.3 || Math.abs(s.vx) + Math.abs(s.vy) > 2
-      if (moving && s.visible) s.raf = requestAnimationFrame(step)
-      else if (!moving) {
-        s.x = s.y = s.vx = s.vy = 0
-        s.last = 0
-        draw()
+    }
+
+    const tick = () => {
+      for (let i = 1; i <= SEGMENTS; i++) {
+        const p = pts[i]
+        const vx = (p.x - p.px) * DAMP
+        const vy = (p.y - p.py) * DAMP
+        p.px = p.x
+        p.py = p.y
+        p.x += vx
+        p.y += vy + GRAVITY * SUBSTEP * SUBSTEP
       }
+      solve()
+      // The card turns to follow the end of the rope, on a soft spring.
+      const a = pts[SEGMENTS - 1]
+      const b = pts[SEGMENTS]
+      const follow = Math.max(-0.9, Math.min(0.9, -Math.atan2(b.x - a.x, b.y - a.y)))
+      av += (90 * (follow * 0.7 - angle) - 9 * av) * SUBSTEP
+      angle += av * SUBSTEP
+    }
+
+    let acc = 0
+    const step = (now: number) => {
+      raf = 0
+      const dt = Math.min(0.05, (now - (last || now)) / 1000) || 1 / 60
+      last = now
+      acc += dt
+      while (acc >= SUBSTEP) {
+        tick()
+        acc -= SUBSTEP
+      }
+      draw()
+      let speed = Math.abs(av) * 20
+      for (const p of pts) speed = Math.max(speed, Math.abs(p.x - p.px) + Math.abs(p.y - p.py))
+      calm = !dragging && speed < 0.04 ? calm + 1 : 0
+      if (calm < 30 && visible) raf = requestAnimationFrame(step)
     }
     const wake = () => {
-      if (!s.raf && !still) {
-        s.last = 0
-        s.raf = requestAnimationFrame(step)
-      }
+      if (raf || still) return
+      last = 0
+      acc = 0
+      calm = 0
+      raf = requestAnimationFrame(step)
     }
-    ;(box as HTMLDivElement & { wake?: () => void }).wake = wake
 
-    drawRef.current = draw
+    // Start: the card hangs off to the side, then drops in and swings when first seen.
+    measure()
+    if (still) layout(anchor.x, anchor.y + rope)
+    else layout(anchor.x + rope * 0.9, anchor.y - rope * 0.15)
     draw()
-    // Drop in the first time it is seen; pause while off screen.
-    let dropped = still
-    const io = new IntersectionObserver(([e]) => {
-      s.visible = e.isIntersecting
-      if (e.isIntersecting) {
-        if (!dropped) dropped = true
-        wake()
+
+    // Keep the card inside the window, then inside the rope's reach.
+    const reach = (x: number, y: number) => {
+      const r = box.getBoundingClientRect()
+      const half = Math.max(cw, ch) / 2
+      x = Math.max(-r.left + half * 0.55, Math.min(innerWidth - r.left - half * 0.55, x))
+      y = Math.max(-r.top + holeY + 4, Math.min(innerHeight - r.top - (ch - holeY) - 4, y))
+      const dx = x - anchor.x
+      const dy = y - anchor.y
+      const d = Math.hypot(dx, dy)
+      const max = rope * STRETCH
+      if (d > max) {
+        x = anchor.x + (dx / d) * max
+        y = anchor.y + (dy / d) * max
       }
+      return { x, y }
+    }
+
+    api.current = {
+      grab(cx, cy) {
+        const r = box.getBoundingClientRect()
+        const c = pts[SEGMENTS]
+        grabOff = { x: cx - r.left - c.x, y: cy - r.top - c.y }
+      },
+      move(cx, cy) {
+        const r = box.getBoundingClientRect()
+        dragging = true
+        target = reach(cx - r.left - grabOff.x, cy - r.top - grabOff.y)
+        if (still) {
+          const c = pts[SEGMENTS]
+          c.x = c.px = target.x
+          c.y = c.py = target.y
+          solve()
+          draw()
+        } else wake()
+      },
+      release(flip) {
+        dragging = false
+        if (flip) {
+          // a little hop when it flips
+          const c = pts[SEGMENTS]
+          c.py += 4
+        }
+        if (still) {
+          layout(anchor.x, anchor.y + rope)
+          draw()
+        }
+        wake()
+      },
+    }
+
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting
+      if (visible) wake()
     })
     io.observe(box)
+    // On resize, re-measure and let it fall back into place.
+    let w0 = box.clientWidth
+    const ro = new ResizeObserver(() => {
+      if (box.clientWidth === w0) return
+      w0 = box.clientWidth
+      const c = pts[SEGMENTS]
+      const dx = c.x - anchor.x
+      const dy = c.y - anchor.y
+      measure()
+      layout(anchor.x + dx, anchor.y + dy)
+      draw()
+      wake()
+    })
+    ro.observe(box)
     return () => {
       io.disconnect()
-      cancelAnimationFrame(s.raf)
+      ro.disconnect()
+      cancelAnimationFrame(raf)
+      api.current = null
     }
   }, [])
 
-  // Keep the card inside its box and within MAX_STRETCH of where it hangs.
-  const clamp = (x: number, y: number) => {
-    const d = Math.hypot(x, y)
-    if (d > MAX_STRETCH) {
-      x = (x / d) * MAX_STRETCH
-      y = (y / d) * MAX_STRETCH
-    }
-    const box = boxRef.current!.getBoundingClientRect()
-    const card = cardRef.current!
-    const w = card.offsetWidth
-    const h = card.offsetHeight
-    const restLeft = (box.width - w) / 2
-    const restTop = STRAP + 14
-    x = Math.max(-restLeft + 6, Math.min(box.width - w - restLeft - 6, x))
-    y = Math.max(-restTop + 20, Math.min(box.height - h - restTop - 6, y))
-    return [x, y] as const
-  }
-
-  // Final guard: measure the tilted card and nudge it back if any corner pokes out of its box or the window.
-  const keepInside = () => {
-    const s = sim.current
-    const card = cardRef.current!
-    const box = boxRef.current!.getBoundingClientRect()
-    const right = Math.min(box.right, innerWidth) - 4
-    const left = Math.max(box.left, 0) + 4
-    // Measure the card as drawn (tilt included), twice, since moving it changes the tilt a little.
-    for (let i = 0; i < 2; i++) {
-      drawRef.current()
-      const r = card.getBoundingClientRect()
-      if (r.right > right) s.x -= r.right - right
-      if (r.left < left) s.x += left - r.left
-      if (r.bottom > box.bottom - 4) s.y -= r.bottom - (box.bottom - 4)
-    }
-    drawRef.current()
-  }
-
   const onDown = (e: PointerEvent<HTMLDivElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId)
-    const s = sim.current
-    drag.current = { px: e.clientX, py: e.clientY, ox: s.x, oy: s.y, moved: false, t: performance.now(), lx: e.clientX, ly: e.clientY }
+    drag.current = { x: e.clientX, y: e.clientY, moved: false }
+    api.current?.grab(e.clientX, e.clientY)
   }
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
     const d = drag.current
     if (!d) return
-    const dx = e.clientX - d.px
-    const dy = e.clientY - d.py
-    if (!d.moved && Math.hypot(dx, dy) < 5) return
+    if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 5) return
     d.moved = true
-    const s = sim.current
-    s.dragging = true
-    const now = performance.now()
-    const dt = Math.max(1, now - d.t) / 1000
-    const [x, y] = clamp(d.ox + dx, d.oy + dy)
-    // Track release speed from the last pointer move.
-    s.vx = (e.clientX - d.lx) / dt
-    s.vy = (e.clientY - d.ly) / dt
-    d.t = now
-    d.lx = e.clientX
-    d.ly = e.clientY
-    s.x = x
-    s.y = y
-    keepInside()
-    ;(boxRef.current as HTMLDivElement & { wake?: () => void }).wake?.()
+    api.current?.move(e.clientX, e.clientY)
   }
   const onUp = () => {
     const d = drag.current
     drag.current = null
-    const s = sim.current
-    if (d && !d.moved) {
-      setFlipped((f) => !f)
-      // a little bounce when it flips
-      s.vy -= 120
-    }
-    s.dragging = false
-    s.vx = Math.max(-1600, Math.min(1600, s.vx))
-    s.vy = Math.max(-1600, Math.min(1600, s.vy))
-    ;(boxRef.current as HTMLDivElement & { wake?: () => void }).wake?.()
+    if (!d) return
+    if (!d.moved) setFlipped((f) => !f)
+    api.current?.release(!d.moved)
   }
+
+  // The band's print: the label repeated along it.
+  const print = label ? Array(12).fill(label.toUpperCase()).join('  •  ') : ''
 
   return (
     <div ref={boxRef} className="hang">
+      <svg className="hang__band" aria-hidden>
+        <path ref={bandRef} className="hang__band-base" />
+        <path ref={edgeRef} id={pathId} className="hang__band-face" />
+        {print && (
+          <text className="hang__band-print" dy="3">
+            <textPath href={'#' + pathId} startOffset="6">
+              {print}
+            </textPath>
+          </text>
+        )}
+        <g ref={ringRef} className="hang__ring">
+          <rect x="-12" y="-9" width="24" height="12" rx="3" />
+          <rect className="hang__ring-shine" x="-9" y="-7" width="18" height="2.5" rx="1.2" />
+        </g>
+      </svg>
       <span className="hang__clip" aria-hidden />
-      <span ref={strapRef} className="hang__strap" aria-hidden />
       <div
         ref={cardRef}
         className="hang__card"

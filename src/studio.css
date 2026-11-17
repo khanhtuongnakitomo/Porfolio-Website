@@ -262,7 +262,7 @@
   }
 }
 
-/* ---------- First-visit greeting (src/fx/Hello.tsx): the Hello Effect, written in one cursive line ---------- */
+/* ---------- First-visit greeting (src/fx/Hello.tsx): "Jack" written by hand, stroke by stroke ---------- */
 .hello {
   position: fixed;
   inset: 0;
@@ -288,9 +288,9 @@
     opacity 380ms var(--ease),
     transform 600ms cubic-bezier(0.7, 0, 0.2, 1);
 }
-/* Width follows the height, but never wider than the screen. */
+/* "Jack" is taller for its width than "hello" was, so it is set a little narrower to keep the same weight. */
 .hello__word {
-  width: min(72vw, 480px);
+  width: min(64vw, 380px);
   height: auto;
   overflow: visible;
 }
@@ -1106,6 +1106,7 @@
    ========================================================================== */
 .case-file__pic {
   position: relative;
+  z-index: 1;
   aspect-ratio: 16 / 10;
   padding: 12px;
   border-radius: 8px;
@@ -1115,13 +1116,14 @@
     0 24px 40px -24px var(--shadow, rgba(0, 0, 0, 0.45));
   transform: rotate(var(--tilt, -1deg));
 }
-/* A second photo, pinned over the corner of the case file picture like a print. */
+/* A second photo, a print tucked behind the case file picture: it sticks out past the frame's outer top
+   corner, so it never covers the picture or video itself. */
 .case-file__print {
   position: absolute;
-  right: -14px;
-  bottom: -34px;
-  z-index: 2;
-  width: 34%;
+  right: -11%;
+  top: -16%;
+  z-index: 0;
+  width: 30%;
   aspect-ratio: 4 / 5;
   object-fit: cover;
   border: 8px solid #fbfaf6;
@@ -1130,24 +1132,134 @@
   box-shadow:
     0 1px 2px rgba(0, 0, 0, 0.25),
     0 18px 28px -14px rgba(0, 0, 0, 0.5);
-  transform: rotate(4deg);
+  transform: rotate(7deg);
 }
 .case-file__print--left {
   right: auto;
-  left: -14px;
-  transform: rotate(-4deg);
+  left: -11%;
+  transform: rotate(-7deg);
+}
+/* On narrow screens there is no room beside the frame: keep it inside the page edge. */
+@media (max-width: 1023px) {
+  .case-file__print {
+    right: -2%;
+    top: -12%;
+    width: 26%;
+  }
+  .case-file__print--left {
+    left: -2%;
+  }
 }
 
-/* Prize name plate (Projects > NamePlate, built on ReflectiveCard): engraved text, four screws. */
+/* Prize name plate (Projects > NamePlate), plain CSS: brushed metal in the medal's tint, engraved text,
+   four screws. Matte at rest; a thin glint sweeps across now and then, and once on hover. */
 .name-plate__link {
   display: block;
   border-radius: 10px;
 }
-.name-plate .reflective-card__content {
+.name-plate {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   justify-content: center;
   gap: 6px;
+  height: 104px;
   padding: 14px 40px;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 10px;
   text-align: center;
+  /* Steel by default; data-metal picks gold, silver or bronze. Five tones per metal, highlight to deep shade,
+     and the ink the engraving is cut in. */
+  --hi: #eef1f4;
+  --lt: #c4cad1;
+  --mid: #959ca5;
+  --dk: #6c737b;
+  --deep: #474c53;
+  --ink: #23272c;
+  color: var(--ink);
+  background:
+    /* horizontal brushing */
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 2px, rgba(0, 0, 0, 0.05) 2px 3px, transparent 3px 5px),
+    /* light falling from the top left */
+    linear-gradient(120deg, rgba(255, 255, 255, 0.18), transparent 45%, rgba(0, 0, 0, 0.12)),
+    /* the metal's banding: bright top, dark waist, bright again, as polished metal reflects a room */
+    linear-gradient(180deg, var(--hi) 0%, var(--lt) 16%, var(--mid) 40%, var(--dk) 52%, var(--mid) 62%, var(--lt) 82%, var(--mid) 100%);
+  box-shadow:
+    /* bevelled rim: lit top edge, shaded bottom edge, a thin dark outline */
+    inset 0 2px 0 -1px var(--hi),
+    inset 0 -2px 0 -1px var(--deep),
+    inset 0 0 0 1px color-mix(in srgb, var(--deep) 70%, transparent),
+    inset 0 0 0 4px color-mix(in srgb, var(--hi) 25%, transparent),
+    0 22px 44px -22px rgba(24, 24, 27, 0.35),
+    0 6px 16px -10px rgba(24, 24, 27, 0.2);
+}
+.name-plate[data-metal='gold'] {
+  --hi: #fff4c8;
+  --lt: #f2d36e;
+  --mid: #d3a535;
+  --dk: #a8781a;
+  --deep: #6e4b0c;
+  --ink: #4d3305;
+}
+.name-plate[data-metal='silver'] {
+  --hi: #ffffff;
+  --lt: #e6e9ec;
+  --mid: #c2c7cc;
+  --dk: #9ba1a8;
+  --deep: #6a7077;
+  --ink: #2c3035;
+}
+.name-plate[data-metal='bronze'] {
+  --hi: #f8d6b4;
+  --lt: #dc9e6a;
+  --mid: #b87440;
+  --dk: #8d4f24;
+  --deep: #5a2f13;
+  --ink: #3f1e08;
+}
+/* The glint: a thin band of light, parked off the plate, that sweeps across about every 7s (and once on hover). */
+.name-plate__sheen {
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  z-index: -1;
+  width: 40%;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: plate-glint 7s cubic-bezier(0.4, 0, 0.2, 1) 1.5s infinite;
+}
+/* Each plate glints at its own moment rather than all together. */
+article:nth-of-type(2n) .name-plate__sheen {
+  animation-delay: 4s;
+}
+.name-plate:hover .name-plate__sheen {
+  animation: plate-glint-once 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+}
+/* Sweep across in the first 15% (about 1s), then stay parked off the plate. */
+@keyframes plate-glint {
+  0% {
+    transform: translateX(-120%);
+  }
+  15%,
+  100% {
+    transform: translateX(270%);
+  }
+}
+@keyframes plate-glint-once {
+  from {
+    transform: translateX(-120%);
+  }
+  to {
+    transform: translateX(270%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .name-plate__sheen {
+    animation: none !important;
+  }
 }
 .name-plate__result {
   font-family: var(--font-display);
@@ -1157,25 +1269,25 @@
   line-height: 1;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgba(28, 24, 20, 0.86);
-  /* engraved: light below, dark above */
+  color: var(--ink, #1c1814);
+  /* engraved: the cut catches light on its lower lip and is shaded above */
   text-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.7),
-    0 -1px 0 rgba(0, 0, 0, 0.25);
+    0 1px 0 color-mix(in srgb, var(--hi, #fff) 75%, transparent),
+    0 -1px 0 rgba(0, 0, 0, 0.3);
 }
 .name-plate__event {
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.04em;
-  color: rgba(28, 24, 20, 0.7);
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+  color: color-mix(in srgb, var(--ink, #1c1814) 85%, transparent);
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--hi, #fff) 60%, transparent);
 }
 .name-plate__screw {
   position: absolute;
   width: 11px;
   height: 11px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ffffff, #b9b6b0 55%, #77736c);
+  background: radial-gradient(circle at 35% 30%, var(--hi, #fff), var(--mid, #b9b6b0) 55%, var(--deep, #77736c));
   box-shadow:
     inset 0 -1px 1px rgba(0, 0, 0, 0.35),
     0 1px 1px rgba(255, 255, 255, 0.6);
@@ -2736,28 +2848,6 @@
 }
 
 
-/* Name plate before its WebGL version starts: brushed metal in the same tint, same size and face. */
-.name-plate--static {
-  height: 104px;
-  overflow: hidden;
-  border-radius: 10px;
-  color: #18181b;
-  background:
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 3px),
-    linear-gradient(160deg, color-mix(in srgb, var(--tint) 55%, white) 0%, color-mix(in srgb, var(--tint) 85%, #bdbdbd) 45%, color-mix(in srgb, var(--tint) 70%, #6f6f6f) 100%);
-  box-shadow:
-    inset 0 0 0 3px rgba(255, 255, 255, 0.35),
-    inset 0 -2px 0 3px rgba(0, 0, 0, 0.08),
-    0 22px 44px -22px rgba(24, 24, 27, 0.3),
-    0 6px 16px -10px rgba(24, 24, 27, 0.16);
-}
-.name-plate--static .reflective-card__content {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-
 /* Language key: two legends, the active language lit (src/components/LangKnob.tsx). */
 .tk__langs {
   position: relative;
@@ -2788,6 +2878,8 @@
 /* Hanging ID card, 2.5D (src/components/HangingCard.tsx): a clip, a strap, a card that flips. */
 .hang {
   position: relative;
+  /* Above the hero text, so the card can be pulled across it */
+  z-index: 5;
   height: 100%;
   perspective: 1400px;
 }
@@ -2803,28 +2895,51 @@
   background: linear-gradient(90deg, #8d8d8d, #ececec 35%, #bdbdbd 60%, #9a9a9a);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
 }
-.hang__strap {
+/* The lanyard band: an SVG rope from the clip to the card, redrawn every frame. */
+.hang__band {
   position: absolute;
-  top: 14px;
-  left: 50%;
+  inset: 0;
   z-index: 2;
-  width: 16px;
-  height: 46px;
-  margin-left: -8px;
-  transform-origin: top center;
-  border-radius: 0 0 4px 4px;
-  background:
-    linear-gradient(90deg, transparent 2px, rgba(255, 255, 255, 0.25) 2px 3px, transparent 3px calc(100% - 3px), rgba(255, 255, 255, 0.25) calc(100% - 3px) calc(100% - 2px), transparent calc(100% - 2px)),
-    #201d1d;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.hang__band path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hang__band-base {
+  stroke: #141212;
+  stroke-width: 18px;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.28));
+}
+.hang__band-face {
+  stroke: #2a2626;
+  stroke-width: 14px;
+}
+.hang__band-print {
+  fill: rgba(255, 255, 255, 0.78);
+  font: 700 7.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.14em;
+}
+.hang__ring rect {
+  fill: #b9b9b9;
+  stroke: #7d7d7d;
+  stroke-width: 1;
+}
+.hang__ring .hang__ring-shine {
+  fill: rgba(255, 255, 255, 0.75);
+  stroke: none;
 }
 .hang__card {
   position: absolute;
-  top: 60px;
-  left: 50%;
+  top: 0;
+  left: 0;
   z-index: 1;
   width: 300px;
   aspect-ratio: 1024 / 1440;
-  margin-left: -150px;
   transform-origin: 50% 0;
   cursor: grab;
   touch-action: none;
@@ -2880,7 +2995,6 @@
 @media (max-width: 1023px) {
   .hang__card {
     width: 250px;
-    margin-left: -125px;
   }
 }
 

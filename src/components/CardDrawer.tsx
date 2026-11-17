@@ -13,6 +13,7 @@ export type DrawerCard = { id: string; label: string; count: number; tone: 'gree
 export function CardDrawer({ cards, cv }: { cards: DrawerCard[]; cv: string }) {
   const t = useT()
   const dialog = useRef<HTMLDialogElement>(null)
+  const noRef = useRef<HTMLButtonElement>(null)
   const [from, setFrom] = useState<CSSProperties>({})
 
   const openCv = (el: HTMLElement) => {
@@ -24,6 +25,8 @@ export function CardDrawer({ cards, cv }: { cards: DrawerCard[]; cv: string }) {
       '--from-scale': `${r.width / 420}`,
     } as CSSProperties)
     dialog.current?.showModal()
+    // Focus "No" by hand: React's autoFocus would call focus() when the page mounts, forcing a full layout.
+    noRef.current?.focus()
   }
 
   return (
@@ -71,7 +74,7 @@ export function CardDrawer({ cards, cv }: { cards: DrawerCard[]; cv: string }) {
             <a href={cv} download className="pill pill-sm pill-primary" onClick={() => dialog.current?.close()}>
               {t.drawer.yes}
             </a>
-            <button type="button" className="pill pill-sm pill-secondary" onClick={() => dialog.current?.close()} autoFocus>
+            <button type="button" className="pill pill-sm pill-secondary" onClick={() => dialog.current?.close()} ref={noRef}>
               {t.drawer.no}
             </button>
           </div>

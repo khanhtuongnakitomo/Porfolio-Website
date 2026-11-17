@@ -64,7 +64,7 @@ function Intro() {
       </div>
       {/* Your ID card on its clip, in 2.5D: drag it (within a set range), let go, click to flip it. */}
       <div className="hero-lanyard">
-        <HangingCard front={cardFront} back={cardBack} alt={'ID card of ' + PROFILE.name + '. Press to flip.'} />
+        <HangingCard front={cardFront} back={cardBack} alt={'ID card of ' + PROFILE.name + '. Press to flip.'} label={PROFILE.name} />
       </div>
     </section>
   )

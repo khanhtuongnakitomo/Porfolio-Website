@@ -84,9 +84,11 @@ export function watchSections(all = false) {
     },
     { threshold: 0, rootMargin: '0px 0px -8% 0px' },
   )
-  for (const el of blocks(main)) {
-    // Only hide what is still out of sight (unless the dev menu asks for everything).
-    if (!all && el.getBoundingClientRect().top < innerHeight * 0.92) continue
+  // Only hide what is still out of sight (unless the dev menu asks for everything).
+  // Measure every block first, then hide: mixing the two forces a fresh layout per block.
+  const fold = innerHeight * 0.92
+  const below = blocks(main).filter((el) => all || el.getBoundingClientRect().top >= fold)
+  for (const el of below) {
     hide(el)
     const target = el.classList.contains('fx-reveal--media') && el.parentElement ? el.parentElement : el
     watched.set(target, [...(watched.get(target) ?? []), el])

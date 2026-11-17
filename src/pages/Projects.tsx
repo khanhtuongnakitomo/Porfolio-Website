@@ -1,10 +1,8 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { CREDENTIALS, PROFILE, PROJECTS, SIDE_PROJECTS, type Medal, type Project, type SideProject } from '../data'
 import { fill, useT } from '../i18n'
 import { Schematic, FilterKeys, Headline, Label, PrizeLine, SectionHead } from '../components/ui'
 import { Clip, Shot } from '../components/Media'
-import ReflectiveCard from '../components/reactbits/ReflectiveCard'
-import { whenSettled } from '../fx/PageTransition'
 import { Credentials } from '../components/Credentials'
 import { Tilt } from '../components/Tilt'
 import { CardDrawer } from '../components/CardDrawer'
@@ -14,47 +12,19 @@ import { WorkDock, type DockItem } from '../components/WorkDock'
 type Filter = 'all' | 'personal' | 'competition'
 const matches = (f: Filter) => (p: Project | SideProject) => f === 'all' || (f === 'competition' ? !!p.prize : !p.prize)
 
-/** Metal the plate is cast in: gold for a win, bronze for 3rd, steel for everything else. */
-const plateTint = (medal?: Medal) => (medal === 'gold' ? '#f3d27a' : medal === 'bronze' ? '#e6b28c' : '#ffffff')
+/** Metal the plate is cast in: gold, silver or bronze for a podium place, steel for everything else. */
+const plateMetal = (medal?: Medal) => (medal === 'gold' || medal === 'silver' || medal === 'bronze' ? medal : 'steel')
 
 /**
- * The prize as an engraved metal name plate (React Bits ReflectiveCard, light metal): it tilts toward
- * the cursor and catches the light. Four screws hold it on; the result is engraved large, the event small.
+ * The prize as an engraved metal name plate, in plain CSS (no WebGL): brushed metal in the medal's tint,
+ * four screws, the result engraved large and the event small. Matte at rest; now and then a thin glint
+ * sweeps across it, and once more when you hover it. CSS only, no JavaScript.
  */
-/**
- * The WebGL plate is costly to start (its own renderer and shaders, about 100ms each), so each plate first
- * shows as a plain CSS metal plate and only switches to the live one once it is near the screen, the page
- * transition has lifted and the browser is idle, one plate at a time. That keeps the transition into Work smooth.
- */
-function useLiveWhenIdle<T extends HTMLElement>() {
-  const ref = useRef<T>(null)
-  const [live, setLive] = useState(false)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    let cancel = () => {}
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return
-        io.disconnect()
-        cancel = whenSettled(() => setLive(true))
-      },
-      { rootMargin: '200px 0px' },
-    )
-    io.observe(el)
-    return () => {
-      io.disconnect()
-      cancel()
-    }
-  }, [])
-  return [ref, live] as const
-}
-
 function NamePlate({ prize }: { prize: NonNullable<Project['prize']> }) {
   const t = useT()
-  const [ref, live] = useLiveWhenIdle<HTMLDivElement>()
-  const face = (
-    <>
+  const plate = (
+    <div className="name-plate" data-metal={plateMetal(prize.medal)}>
+      <span className="name-plate__sheen" aria-hidden />
       <span className="name-plate__screw name-plate__screw--tl" />
       <span className="name-plate__screw name-plate__screw--tr" />
       <span className="name-plate__screw name-plate__screw--bl" />
@@ -63,37 +33,14 @@ function NamePlate({ prize }: { prize: NonNullable<Project['prize']> }) {
       <span className="name-plate__event">
         {prize.event}, {prize.year}
       </span>
-    </>
-  )
-  const plate = !live ? (
-    <div className="name-plate name-plate--static" style={{ '--tint': plateTint(prize.medal) } as CSSProperties}>
-      <div className="reflective-card__content">{face}</div>
     </div>
-  ) : (
-    <ReflectiveCard
-      theme="light"
-      tint={plateTint(prize.medal)}
-      width="100%"
-      height={104}
-      radius={10}
-      metalness={0.9}
-      roughness={0.45}
-      blurStrength={8}
-      bevel={3}
-      glare={0.45}
-      tiltStrength={7}
-      intro={false}
-      className="name-plate"
-    >
-      {face}
-    </ReflectiveCard>
   )
   return prize.url ? (
     <a href={prize.url} className="name-plate__link" aria-label={fill(t.work.plateAria, { result: prize.result, event: prize.event, year: prize.year })}>
-      <div ref={ref}>{plate}</div>
+      {plate}
     </a>
   ) : (
-    <div ref={ref} role="img" aria-label={`${prize.result}, ${prize.event} ${prize.year}`} className="name-plate__link">
+    <div role="img" aria-label={`${prize.result}, ${prize.event} ${prize.year}`} className="name-plate__link">
       {plate}
     </div>
   )
