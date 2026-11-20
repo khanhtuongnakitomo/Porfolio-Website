@@ -1,5 +1,5 @@
 // Site quality gate: `pnpm check` (builds, serves, audits) or `node scripts/check-site.mjs --url http://localhost:8443`.
-// Loads every page at desktop and phone widths in headless Chrome and fails on the rules in QUALITY.md.
+// Loads every page at desktop, tablet and phone widths in headless Chrome and fails on the rules in QUALITY.md.
 // Screenshots and a report land in .quality/ (gitignored) for a human look.
 import { spawn, execSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
@@ -14,10 +14,12 @@ const arg = (k) => {
   return i > -1 ? process.argv[i + 1] : null
 }
 const PATHS = [...readFileSync(join(ROOT, 'src/router.tsx'), 'utf8').match(/PATHS = \[([^\]]+)\]/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1])
-// Light at both widths, plus dark at desktop width (the theme follows the OS on a first visit).
+// Light at every width, plus dark at desktop width (the theme follows the OS on a first visit).
 const RUNS = [
   { width: 1440, scheme: 'light' },
+  { width: 768, scheme: 'light' },
   { width: 390, scheme: 'light' },
+  { width: 360, scheme: 'light' },
   { width: 1440, scheme: 'dark' },
 ]
 
@@ -54,7 +56,7 @@ try {
       consoleErrors.length = 0
       // A distinct query per page forces a real load (a hash-only change fires no load event).
       await c.load(`${base}/?check=${dir}-${PATHS.indexOf(path)}#${path}`, width, 900, scheme)
-      const { fail, warn } = await c.evaluate(`(${audit})(${JSON.stringify(PATHS)})`)
+      const { fail, warn } = await c.evaluate(`(${audit})(${JSON.stringify(PATHS)}, ${width})`)
       for (const e of consoleErrors) fail.push(`Console error: ${e.split('\n')[0]}`)
       const name = path === '/' ? 'home' : path.slice(1)
       writeFileSync(join(OUT, dir, `${name}.png`), await c.screenshot(width))

@@ -1,6 +1,6 @@
 /* Injected into each page by scripts/check-site.mjs. Returns { fail: [], warn: [] }.
  * Every check is a deterministic DOM/CSS rule. Sources for the "AI default" rules are in QUALITY.md. */
-((KNOWN_PATHS) => {
+((KNOWN_PATHS, viewportWidth) => {
   const fail = []
   const warn = []
 
@@ -176,8 +176,10 @@
       const cs = getComputedStyle(e)
       const c = parseColor(cs.backgroundColor)
       // A solid background colour wins; a gradient only counts when there is no solid colour behind it
-      // (a thin decorative stripe must not be read as the whole background).
-      const grad = c && c.a >= 1 ? null : colorsIn(cs.backgroundImage)[0]
+      // (a thin decorative stripe must not be read as the whole background). With layered gradients, a faint
+      // texture layer (e.g. brushed-metal lines at 7% white) sits over an opaque one: read the opaque colour.
+      const gs = c && c.a >= 1 ? [] : colorsIn(cs.backgroundImage)
+      const grad = gs.find((g) => g.a >= 1) ?? gs[0]
       if (grad && grad.a > 0) layers.push(grad)
       if (c && c.a > 0) layers.push(c)
       if (layers.some((l) => l.a >= 1)) break
@@ -185,12 +187,14 @@
     return layers.reverse().reduce((acc, l) => over(l, acc), { r: 255, g: 255, b: 255, a: 1 })
   }
   for (const el of textEls) {
-    if (el.closest('[aria-hidden="true"]')) continue
+    // Hidden or inert UI (e.g. the Work dock before it slides in) is not read, so it can't fail contrast.
+    if (el.closest('[aria-hidden="true"], [inert]')) continue
     const cs = getComputedStyle(el)
     let fg = parseColor(cs.color)
     if (!fg) continue
     let op = 1
     for (let e = el; e; e = e.parentElement) op *= parseFloat(getComputedStyle(e).opacity)
+    if (op === 0) continue
     const bg = bgOf(el)
     fg = over({ ...fg, a: fg.a * op }, bg)
     const size = parseFloat(cs.fontSize)
@@ -207,14 +211,16 @@
   })
 
   /* ---------- 7. Layout ---------- */
-  if (document.documentElement.scrollWidth > innerWidth + 1) fail.push(`Page scrolls sideways: ${document.documentElement.scrollWidth}px wide in a ${innerWidth}px window`)
+  // Mobile emulation can widen innerWidth to fit overflowing content.
+  const scrollWidth = document.documentElement.scrollWidth
+  if (scrollWidth > viewportWidth + 1) fail.push(`Page scrolls sideways: ${scrollWidth}px wide in a ${viewportWidth}px window`)
   const clipped = (el) => {
     for (let e = el.parentElement; e; e = e.parentElement) if (getComputedStyle(e).overflowX !== 'visible') return true
     return false
   }
   for (const el of shown) {
     const r = el.getBoundingClientRect()
-    if ((r.right > innerWidth + 2 || r.left < -2) && !clipped(el)) add(fail, 'off:' + where(el), `Element sticks out of the window (${Math.round(r.left)} to ${Math.round(r.right)}px) at ${where(el)}`)
+    if ((r.right > viewportWidth + 2 || r.left < -2) && !clipped(el)) add(fail, 'off:' + where(el), `Element sticks out of the window (${Math.round(r.left)} to ${Math.round(r.right)}px) at ${where(el)}`)
   }
 
   /* ---------- 8. Links ---------- */

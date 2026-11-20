@@ -57,7 +57,9 @@ export async function chrome() {
   }
   /** Load a URL at a width, with reduced motion so reveals land in their final state, and wait for fonts. */
   const load = async (url, width, height = 900, scheme = 'light') => {
-    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 768 })
+    const mobile = width < 768
+    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile })
+    await send('Emulation.setTouchEmulationEnabled', { enabled: mobile })
     await send('Emulation.setEmulatedMedia', {
       features: [
         { name: 'prefers-reduced-motion', value: 'reduce' },

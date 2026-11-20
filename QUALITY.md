@@ -5,11 +5,13 @@ How this site avoids looking AI-generated or sloppy, and how that is checked. Th
 ## Run the check
 
 ```
-pnpm check          # type-check, build, serve, audit every page at 1440px and 390px
+pnpm check          # type-check, build, serve, audit every page at the widths below
 pnpm check:dev      # audit the running dev server instead (faster, no build)
 ```
 
-It fails (exit code 1) on any rule marked **fail** below. Screenshots of every page at both widths and `report.md` land in `.quality/` (gitignored). **Look at the screenshots before you call a change done.** The check finds known patterns; it cannot tell you whether a page is good.
+The audit runs at 1440px, 768px, 390px and 360px in light mode, plus 1440px in dark mode. The phone runs emulate a mobile viewport and touch input.
+
+It fails (exit code 1) on any rule marked **fail** below. Screenshots of every page for each run and `report.md` land in `.quality/` (gitignored). **Look at the screenshots before you call a change done.** The check finds known patterns; it cannot tell you whether a page is good.
 
 ## Why these rules
 
@@ -51,7 +53,7 @@ Visitors, and especially recruiters, now recognise the defaults that AI design a
 | Every link, button and field has an accessible name; images have `alt` | fail |
 | No duplicate ids; `<html lang>` set | fail |
 | Touch targets at least 24×24 px (WCAG 2.2), except links inside sentences | warn |
-| No sideways scrolling and nothing sticking out of the window at 390px | fail |
+| No sideways scrolling and nothing sticking out of the window at any audited width | fail |
 | Internal links point at real pages and anchors | fail |
 | No console errors | fail |
 | Placeholder `href="#"` links | warn until real URLs are in `src/data.ts` |
