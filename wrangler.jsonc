@@ -1,0 +1,12 @@
+// Cloudflare Workers config: serves the Vite build in dist/ as a static site.
+// `name` must match the Worker name in the Cloudflare dashboard.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "porfolio-website",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    // The site routes with #/ links, so every unknown path can fall back to index.html.
+    "not_found_handling": "single-page-application"
+  }
+}

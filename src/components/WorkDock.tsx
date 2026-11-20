@@ -204,6 +204,7 @@ export function WorkDock({ items, startAfter, hideAt }: { items: DockItem[]; sta
               type="button"
               className={`dock__btn dock__btn--${it.kind}`}
               style={{ '--size': `${BASE}px` } as CSSProperties}
+              aria-label={it.label}
               aria-current={active === it.id ? 'location' : undefined}
               onClick={() => go(it)}
             >

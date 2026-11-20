@@ -1,11 +1,11 @@
 {
-  "description": "Alex Rivera builds web and mobile products for small teams. Projects, achievements and contact details.",
+  "description": "Huynh Khanh Tuong is a Computer Science student in Ho Chi Minh City who builds AI and backend systems at hackathons. Projects, awards, certificates and CV.",
   "robots": {
-    "index": false
+    "index": true
   },
   "accessibility": {
     "addBypassLinks": false,
     "ignoreReducedMotion": false
   },
-  "title": "Alex Rivera, full-stack product engineer"
+  "title": "Huynh Khanh Tuong, AI and backend developer"
 }

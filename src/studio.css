@@ -1634,7 +1634,8 @@ article:nth-of-type(2n) .name-plate__sheen {
   font: 600 11px/1 var(--font-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--kind);
+  /* The kind colour alone is too faint as 11px text; blend it toward the body text for contrast. */
+  color: color-mix(in srgb, var(--kind) 55%, var(--text));
 }
 .flow__label {
   font-size: 16px;
@@ -2129,7 +2130,8 @@ article:nth-of-type(2n) .name-plate__sheen {
   font-size: 12px;
   letter-spacing: 0.02em;
   text-transform: none;
-  opacity: 0.85;
+  /* Parent label is already at 0.6 opacity; dimming further fails contrast. */
+  opacity: 1;
 }
 @media (prefers-reduced-motion: reduce) {
   .rig__grille > span {
