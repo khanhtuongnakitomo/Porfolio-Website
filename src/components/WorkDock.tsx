@@ -80,14 +80,23 @@ function Icon({ item }: { item: DockItem }) {
 
 export function WorkDock({ items, startAfter, hideAt }: { items: DockItem[]; startAfter: string; hideAt: string }) {
   const listRef = useRef<HTMLUListElement>(null)
+  const caseListRef = useRef<HTMLDivElement>(null)
   const sizes = useRef<number[]>([])
   const [shown, setShown] = useState(false)
   const [active, setActive] = useState<string | null>(null)
-  const pos = useSyncExternalStore(subscribeDockPos, dockPos)
+  const preferredPos = useSyncExternalStore(subscribeDockPos, dockPos)
+  const [wide, setWide] = useState(() => !window.matchMedia('(max-width: 767px)').matches)
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 767px)')
+    const update = () => setWide(!media.matches)
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
+  const pos = wide ? preferredPos : 'bottom'
   const t = useT()
   const vertical = pos === 'left' || pos === 'right'
   // Dev server only: a gear key that opens the FX test menu.
-  const all: DockItem[] = import.meta.env.DEV ? [...items, { id: 'dev-menu', label: t.dock.dev, kind: 'dev' }] : items
+  const all: DockItem[] = wide && import.meta.env.DEV ? [...items, { id: 'dev-menu', label: t.dock.dev, kind: 'dev' }] : items
 
   // Show once the page header has scrolled away; step aside while the contact form is on screen.
   useEffect(() => {
@@ -102,30 +111,40 @@ export function WorkDock({ items, startAfter, hideAt }: { items: DockItem[]; sta
         if (e.target === contact) atContact = e.isIntersecting
       }
       update()
-    })
+    }, { rootMargin: wide ? '0px' : `0px 0px ${import.meta.env.DEV ? 150 : 100}px` })
     if (head) io.observe(head)
     if (contact) io.observe(contact)
     return () => io.disconnect()
-  }, [startAfter, hideAt])
+  }, [startAfter, hideAt, wide])
 
-  // Scroll spy: the section crossing the middle of the window is the active one.
+  // Scroll spy: on phones, use a line at mid-viewport (observer percentages resolve against width).
   useEffect(() => {
     const els = items.map((i) => document.getElementById(i.id)).filter((e): e is HTMLElement => !!e)
-    const io = new IntersectionObserver(
-      (entries) => {
-        const hit = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]
-        if (hit) setActive(hit.target.id)
-      },
-      { rootMargin: '-45% 0px -50% 0px' },
-    )
-    els.forEach((e) => io.observe(e))
-    return () => io.disconnect()
-  }, [items])
+    let io: IntersectionObserver
+    const observe = () => {
+      io?.disconnect()
+      const middle = Math.round(window.innerHeight / 2)
+      io = new IntersectionObserver(
+        (entries) => {
+          const hit = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]
+          if (hit) setActive(hit.target.id)
+        },
+        { rootMargin: wide ? '-45% 0px -50% 0px' : `-${middle}px 0px -${window.innerHeight - middle - 1}px` },
+      )
+      els.forEach((e) => io.observe(e))
+    }
+    observe()
+    if (!wide) window.addEventListener('resize', observe)
+    return () => {
+      io.disconnect()
+      if (!wide) window.removeEventListener('resize', observe)
+    }
+  }, [items, wide])
 
   // Magnification: each item eases toward a size set by its distance from the cursor (cosine falloff).
   useEffect(() => {
     const list = listRef.current
-    if (!list) return
+    if (!list || !wide) return
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (!fine || still) return
@@ -159,6 +178,7 @@ export function WorkDock({ items, startAfter, hideAt }: { items: DockItem[]; sta
       if (!raf) raf = requestAnimationFrame(frame)
     }
     const onMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return
       if (pointer == null) measure()
       pointer = vertical ? e.clientY : e.clientX
       kick()
@@ -174,14 +194,90 @@ export function WorkDock({ items, startAfter, hideAt }: { items: DockItem[]; sta
       list.removeEventListener('pointermove', onMove)
       list.removeEventListener('pointerleave', onLeave)
     }
-  }, [items, vertical])
+  }, [items, vertical, wide])
 
-  const go = (it: DockItem) =>
-    it.kind === 'dev' ? window.dispatchEvent(new Event(TOGGLE_FX_MENU)) : it.kind === 'top' ? scrollToSection(null) : scrollToSection(it.id)
+  const go = (it: DockItem) => {
+    if (it.kind === 'dev') {
+      window.dispatchEvent(new Event(TOGGLE_FX_MENU))
+      return
+    }
+    const behavior = !wide && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+    scrollToSection(it.kind === 'top' ? null : it.id, behavior)
+  }
+
+  const navProps = {
+    'aria-label': t.dock.label,
+    className: 'dock',
+    'data-pos': pos,
+    'data-shown': shown || undefined,
+    'data-no-reveal': '',
+    inert: !shown,
+  }
+
+  if (!wide) {
+    const cases = items.filter((it) => it.kind === 'disk')
+    const sections = items.filter((it) => it.kind !== 'disk')
+    const caseActive = cases.some((it) => it.id === active)
+
+    return createPortal(
+      <nav {...navProps} data-dev={import.meta.env.DEV || undefined}>
+        <ul className="dock__tray dock__phone-tray">
+          {cases.length > 0 && (
+            <li>
+              <button
+                type="button"
+                className="dock__key"
+                aria-current={caseActive ? 'location' : undefined}
+                popoverTarget="dock-case-files"
+              >
+                {t.dock.projects}
+              </button>
+              {shown && (
+                <div id="dock-case-files" ref={caseListRef} className="dock__case-panel" popover="auto" data-lenis-prevent="">
+                  <ul className="dock__case-list">
+                    {cases.map((it) => (
+                      <li key={it.id}>
+                        <button
+                          type="button"
+                          className="dock__key dock__case-key"
+                          aria-current={active === it.id ? 'location' : undefined}
+                          onClick={() => {
+                            caseListRef.current?.hidePopover()
+                            go(it)
+                          }}
+                        >
+                          <span className="data">{it.num}</span>
+                          {it.label}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </li>
+          )}
+          {sections.map((it) => (
+            <li key={it.id}>
+              <button
+                type="button"
+                className="dock__key"
+                aria-label={it.kind === 'top' ? it.label : undefined}
+                aria-current={active === it.id ? 'location' : undefined}
+                onClick={() => go(it)}
+              >
+                {it.kind === 'top' ? t.dock.topShort : it.kind === 'builds' ? t.dock.builds : it.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>,
+      document.body,
+    )
+  }
 
   // Rendered into <body>: inside <main> it would sit under the bottom blur (main is its own stacking context).
   return createPortal(
-    <nav aria-label={t.dock.label} className="dock" data-pos={pos} data-shown={shown || undefined} data-no-reveal="">
+    <nav {...navProps}>
       <svg width="0" height="0" aria-hidden className="absolute">
         <defs>
           <linearGradient id="dock-metal" x1="0" x2="1">

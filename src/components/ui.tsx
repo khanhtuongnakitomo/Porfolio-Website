@@ -93,7 +93,20 @@ export function FilterKeys<T extends string>({
   onChange: (v: T) => void
 }) {
   return (
-    <div role="group" aria-label={label} className="nav-keys sk-filter inline-flex flex-wrap">
+    <div
+      role="group"
+      aria-label={label}
+      className="nav-keys sk-filter inline-flex flex-wrap"
+      data-lenis-prevent-horizontal=""
+      onFocus={({ target, currentTarget: row }) => {
+        if (!target.matches('button:focus-visible') || row.scrollWidth <= row.clientWidth) return
+        const key = target.getBoundingClientRect()
+        const plate = row.getBoundingClientRect()
+        if (key.left < plate.left || key.right > plate.right) {
+          target.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' })
+        }
+      }}
+    >
       {options.map((o) => (
         <button key={o.value} type="button" aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
           {o.label} <span className="data opacity-70">{o.count}</span>

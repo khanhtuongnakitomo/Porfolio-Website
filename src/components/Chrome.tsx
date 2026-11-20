@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, type Path } from '../router'
 import { PROFILE } from '../data'
 import { ThemeKnob } from './ThemeKnob'
@@ -48,9 +48,20 @@ function useTypingState() {
 
 /* ---------- Nav: the keycap plate floats and follows the scroll; name and contact stay in the header ---------- */
 
+function PreferenceKeys() {
+  return (
+    <>
+      <LangKnob />
+      <SoundKnob />
+      <ThemeKnob />
+    </>
+  )
+}
+
 export function Nav({ path }: { path: Path }) {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const sheetRef = useRef<HTMLDialogElement>(null)
   const typing = useTypingState()
   const t = useT()
   const labels = NAV.map((n) => t.nav[n.key])
@@ -64,16 +75,26 @@ export function Nav({ path }: { path: Path }) {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  // Close the mobile sheet on navigation and on Escape; lock page scroll while it is open.
+  // Use a native modal so focus stays in the sheet and returns on close.
   useEffect(() => setOpen(false), [path])
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
-    document.addEventListener('keydown', onKey)
+  useLayoutEffect(() => {
+    const sheet = sheetRef.current
+    if (!open || !sheet) return
+    const desktop = window.matchMedia('(min-width: 72rem)')
+    const closeOnDesktop = () => {
+      if (desktop.matches) setOpen(false)
+    }
+    if (desktop.matches) return closeOnDesktop()
+
+    const { overflow } = document.body.style
+    sheet.scrollTop = 0
+    sheet.showModal()
     document.body.style.overflow = 'hidden'
+    desktop.addEventListener('change', closeOnDesktop)
     return () => {
-      document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
+      desktop.removeEventListener('change', closeOnDesktop)
+      document.body.style.overflow = overflow
+      sheet.close()
     }
   }, [open])
 
@@ -82,14 +103,14 @@ export function Nav({ path }: { path: Path }) {
       <a href="#main" className="sr-only-focusable pill pill-secondary fixed top-4 left-4 z-50">
         {t.nav.skip}
       </a>
-      <header className="container-x relative z-40 mt-5">
+      <header className="site-nav-wrap container-x relative z-40">
         <nav aria-label={t.nav.main} className="site-nav flex items-center justify-between gap-4 py-2">
-          <Link to="/" className="wordmark shrink-0" aria-label={fill(t.nav.home, { name: PROFILE.name })}>
+          <Link to="/" className="wordmark min-[72rem]:shrink-0" aria-label={fill(t.nav.home, { name: PROFILE.name })}>
             <BrandKey />
             {PROFILE.name}
           </Link>
 
-          <ul className="nav-caps nav-float hidden items-center md:flex" data-scrolled={scrolled || undefined} data-typing={typing}>
+          <ul className="nav-caps nav-float hidden items-center min-[72rem]:flex" data-scrolled={scrolled || undefined} data-typing={typing}>
             {NAV.map((n, i) => (
               <li key={n.to}>
                 <Link to={n.to} aria-current={path === n.to ? 'page' : undefined} className="kw-link">
@@ -99,49 +120,67 @@ export function Nav({ path }: { path: Path }) {
             ))}
           </ul>
 
-          <div className="nav-caps-side flex items-center gap-3" data-typing={typing}>
-            <LangKnob />
-            <SoundKnob />
-            <ThemeKnob />
-            <button
-              type="button"
-              onClick={() => setOpen(true)}
-              aria-expanded={open}
-              aria-controls="menu-sheet"
-              className="pill pill-sm pill-ghost md:hidden"
-            >
-              {t.nav.menu}
-            </button>
+          <div className="nav-caps-side hidden items-center gap-3 min-[72rem]:flex" data-typing={typing}>
+            <PreferenceKeys />
             <ContactButton path={path} />
           </div>
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            aria-expanded={open}
+            aria-controls="menu-sheet"
+            aria-haspopup="dialog"
+            className="pill pill-sm pill-ghost shrink-0 min-[72rem]:hidden"
+          >
+            {t.nav.menu}
+          </button>
         </nav>
       </header>
 
-      {open && (
-        <div id="menu-sheet" role="dialog" aria-modal="true" aria-label={t.nav.menu} className="page-fade fixed inset-0 z-50 flex flex-col bg-canvas md:hidden">
-          <div className="container-x flex items-center justify-between pt-7">
-            <span className="wordmark">
-              <BrandKey />
-              {PROFILE.name}
-            </span>
-            <button type="button" onClick={() => setOpen(false)} className="pill pill-sm pill-ghost" autoFocus>
-              {t.nav.close}
-            </button>
+      <dialog
+        ref={sheetRef}
+        id="menu-sheet"
+        aria-label={t.nav.menu}
+        className="page-fade fixed inset-0 bg-canvas min-[72rem]:hidden"
+        data-lenis-prevent
+        onCancel={(event) => {
+          event.preventDefault()
+          setOpen(false)
+        }}
+      >
+        {open && (
+          <div className="menu-sheet__content flex flex-col">
+            <div className="menu-sheet__header container-x flex items-center justify-between gap-4">
+              <span className="wordmark">
+                <BrandKey />
+                {PROFILE.name}
+              </span>
+              <button type="button" onClick={() => setOpen(false)} className="pill pill-sm pill-ghost shrink-0" autoFocus>
+                {t.nav.close}
+              </button>
+            </div>
+            <ul className="menu-sheet__destinations container-x min-[48rem]:mt-8 min-[48rem]:flex min-[48rem]:flex-col min-[48rem]:gap-3">
+              {NAV.map((n, i) => (
+                <li key={n.to}>
+                  <Link to={n.to} aria-current={path === n.to ? 'page' : undefined} onClick={() => setOpen(false)} className="menu-sheet__key heading min-[48rem]:flex min-[48rem]:min-h-11 min-[48rem]:items-center">
+                    <span>{labels[i]}</span>
+                    <span className="menu-sheet__hint min-[48rem]:hidden">{t.nav.hints[n.key]}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="menu-sheet__actions container-x flex flex-col min-[48rem]:mt-auto min-[48rem]:gap-5 min-[48rem]:pt-8">
+              <div className="menu-sheet__preferences">
+                <p id="menu-preferences" className="menu-sheet__caption min-[48rem]:hidden">{t.nav.preferences}</p>
+                <div className="menu-sheet__knobs flex flex-wrap items-center gap-3" role="group" aria-labelledby="menu-preferences">
+                  <PreferenceKeys />
+                </div>
+              </div>
+              <ContactButton path={path} className="pill pill-primary w-full" onClick={() => setOpen(false)} />
+            </div>
           </div>
-          <ul className="container-x mt-12 flex flex-col gap-3">
-            {NAV.map((n, i) => (
-              <li key={n.to}>
-                <Link to={n.to} aria-current={path === n.to ? 'page' : undefined} onClick={() => setOpen(false)} className="heading block">
-                  {labels[i]}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <div className="container-x mt-auto pb-8">
-            <ContactButton path={path} className="pill pill-primary w-full" onClick={() => setOpen(false)} />
-          </div>
-        </div>
-      )}
+        )}
+      </dialog>
     </>
   )
 }

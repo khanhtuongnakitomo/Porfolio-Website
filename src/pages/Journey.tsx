@@ -122,7 +122,7 @@ export function Journey() {
                   <li key={j.title} className="journey-item" data-kind={j.kind}>
                     <span className="journey-dot" aria-hidden />
                     <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
-                      <div className="min-w-0 max-w-[40em] flex-1">
+                      <div className="min-w-0 max-w-[40em] flex-1 max-md:basis-full">
                         <p className="text-[14px] font-semibold text-ink-2">
                           {KIND[j.kind]} <span className="data font-normal">· {j.when ?? j.year}</span>
                         </p>
@@ -141,7 +141,7 @@ export function Journey() {
                           {j.photos.map((src, pi) => (
                             <figure key={src} className="journey-print" style={{ '--r': `${pi % 2 ? 5 : -4}deg` } as CSSProperties}>
                               <span className="journey-tape" aria-hidden />
-                              <img src={src} alt="" loading="lazy" />
+                              <img src={src} alt="" loading="lazy" decoding="async" />
                             </figure>
                           ))}
                         </div>

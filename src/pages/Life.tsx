@@ -7,7 +7,7 @@ function Photo({ src, title, caption }: { src?: string; title: string; caption?:
     <figure className="hero-frame">
       {src ? (
         <div className="well aspect-[3/2]">
-          <img src={src} alt={caption || title} className="h-full w-full object-cover" />
+          <img src={src} alt={caption || title} loading="lazy" decoding="async" className="h-full w-full object-cover" />
         </div>
       ) : (
         // No photo yet: a quiet empty frame, so the page doesn't fill up with black boxes.

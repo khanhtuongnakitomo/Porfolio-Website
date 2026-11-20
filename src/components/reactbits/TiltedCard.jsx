@@ -129,6 +129,8 @@ const TiltedCard = ({
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const coarse = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+    const fineHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const isMouse = event => event.pointerType === 'mouse' && fineHover.matches;
     const state = {
       rx: 0,
       vrx: 0,
@@ -149,7 +151,7 @@ const TiltedCard = ({
       tx: 0,
       tyy: 0
     };
-    const pointer = { nx: 0, ny: 0, x: 0, y: 0, inside: false, mouse: false, seen: false, vx: 0, last: 0 };
+    const pointer = { nx: 0, ny: 0, x: 0, y: 0, inside: false, seen: false, vx: 0, last: 0 };
     const press = { active: false, x: 0, y: 0, moved: false };
     const tilt = { gamma: 0, beta: 0, baseGamma: 0, baseBeta: 0, calibrated: false, live: false, asked: false };
     let opacity = 1;
@@ -161,7 +163,7 @@ const TiltedCard = ({
     let last = 0;
     let visible = true;
 
-    if (settingsRef.current.intro && !reduced) {
+    if (settingsRef.current.intro && !reduced && fineHover.matches) {
       entered = false;
       opacity = 0;
       state.rx = 16;
@@ -171,6 +173,7 @@ const TiltedCard = ({
 
     const frame = now => {
       raf = 0;
+      if (!fineHover.matches) return;
       const s = settingsRef.current;
       const dt = clamp((now - last) / 1000 || 0, 0, 0.05);
       last = Math.max(last, now);
@@ -178,9 +181,8 @@ const TiltedCard = ({
       let busy = false;
 
       const amplitude = s.amplitude * (reduced ? 0.3 : 1);
-      const hovering = pointer.inside && pointer.mouse;
-      const touching = press.active && !pointer.mouse;
-      const following = hovering || touching || (s.trackWindow && pointer.seen && !coarse);
+      const hovering = pointer.inside;
+      const following = hovering || (s.trackWindow && pointer.seen);
       let inputX = 0;
       let inputY = 0;
       if (following) {
@@ -203,7 +205,7 @@ const TiltedCard = ({
 
       const omega = 20 * Math.pow(0.2, s.smoothness);
       const zeta = 1 - 0.3 * s.smoothness;
-      const lifted = hovering || touching || focused ? 1 : 0;
+      const lifted = hovering || focused ? 1 : 0;
 
       if (!entered && introAt >= 0 && now >= introAt) entered = true;
       const settle = entered || !s.intro || reduced;
@@ -275,6 +277,10 @@ const TiltedCard = ({
     };
 
     const wake = () => {
+      if (!fineHover.matches) {
+        body.style.transform = settingsRef.current.flipped ? 'rotateY(180deg)' : '';
+        return;
+      }
       if (raf || !visible) return;
       last = performance.now();
       raf = requestAnimationFrame(frame);
@@ -305,8 +311,8 @@ const TiltedCard = ({
     };
 
     const onEnter = event => {
+      if (!isMouse(event)) return;
       pointer.inside = true;
-      pointer.mouse = event.pointerType === 'mouse' || event.pointerType === 'pen';
       const spot = locate(event, figure);
       pointer.x = spot.x;
       pointer.y = spot.y;
@@ -317,8 +323,8 @@ const TiltedCard = ({
       wake();
     };
     const onMove = event => {
-      pointer.mouse = event.pointerType === 'mouse' || event.pointerType === 'pen';
-      if (!pointer.inside && pointer.mouse) {
+      if (!isMouse(event)) return;
+      if (!pointer.inside) {
         pointer.inside = true;
         const spot = locate(event, figure);
         pointer.x = spot.x;
@@ -332,13 +338,15 @@ const TiltedCard = ({
         press.moved = true;
       wake();
     };
-    const onLeave = () => {
+    const onLeave = event => {
+      if (!isMouse(event)) return;
       pointer.inside = false;
       pointer.vx = 0;
       wake();
     };
     const onWindowMove = event => {
-      if (pointer.inside && pointer.mouse && !figure.contains(event.target)) onLeave();
+      if (!isMouse(event)) return;
+      if (pointer.inside && !figure.contains(event.target)) onLeave(event);
       if (!settingsRef.current.trackWindow || pointer.inside) return;
       const rect = figure.getBoundingClientRect();
       const cx = rect.left + rect.width / 2;
@@ -348,7 +356,8 @@ const TiltedCard = ({
       pointer.ny = clamp((event.clientY - cy) / Math.max(1, window.innerHeight / 2), -1, 1);
       wake();
     };
-    const onWindowLeave = () => {
+    const onWindowLeave = event => {
+      if (!isMouse(event)) return;
       pointer.seen = false;
       wake();
     };
@@ -362,25 +371,21 @@ const TiltedCard = ({
     };
 
     const onDown = event => {
+      if (!isMouse(event)) return;
       press.active = true;
       press.moved = false;
       press.x = event.clientX;
       press.y = event.clientY;
-      pointer.mouse = event.pointerType === 'mouse' || event.pointerType === 'pen';
-      if (!pointer.mouse) {
-        pointer.inside = true;
-        track(event);
-      }
       askMotion();
       wake();
     };
     const onUp = event => {
-      if (!press.active) return;
+      if (!isMouse(event) || !press.active) return;
       press.active = false;
-      if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') pointer.inside = false;
       wake();
     };
-    const onCancel = () => {
+    const onCancel = event => {
+      if (!isMouse(event)) return;
       press.active = false;
       press.moved = true;
       pointer.inside = false;
@@ -400,20 +405,37 @@ const TiltedCard = ({
       wake();
     };
 
-    flipRef.current = () => {
-      if (press.moved) return false;
-      return true;
-    };
+    flipRef.current = event => !(fineHover.matches && event.detail > 0 && (event.pointerType ?? 'mouse') === 'mouse' && press.moved);
 
     const onFocus = () => {
       focused = figure.matches(':focus-visible');
-      wake();
+      if (focused) wake();
     };
     const onBlur = () => {
       focused = false;
       wake();
     };
 
+    const onInputChange = () => {
+      if (!fineHover.matches) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+        pointer.inside = pointer.seen = press.active = press.moved = false;
+        pointer.vx = 0;
+        entered = true;
+        opacity = 1;
+        figure.removeAttribute('data-active');
+        body.style.opacity = '';
+        body.style.removeProperty('--tc-glare');
+        body.style.removeProperty('--tc-px');
+        body.style.removeProperty('--tc-py');
+        shadowRef.current?.style.removeProperty('opacity');
+        captionRef.current?.style.removeProperty('opacity');
+      }
+      wake();
+    };
+
+    fineHover.addEventListener('change', onInputChange);
     figure.addEventListener('pointerenter', onEnter);
     figure.addEventListener('pointermove', onMove);
     figure.addEventListener('pointerleave', onLeave);
@@ -440,6 +462,7 @@ const TiltedCard = ({
       wakeRef.current = null;
       flipRef.current = null;
       observer.disconnect();
+      fineHover.removeEventListener('change', onInputChange);
       figure.removeEventListener('pointerenter', onEnter);
       figure.removeEventListener('pointermove', onMove);
       figure.removeEventListener('pointerleave', onLeave);
@@ -464,7 +487,7 @@ const TiltedCard = ({
   };
 
   const activate = event => {
-    if (flipRef.current && !flipRef.current()) return;
+    if (flipRef.current && !flipRef.current(event.nativeEvent)) return;
     if (flippable) toggle();
     onClick?.(event);
   };
@@ -522,6 +545,8 @@ const TiltedCard = ({
               className="tilted-card__img"
               src={imageSrc}
               alt={altText}
+              loading="lazy"
+              decoding="async"
               draggable={false}
               style={{
                 '--tc-depth': -24,

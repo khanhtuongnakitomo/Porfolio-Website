@@ -1,43 +1,59 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { fill, useT } from '../i18n'
 
 /**
- * Demo clip, loaded the light way: only the poster image comes with the page. The video file is
- * fetched when the clip is about to scroll into view, plays muted in a loop while visible and
- * pauses off screen. With reduced motion (or Save-Data) it stays on the poster.
+ * Demo clip: fetch and play the video only while it is in view. With reduced motion or Save-Data,
+ * the clip stays on the poster.
  */
 export function Clip({ src, poster, alt, className = '' }: { src: string; poster: string; alt: string; className?: string }) {
   const ref = useRef<HTMLVideoElement>(null)
-  const [near, setNear] = useState(false)
-  const still =
-    typeof window !== 'undefined' &&
-    (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ||
-      (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true)
-
   useEffect(() => {
-    const v = ref.current
-    if (!v || still) return
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
-          setNear(true)
-          void v.play().catch(() => {})
-        } else v.pause()
-      },
-      { rootMargin: '300px 0px' },
-    )
-    io.observe(v)
-    return () => io.disconnect()
-  }, [still])
+    const video = ref.current
+    if (!video) return
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const connection = (navigator as Navigator & { connection?: EventTarget & { saveData?: boolean } }).connection
+    let inView = false
+    const update = () => {
+      if (motion.matches || connection?.saveData) {
+        if (video.hasAttribute('src')) {
+          video.pause()
+          video.removeAttribute('src')
+          video.load()
+        }
+      } else if (inView) {
+        if (!video.hasAttribute('src')) video.src = src
+        void video.play().catch(() => {})
+      } else {
+        video.pause()
+      }
+    }
+    const io = new IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1]
+      if (!entry) return
+      inView = entry.isIntersecting && entry.intersectionRatio > 0
+      update()
+    }, { threshold: [0, 0.01] })
+    io.observe(video)
+    motion.addEventListener('change', update)
+    connection?.addEventListener('change', update)
+    return () => {
+      io.disconnect()
+      motion.removeEventListener('change', update)
+      connection?.removeEventListener('change', update)
+      if (video.hasAttribute('src')) {
+        video.pause()
+        video.removeAttribute('src')
+        video.load()
+      }
+    }
+  }, [src])
 
   return (
     <video
       ref={ref}
       className={`shot shot--img ${className}`}
       poster={poster}
-      src={near ? src : undefined}
       preload="none"
-      autoPlay={near}
       muted
       loop
       playsInline
@@ -52,7 +68,7 @@ export function Clip({ src, poster, alt, className = '' }: { src: string; poster
  */
 export function Shot({ src, alt, label, className = '' }: { src?: string; alt: string; label?: string; className?: string }) {
   const t = useT()
-  if (src) return <img src={src} alt={alt} loading="lazy" className={`shot shot--img ${className}`} />
+  if (src) return <img src={src} alt={alt} loading="lazy" decoding="async" className={`shot shot--img ${className}`} />
   return (
     <span role="img" aria-label={`${alt} ${t.media.soon}`} className={`shot shot--empty ${className}`}>
       <svg aria-hidden viewBox="0 0 24 24" className="shot__icon">
@@ -69,13 +85,13 @@ export function Shot({ src, alt, label, className = '' }: { src?: string; alt: s
  * Certificate or photo as proof: a thumbnail you can press to see the whole thing.
  * Uses a native <dialog>, so Esc, focus and the backdrop all behave.
  */
-export function Proof({ src, title, className = '' }: { src: string; title: string; className?: string }) {
+export function Proof({ src, title, detail, className = '' }: { src: string; title: string; detail?: string; className?: string }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const t = useT()
   return (
     <>
       <button type="button" className={`proof ${className}`} onClick={() => dialog.current?.showModal()} aria-label={fill(t.media.viewFull, { title })}>
-        <img src={src} alt="" loading="lazy" />
+        <img src={src} alt="" loading="lazy" decoding="async" />
         <span className="proof__hint" aria-hidden>
           <svg viewBox="0 0 24 24">
             <path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" />
@@ -92,9 +108,10 @@ export function Proof({ src, title, className = '' }: { src: string; title: stri
         }}
       >
         <figure className="lightbox__figure">
-          <img src={src} alt={title} />
+          <img src={src} alt={title} loading="lazy" decoding="async" />
           <figcaption className="lightbox__caption">
             <span>{title}</span>
+            {detail && <p className="credential-proof-detail hidden text-ink-2">{detail}</p>}
             <span className="flex gap-4">
               <a href={src} target="_blank" rel="noreferrer" className="ghost-link">
                 {t.media.original}

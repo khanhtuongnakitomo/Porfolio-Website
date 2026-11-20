@@ -91,6 +91,14 @@ export default function App() {
     document.title = `${PROFILE.name}, ${path === '/' ? PROFILE.role : navLabels[path]}`
   })
 
+  const [showBlur, setShowBlur] = useState(() => window.matchMedia('(min-width: 768px)').matches)
+  useEffect(() => {
+    const wide = window.matchMedia('(min-width: 768px)')
+    const update = () => setShowBlur(wide.matches)
+    wide.addEventListener('change', update)
+    return () => wide.removeEventListener('change', update)
+  }, [])
+
   useEffect(() => {
     // New page, new content: arm its reveal (plays once per block as it scrolls into view).
     // Not while the greeting covers the page: it would play unseen behind it.
@@ -112,7 +120,9 @@ export default function App() {
         <PageTransition label={navLabels[transition.to]} index={PATHS.indexOf(transition.to) + 1} total={PATHS.length} phase={transition.phase} />
       )}
       {/* Soft blur along the bottom of the window while there is more page below (React Bits GradualBlur). */}
-      <GradualBlur target="page" position="bottom" height="4rem" strength={1} layers={3} curve="bezier" tint="color-mix(in srgb, var(--canvas) 55%, transparent)" autoHide zIndex={40} />
+      {showBlur && (
+        <GradualBlur target="page" position="bottom" height="4rem" strength={1} layers={3} curve="bezier" tint="color-mix(in srgb, var(--canvas) 55%, transparent)" autoHide zIndex={40} />
+      )}
       {/* Bracket cursor that locks onto links and buttons (React Bits TargetCursor). Mouse only. */}
       <TargetCursor targetSelector={CURSOR_TARGETS} spinDuration={2.5} hideDefaultCursor parallaxOn cursorColor="#ffffff" blendMode="difference" />
       <Hello />

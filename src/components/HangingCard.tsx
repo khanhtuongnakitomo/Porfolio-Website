@@ -30,12 +30,13 @@ export function HangingCard({ front, back, alt, label = '' }: { front: string; b
   const ringRef = useRef<SVGGElement>(null)
   const [flipped, setFlipped] = useState(false)
   const api = useRef<{ grab: (x: number, y: number) => void; move: (x: number, y: number) => void; release: (flip: boolean) => void } | null>(null)
-  const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null)
+  const drag = useRef<{ id: number; x: number; y: number; moved: boolean; canTap: boolean } | null>(null)
 
   useEffect(() => {
     const box = boxRef.current!
     const card = cardRef.current!
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const startAtRest = still || window.matchMedia('(max-width: 767px), (pointer: coarse)').matches
 
     // Geometry, measured from the layout.
     let anchor = { x: 0, y: 10 }
@@ -178,17 +179,20 @@ export function HangingCard({ front, back, alt, label = '' }: { front: string; b
       calm = !dragging && speed < 0.04 ? calm + 1 : 0
       if (calm < 30 && visible) raf = requestAnimationFrame(step)
     }
+    let animate = !startAtRest
     const wake = () => {
-      if (raf || still) return
+      if (still) return
+      animate = true
+      if (raf || !visible) return
       last = 0
       acc = 0
       calm = 0
       raf = requestAnimationFrame(step)
     }
 
-    // Start: the card hangs off to the side, then drops in and swings when first seen.
+    // The desktop card drops in; on small screens it hangs centered until interacted with.
     measure()
-    if (still) layout(anchor.x, anchor.y + rope)
+    if (startAtRest) layout(anchor.x, anchor.y + rope)
     else layout(anchor.x + rope * 0.9, anchor.y - rope * 0.15)
     draw()
 
@@ -241,10 +245,13 @@ export function HangingCard({ front, back, alt, label = '' }: { front: string; b
         wake()
       },
     }
-
-    const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting
-      if (visible) wake()
+    const io = new IntersectionObserver((entries) => {
+      visible = entries[entries.length - 1].isIntersecting
+      if (visible && animate) wake()
+      if (!visible && raf) {
+        cancelAnimationFrame(raf)
+        raf = 0
+      }
     })
     io.observe(box)
     // On resize, re-measure and let it fall back into place.
@@ -256,9 +263,10 @@ export function HangingCard({ front, back, alt, label = '' }: { front: string; b
       const dx = c.x - anchor.x
       const dy = c.y - anchor.y
       measure()
-      layout(anchor.x + dx, anchor.y + dy)
+      if (animate) layout(anchor.x + dx, anchor.y + dy)
+      else layout(anchor.x, anchor.y + rope)
       draw()
-      wake()
+      if (animate) wake()
     })
     ro.observe(box)
     return () => {
@@ -270,23 +278,31 @@ export function HangingCard({ front, back, alt, label = '' }: { front: string; b
   }, [])
 
   const onDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (!e.isPrimary || e.button !== 0 || drag.current) return
     e.currentTarget.setPointerCapture(e.pointerId)
-    drag.current = { x: e.clientX, y: e.clientY, moved: false }
+    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, canTap: true }
     api.current?.grab(e.clientX, e.clientY)
   }
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
     const d = drag.current
-    if (!d) return
-    if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 5) return
+    if (!d || d.id !== e.pointerId) return
+    if (!d.moved) {
+      const dx = e.clientX - d.x
+      const dy = e.clientY - d.y
+      if (Math.hypot(dx, dy) < 5) return
+      d.canTap = false
+      if (e.pointerType === 'touch' && Math.abs(dx) <= Math.abs(dy)) return
+    }
     d.moved = true
     api.current?.move(e.clientX, e.clientY)
   }
-  const onUp = () => {
+  const endDrag = (e: PointerEvent<HTMLDivElement>, cancelled = false) => {
     const d = drag.current
+    if (!d || d.id !== e.pointerId) return
     drag.current = null
-    if (!d) return
-    if (!d.moved) setFlipped((f) => !f)
-    api.current?.release(!d.moved)
+    const flip = !cancelled && d.canTap
+    if (flip) setFlipped((f) => !f)
+    if (flip || d.moved) api.current?.release(flip)
   }
 
   // The band's print: the label repeated along it.
@@ -319,13 +335,14 @@ export function HangingCard({ front, back, alt, label = '' }: { front: string; b
         aria-label={alt}
         onPointerDown={onDown}
         onPointerMove={onMove}
-        onPointerUp={onUp}
-        onPointerCancel={onUp}
+        onPointerUp={(e) => endDrag(e)}
+        onPointerCancel={(e) => endDrag(e, true)}
+        onLostPointerCapture={(e) => endDrag(e, true)}
         onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setFlipped((f) => !f))}
       >
         <div className="hang__flip" data-flipped={flipped || undefined}>
-          <img className="hang__face" src={front} alt="" draggable={false} />
-          <img className="hang__face hang__face--back" src={back} alt="" draggable={false} />
+          <img className="hang__face" src={front} alt="" width={1024} height={1440} fetchPriority="high" draggable={false} />
+          <img className="hang__face hang__face--back" src={back} alt="" width={1024} height={1440} draggable={false} />
           <span className="hang__hole" aria-hidden />
         </div>
       </div>

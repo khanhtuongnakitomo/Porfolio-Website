@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { CREDENTIALS, PROFILE, PROJECTS, SIDE_PROJECTS, type Medal, type Project, type SideProject } from '../data'
 import { fill, useT } from '../i18n'
 import { Schematic, FilterKeys, Headline, Label, PrizeLine, SectionHead } from '../components/ui'
@@ -46,38 +46,48 @@ function NamePlate({ prize }: { prize: NonNullable<Project['prize']> }) {
   )
 }
 
-function CaseStudy({ p, n }: { p: Project; n: number }) {
+function CaseStudy({ p, n, phone }: { p: Project; n: number; phone: boolean }) {
   const t = useT()
   const flip = n % 2 === 0
+  const details = (
+    <dl className="ruled case-file__spec">
+      {p.spec.map(([k, v]) => (
+        <div key={k} className="md:grid-cols-[150px_1fr]!">
+          <dt className="text-[15px] text-stamp">{k}</dt>
+          <dd>{v}</dd>
+        </div>
+      ))}
+    </dl>
+  )
   return (
-    <article id={p.id} aria-labelledby={`${p.id}-t`} className="border-t border-ink pt-10">
-      <div className="grid items-center gap-x-16 gap-y-10 lg:grid-cols-2">
+    <article id={p.id} aria-labelledby={`${p.id}-t`} className="case-file border-t border-ink pt-6 md:pt-10">
+      <div className="grid items-center gap-x-16 gap-y-7 md:gap-y-10 lg:grid-cols-2">
         <div className={flip ? 'lg:order-2' : ''}>
-          <div className="flex items-end gap-5">
+          <div className="flex items-end gap-3 md:gap-5">
             <span aria-hidden className="case-file__num">
               {String(n).padStart(2, '0')}
             </span>
-            <Label className="pb-2">
+            <Label className="pb-0.5 md:pb-2">
               {p.when}
               {(p.prize?.event ?? p.event) && ` · ${p.prize?.event ?? p.event}`}
             </Label>
           </div>
-          <h2 id={`${p.id}-t`} className="card-title mt-6">
+          <h2 id={`${p.id}-t`} className="card-title mt-3 md:mt-6">
             {p.name}
           </h2>
-          <p className="mt-2 text-[19px] font-medium text-ink-2">{p.tagline}</p>
+          <p className="mt-1 text-[17px] font-medium text-ink-2 md:mt-2 md:text-[19px]">{p.tagline}</p>
           <p className="mt-1 text-[15px] text-stamp">{p.role}</p>
           {p.prize && (
-            <div className="mt-6 max-w-[460px]">
+            <div className="mt-3 max-w-[460px] md:mt-6">
               <NamePlate prize={p.prize} />
             </div>
           )}
-          <p className="body-lg mt-6">{p.summary}</p>
-          <div className="mt-5 border-t border-line pt-5">
-            <Label className="mb-2">{t.work.result}</Label>
-            <p className="text-[18px] font-semibold">{p.outcome}</p>
+          <p className="body-lg mt-3 md:mt-6">{p.summary}</p>
+          <div className="mt-3 border-t border-line pt-3 md:mt-5 md:pt-5">
+            <Label className="mb-1 md:mb-2">{t.work.result}</Label>
+            <p className="text-[16px] font-semibold md:text-[18px]">{p.outcome}</p>
           </div>
-          <ul className="mt-6 flex flex-wrap gap-1.5" aria-label={t.work.builtWith}>
+          <ul className="mt-3 flex flex-wrap gap-1.5 md:mt-6" aria-label={t.work.builtWith}>
             {p.stack.map((s) => (
               <li key={s} className="tag-outline">
                 {s}
@@ -100,6 +110,7 @@ function CaseStudy({ p, n }: { p: Project; n: number }) {
                 src={p.video ? (p.extra ?? p.image) : p.extra}
                 alt={fill(t.work.teamPhoto, { name: p.name })}
                 loading="lazy"
+                decoding="async"
                 className={`case-file__print ${flip ? 'case-file__print--left' : ''}`}
               />
             )}
@@ -107,26 +118,26 @@ function CaseStudy({ p, n }: { p: Project; n: number }) {
         </div>
       </div>
 
-      <div className="mt-12">
+      <div className="mt-6 md:mt-12">
         <Schematic blocks={p.blocks} label={p.name} n={n} note={p.note} />
       </div>
 
-      <div className="mt-10 grid gap-x-16 gap-y-8 lg:grid-cols-[1.4fr_1fr]">
-        <div>
-          <h3 className="stamp mb-3 text-stamp">{t.work.details}</h3>
-          <dl className="ruled">
-            {p.spec.map(([k, v]) => (
-              <div key={k} className="grid-cols-[150px_1fr]! max-md:grid-cols-1!">
-                <dt className="text-[15px] text-stamp">{k}</dt>
-                <dd className="max-md:col-start-1!">{v}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+      <div className="mt-4 grid gap-x-16 gap-y-4 md:mt-10 md:gap-y-8 lg:grid-cols-[1.4fr_1fr]">
+        {phone ? (
+          <details className="case-file__details">
+            <summary className="pill pill-sm">{t.work.details}</summary>
+            {details}
+          </details>
+        ) : (
+          <div>
+            <h3 className="stamp mb-3 text-stamp">{t.work.details}</h3>
+            {details}
+          </div>
+        )}
         {/* Only the live demo is linked; code repositories are not shown. */}
         {p.demo && (
           <div className="lg:pt-9">
-            <h3 className="stamp mb-3 text-stamp">{t.work.seeIt}</h3>
+            <h3 className="stamp mb-1 text-stamp md:mb-3">{t.work.seeIt}</h3>
             <a href={p.demo} target="_blank" rel="noreferrer" className="pill pill-sm pill-primary gap-2">
               {t.work.openDemo}
               <svg
@@ -152,6 +163,14 @@ function CaseStudy({ p, n }: { p: Project; n: number }) {
 export function Projects() {
   const t = useT()
   const [filter, setFilter] = useState<Filter>('all')
+  const [phone, setPhone] = useState(() => window.matchMedia('(max-width: 767px)').matches)
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 767px)')
+    const update = () => setPhone(media.matches)
+    media.addEventListener('change', update)
+    update()
+    return () => media.removeEventListener('change', update)
+  }, [])
   const all = [...PROJECTS, ...SIDE_PROJECTS]
   const cases = PROJECTS.filter(matches(filter))
   const small = [...SIDE_PROJECTS].filter(matches(filter)).sort((a, b) => +b.year - +a.year)
@@ -211,9 +230,9 @@ export function Projects() {
       </section>
 
       {cases.length > 0 && (
-        <div className="container-x section space-y-20">
+        <div className="container-x section space-y-12 md:space-y-20">
           {cases.map((p) => (
-            <CaseStudy key={p.id} p={p} n={PROJECTS.indexOf(p) + 1} />
+            <CaseStudy key={p.id} p={p} n={PROJECTS.indexOf(p) + 1} phone={phone} />
           ))}
         </div>
       )}
@@ -237,8 +256,8 @@ export function Projects() {
                       <p className="mt-2 text-ink-2">{p.desc}</p>
                       {p.prize && <PrizeLine prize={p.prize} className="mt-4" />}
                       {p.live && (
-                        <span className="mt-auto flex gap-5 pt-5 text-[15px]">
-                          <a href={p.live} className="ghost-link" aria-label={fill(t.work.liveDemoAria, { name: p.name })}>
+                        <span className="mt-auto flex gap-5 pt-2 text-[15px] md:pt-5">
+                          <a href={p.live} className="ghost-link max-md:inline-flex max-md:min-h-11 max-md:items-center" aria-label={fill(t.work.liveDemoAria, { name: p.name })}>
                             {t.work.liveDemo}
                           </a>
                         </span>

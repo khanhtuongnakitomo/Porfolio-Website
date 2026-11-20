@@ -1,26 +1,38 @@
 /**
- * Smooth (inertial) scrolling with Lenis. Off under prefers-reduced-motion, where the browser's own
- * scrolling is used. The router scrolls through `smoothScrollTo` so in-page jumps glide too.
+ * Smooth (inertial) scrolling with Lenis. Touch devices and reduced motion use native scrolling.
+ * The router scrolls through `smoothScrollTo` so desktop in-page jumps glide too.
  */
 import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
 
 let lenis: Lenis | null = null
+let enabled = true
+const finePointer = window.matchMedia('(pointer: fine)')
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
-export function initSmoothScroll() {
-  if (lenis || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+function syncSmoothScroll() {
+  if (!enabled || !finePointer.matches || reducedMotion.matches) {
+    lenis?.destroy()
+    lenis = null
+    return
+  }
+  if (lenis) return
   // lerp 0.16: still smooth, but the page follows the wheel closely instead of floating behind it.
   lenis = new Lenis({ autoRaf: true, lerp: 0.16, wheelMultiplier: 1 })
 }
 
-export function setSmoothEnabled(on: boolean) {
-  if (on) initSmoothScroll()
-  else {
-    lenis?.destroy()
-    lenis = null
-  }
+export function initSmoothScroll() {
+  finePointer.addEventListener('change', syncSmoothScroll)
+  reducedMotion.addEventListener('change', syncSmoothScroll)
+  syncSmoothScroll()
 }
-export const smoothEnabled = () => !!lenis
+
+export function setSmoothEnabled(on: boolean) {
+  enabled = on
+  initSmoothScroll()
+}
+// The FX preference is independent of whether the current input and motion settings permit Lenis.
+export const smoothEnabled = () => enabled
 
 /** Scroll to an element (with an offset) or to the top. Falls back to native scrolling. */
 export function smoothScrollTo(target: Element | null, instant = false, offset = -24) {

@@ -137,7 +137,11 @@ const TargetCursor = ({
         lastScope = scope
       }
       const selector = scope ? '[data-target-cursor-scope]' : 'html'
-      const rule = s.hideDefaultCursor && pointer.inside ? `${selector}, ${selector} * { cursor: none !important; }` : ''
+      const outsideTopLayer = ':not(:where(dialog[open], dialog[open] *, :popover-open, :popover-open *))'
+      const rule =
+        s.hideDefaultCursor && pointer.inside
+          ? `@media (hover: hover) and (pointer: fine) { ${selector}${outsideTopLayer}, ${selector} *${outsideTopLayer} { cursor: none !important; } }`
+          : ''
       if (style.textContent !== rule) style.textContent = rule
     }
 

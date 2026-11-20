@@ -41,7 +41,11 @@ export const useLang = () => useSyncExternalStore(subscribe, getLang)
 export const fill = (s: string, vars: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''))
 
 const EN = {
-  nav: { about: 'About', work: 'Work', journey: 'Journey', life: 'Life', main: 'Main', menu: 'Menu', close: 'Close', skip: 'Skip to content', home: '{name}, home' },
+  nav: {
+    about: 'About', work: 'Work', journey: 'Journey', life: 'Life', main: 'Main', menu: 'Menu', close: 'Close', skip: 'Skip to content', home: '{name}, home',
+    hints: { about: 'Who I am and what I do', work: 'Projects and prizes', journey: 'Studies and team roles', life: 'Stories from outside class' },
+    preferences: 'Language, sound, theme',
+  },
   contactMe: 'Contact me',
   footer: 'Built by hand in {city}.',
   keys: {
@@ -71,7 +75,7 @@ const EN = {
     campus: 'Campus',
     grades: 'Grades after year one',
     gradesAria: 'Grades: WAM {wam} out of 100, GPA {gpa} out of 4',
-    hd: 'High Distinctions',
+    hd: 'High distinctions',
     wamFull: 'Weighted average mark',
     gpaFull: 'Grade point average',
     volume: 'Volume',
@@ -85,10 +89,11 @@ const EN = {
     more: 'A bit more about me',
     speaks: 'I speak {langs}. The rest of the story is on',
     journeyLink: 'my journey',
-    pageAnd: 'page, and what I do outside work is on',
+    pageAnd: ' page, and what I do outside work is on',
     lifeLink: 'Life',
     proud: 'Projects I’m proud of',
     seeAll: 'See all {n} projects',
+    showProject: 'Show project {index} of {total}',
     skills: 'What I build with',
     and: 'and',
   },
@@ -130,7 +135,16 @@ const EN = {
     yes: 'Download',
     no: 'Not now',
   },
-  dock: { label: 'Jump to a part of the Work page', prizes: 'Prizes', certificates: 'Certificates', top: 'Back to top', dev: 'Dev menu' },
+  dock: {
+    label: 'Jump to a part of the Work page',
+    projects: 'Projects',
+    builds: 'Builds',
+    prizes: 'Prizes',
+    certificates: 'Certificates',
+    top: 'Back to top',
+    topShort: 'Top',
+    dev: 'Dev menu',
+  },
   creds: {
     prizes: 'Prizes',
     prizesIntro: '{n} prizes from the projects above. Press a certificate to see it full size.',
@@ -170,7 +184,11 @@ const EN = {
 type Dict = typeof EN
 
 const VI: Dict = {
-  nav: { about: 'Giới thiệu', work: 'Dự án', journey: 'Hành trình', life: 'Đời sống', main: 'Chính', menu: 'Menu', close: 'Đóng', skip: 'Đến nội dung', home: '{name}, trang chủ' },
+  nav: {
+    about: 'Giới thiệu', work: 'Dự án', journey: 'Hành trình', life: 'Đời sống', main: 'Chính', menu: 'Menu', close: 'Đóng', skip: 'Đến nội dung', home: '{name}, trang chủ',
+    hints: { about: 'Về tôi và công việc của tôi', work: 'Các dự án và giải thưởng', journey: 'Việc học và vai trò trong nhóm', life: 'Chuyện ngoài lớp học' },
+    preferences: 'Ngôn ngữ, âm thanh, giao diện',
+  },
   contactMe: 'Liên hệ',
   footer: 'Tự tay làm tại {city}.',
   keys: {
@@ -218,6 +236,7 @@ const VI: Dict = {
     lifeLink: 'Đời sống',
     proud: 'Những dự án mình tự hào',
     seeAll: 'Xem cả {n} dự án',
+    showProject: 'Xem dự án {index} trong tổng số {total}',
     skills: 'Công cụ mình dùng',
     and: 'và',
   },
@@ -259,7 +278,16 @@ const VI: Dict = {
     yes: 'Tải về',
     no: 'Để sau',
   },
-  dock: { label: 'Chuyển nhanh đến một phần của trang Dự án', prizes: 'Giải thưởng', certificates: 'Chứng nhận', top: 'Lên đầu trang', dev: 'Menu thử nghiệm' },
+  dock: {
+    label: 'Chuyển nhanh đến một phần của trang Dự án',
+    projects: 'Dự án',
+    builds: 'Dự án nhỏ',
+    prizes: 'Giải thưởng',
+    certificates: 'Chứng nhận',
+    top: 'Lên đầu trang',
+    topShort: 'Lên đầu',
+    dev: 'Menu thử nghiệm',
+  },
   creds: {
     prizes: 'Giải thưởng',
     prizesIntro: '{n} giải thưởng từ các dự án ở trên. Bấm vào chứng nhận để xem ảnh lớn.',

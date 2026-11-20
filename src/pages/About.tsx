@@ -50,14 +50,14 @@ function Intro() {
           </span>
         </h1>
         <p className="body-lg mt-8 max-w-[34em] text-ink-2">{PROFILE.intro}</p>
-        <div className="mt-9 flex flex-wrap items-center gap-3">
+        <div className="about-hero-actions mt-9 flex flex-wrap items-center gap-3">
           <Link to="/projects" className="pill pill-primary">
             {t.about.seeProjects}
           </Link>
           <Link to="/" section="contact" className="pill pill-secondary">
             {t.contactMe}
           </Link>
-          <a href={PROFILE.cv} className="ghost-link ml-2">
+          <a href={PROFILE.cv} className="about-hero-actions__cv ghost-link ml-2">
             {t.about.downloadCv}
           </a>
         </div>
@@ -132,10 +132,10 @@ function Glance() {
               <p className="rig__label">{t.about.education}</p>
               <div className="rig__logos">
                 <span className="rig__logo" title="University of Technology Sydney">
-                  <img src={utsLogo} alt="UTS" />
+                  <img src={utsLogo} alt="UTS" loading="lazy" decoding="async" />
                 </span>
                 <span className="rig__logo" title="Ho Chi Minh City University of Technology">
-                  <img src={hcmutLogo} alt="HCMUT" />
+                  <img src={hcmutLogo} alt="HCMUT" loading="lazy" decoding="async" />
                 </span>
               </div>
               <p className="rig__school">{a.school}</p>
@@ -267,6 +267,9 @@ function ProudOf() {
   const t = useT()
   const featured = PROJECTS.find((p) => p.featured) ?? PROJECTS[0]
   const others = PROJECTS.filter((p) => p !== featured).slice(0, 2)
+  const disks = [featured, ...others]
+  const trackRef = useRef<HTMLDivElement>(null)
+  const [activeDisk, setActiveDisk] = useState(0)
   return (
     <section id="highlights" aria-labelledby="proud-h" className="container-x section">
       <SectionHead
@@ -281,9 +284,46 @@ function ProudOf() {
           </Link>
         }
       />
-      <div className="sk-disks">
-        {[featured, ...others].map((p, i) => (
+      <div
+        ref={trackRef}
+        className="sk-disks"
+        data-lenis-prevent-horizontal
+        onFocus={({ currentTarget, target }) => {
+          if (target.matches(':focus-visible') && currentTarget.scrollWidth > currentTarget.clientWidth) {
+            target.scrollIntoView({ block: 'nearest', inline: 'center' })
+          }
+        }}
+        onScroll={({ currentTarget }) => {
+          const first = currentTarget.children[0] as HTMLElement
+          const second = currentTarget.children[1] as HTMLElement | undefined
+          if (second) {
+            const step = second.offsetLeft - first.offsetLeft
+            if (step > 0) setActiveDisk(Math.min(disks.length - 1, Math.max(0, Math.round(currentTarget.scrollLeft / step))))
+          }
+        }}
+      >
+        {disks.map((p, i) => (
           <FloppyDisk key={p.id} p={p} i={i} featured={p === featured} />
+        ))}
+      </div>
+      <div className="sk-disks__positions">
+        {disks.map((p, i) => (
+          <button
+            key={p.id}
+            type="button"
+            aria-label={fill(t.about.showProject, { index: i + 1, total: disks.length })}
+            aria-current={i === activeDisk ? 'true' : undefined}
+            onClick={() => {
+              const track = trackRef.current
+              const disk = track?.children[i] as HTMLElement | undefined
+              if (track && disk) {
+                track.scrollTo({
+                  left: disk.offsetLeft + (disk.offsetWidth - track.clientWidth) / 2,
+                  behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+                })
+              }
+            }}
+          />
         ))}
       </div>
     </section>

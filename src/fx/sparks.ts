@@ -2,7 +2,7 @@
  * Click sparks: a short burst of lines wherever you click, buttons and links included.
  * Each burst is randomised: number of sparks,
  * angle jitter, length, distance, speed and thickness, plus the odd dot, so no two look the same.
- * Off under prefers-reduced-motion.
+ * Only for mouse clicks on fine, hover-capable pointers, and off under prefers-reduced-motion.
  */
 type Spark = { x: number; y: number; angle: number; len: number; dist: number; width: number; dur: number; dot: boolean; start: number }
 
@@ -13,6 +13,8 @@ let canvas: HTMLCanvasElement | null = null
 let sparks: Spark[] = []
 let raf = 0
 let enabled = true
+const fineHover = window.matchMedia('(hover: hover) and (pointer: fine)')
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
 export function setSparksEnabled(on: boolean) {
   enabled = on
@@ -72,6 +74,7 @@ function frame(now: number) {
 
 /** One randomised burst at (x, y). Exported for the dev menu. */
 export function burst(x: number, y: number) {
+  if (!fineHover.matches) return
   const n = Math.round(rand(6, 11))
   const turn = rand(0, Math.PI * 2)
   const start = performance.now()
@@ -95,9 +98,12 @@ export function burst(x: number, y: number) {
 const SKIP = 'input, textarea, select, [data-dev-ui]'
 
 export function initSparks() {
-  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+  // Safari before 18.2 fires a plain MouseEvent for click (no pointerType), so remember the last pointerup's type.
+  let lastPointer = ''
+  document.addEventListener('pointerup', (e) => (lastPointer = e.pointerType), { capture: true, passive: true })
   document.addEventListener('click', (e) => {
-    if (!enabled || e.detail === 0) return
+    const type = ('pointerType' in e && (e as PointerEvent).pointerType) || lastPointer
+    if (!enabled || e.detail === 0 || type !== 'mouse' || reducedMotion.matches) return
     if (e.target instanceof Element && e.target.closest(SKIP)) return
     burst(e.clientX, e.clientY)
   })

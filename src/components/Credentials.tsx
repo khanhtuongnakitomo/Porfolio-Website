@@ -33,47 +33,26 @@ export function PrizeRosette({ j }: { j: Credential }) {
   )
 }
 
-function AwardCard({ j }: { j: Credential }) {
-  return (
-    <li>
-      <Tilt>
-        <div className="mini-card">
-          <div className="relative p-3 pb-0">
-            {j.proof && <Proof src={j.proof} title={j.title} className="aspect-[4/3] w-full" />}
-            <PrizeRosette j={j} />
-          </div>
-          <div className="p-5">
-            <p className="data text-stamp">{j.year}</p>
-            <h3 className="step mt-1">{j.title}</h3>
-            <p className="mt-1 text-[15px] font-medium text-ink-2">{j.where}</p>
-            <p className="mt-3 text-ink-2">{j.detail}</p>
-          </div>
-        </div>
-      </Tilt>
-    </li>
-  )
-}
-
-function CertificateCard({ j }: { j: Credential }) {
+function CredentialCard({ j }: { j: Credential }) {
   const t = useT()
   return (
-    <li>
+    <li className={j.proof ? undefined : 'credential-card--text'}>
       <Tilt>
         <div className="mini-card">
-          <div className="p-3 pb-0">
-            {j.proof ? (
-              <Proof src={j.proof} title={j.title} className="aspect-[4/3] w-full" />
-            ) : (
-              <div className="grid aspect-[4/3] place-items-center rounded-[6px] border border-dashed border-frame text-center text-[14px] font-semibold text-stamp">
-                <span className="px-6">{t.creds.onRequest}</span>
-              </div>
+          {(j.proof || j.kind === 'prize') && (
+            <div className="credential-thumb relative p-3 pb-0">
+              {j.proof && <Proof src={j.proof} title={j.title} detail={j.detail} className="aspect-[4/3] w-full" />}
+              {j.kind === 'prize' && <PrizeRosette j={j} />}
+            </div>
+          )}
+          <div className="credential-copy p-5">
+            <p className="credential-year data text-stamp">{j.year}</p>
+            <h3 className="credential-title step mt-1">{j.title}</h3>
+            <p className="credential-issuer mt-1 text-[15px] font-medium text-ink-2">{j.where}</p>
+            <p className={`mt-3 text-ink-2${j.proof ? ' credential-detail--in-proof' : ''}`}>{j.detail}</p>
+            {!j.proof && j.kind === 'certificate' && (
+              <p className="mt-2 text-sm font-semibold text-stamp">{t.creds.onRequest}</p>
             )}
-          </div>
-          <div className="p-5">
-            <p className="data text-stamp">{j.year}</p>
-            <h3 className="step mt-1">{j.title}</h3>
-            <p className="mt-1 text-[15px] font-medium text-ink-2">{j.where}</p>
-            <p className="mt-3 text-ink-2">{j.detail}</p>
           </div>
         </div>
       </Tilt>
@@ -89,19 +68,19 @@ export function Credentials() {
     <>
       <section id="prizes" aria-labelledby="prizes-h" className="container-x section">
         <SectionHead id="prizes-h" title={t.creds.prizes} />
-        <p className="body-lg -mt-2 mb-10 max-w-[34em] text-ink-2">{fill(t.creds.prizesIntro, { n: prizes.length })}</p>
-        <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <p className="credential-intro body-lg -mt-2 mb-10 max-w-[34em] text-ink-2">{fill(t.creds.prizesIntro, { n: prizes.length })}</p>
+        <ul className="credential-grid grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {prizes.map((j) => (
-            <AwardCard key={j.title} j={j} />
+            <CredentialCard key={j.title} j={j} />
           ))}
         </ul>
       </section>
 
       <section id="certificates" aria-labelledby="certs-h" className="container-x section">
         <SectionHead id="certs-h" title={t.creds.certificates} />
-        <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <ul className="credential-grid grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {certificates.map((j) => (
-            <CertificateCard key={j.title} j={j} />
+            <CredentialCard key={j.title} j={j} />
           ))}
         </ul>
       </section>
