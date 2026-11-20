@@ -7,5 +7,8 @@
     "addBypassLinks": false,
     "ignoreReducedMotion": false
   },
-  "title": "Huynh Khanh Tuong, AI and backend developer"
+  "customScripts": {
+    "headEnd": "<link rel=\"apple-touch-icon\" href=\"/apple-touch-icon.png\">"
+  },
+  "title":"Huynh Khanh Tuong, AI and backend developer"
 }

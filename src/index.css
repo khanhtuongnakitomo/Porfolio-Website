@@ -200,6 +200,16 @@
   @media (max-width: 767px) {
     .wordmark { font-size: 22px; }
   }
+  /* The KT keycap beside the name; it dips like a pressed key when the name is hovered. */
+  .brand-key { width: 36px; height: 36px; margin-right: 10px; flex: none; transition: translate 0.15s ease; }
+  .wordmark:hover .brand-key { translate: 0 2px; }
+  .brand-key--foot { width: 28px; height: 28px; margin-right: 0; opacity: 0.9; }
+  @media (max-width: 767px) {
+    .brand-key { width: 30px; height: 30px; margin-right: 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .brand-key { transition: none; }
+  }
 
   /* Second line of a headline: same face, smaller, in the muted ink. No second typeface. */
   .muted { color: var(--text-2); }

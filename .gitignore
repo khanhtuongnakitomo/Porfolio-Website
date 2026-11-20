@@ -37,3 +37,6 @@ material/
 
 # FigCraft edit backups written by design/fc-refresh.mjs
 design/portfolio-map.your-edits*.figcraft
+
+# AI-generated images and the generator script (private, never pushed)
+generated/

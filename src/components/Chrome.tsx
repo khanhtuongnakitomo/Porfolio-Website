@@ -7,6 +7,12 @@ import { LangKnob } from './LangKnob'
 import { fill, useT } from '../i18n'
 import { KeyWord } from './Keycaps'
 import { HELLO_DONE, helloShowing } from '../fx/Hello'
+import keycap from '../assets/brand/keycap.png'
+
+/** The "KT" keycap: the site icon, also set in the header and footer corners. Decorative, so no alt text. */
+function BrandKey({ className = '' }: { className?: string }) {
+  return <img src={keycap} alt="" aria-hidden width={64} height={64} className={`brand-key ${className}`} />
+}
 
 /** About is the landing page; then the work, the story, and the person outside work. */
 const NAV: { key: 'about' | 'work' | 'journey' | 'life'; to: Path }[] = [
@@ -79,6 +85,7 @@ export function Nav({ path }: { path: Path }) {
       <header className="container-x relative z-40 mt-5">
         <nav aria-label={t.nav.main} className="site-nav flex items-center justify-between gap-4 py-2">
           <Link to="/" className="wordmark shrink-0" aria-label={fill(t.nav.home, { name: PROFILE.name })}>
+            <BrandKey />
             {PROFILE.name}
           </Link>
 
@@ -113,7 +120,10 @@ export function Nav({ path }: { path: Path }) {
       {open && (
         <div id="menu-sheet" role="dialog" aria-modal="true" aria-label={t.nav.menu} className="page-fade fixed inset-0 z-50 flex flex-col bg-canvas md:hidden">
           <div className="container-x flex items-center justify-between pt-7">
-            <span className="wordmark">{PROFILE.name}</span>
+            <span className="wordmark">
+              <BrandKey />
+              {PROFILE.name}
+            </span>
             <button type="button" onClick={() => setOpen(false)} className="pill pill-sm pill-ghost" autoFocus>
               {t.nav.close}
             </button>
@@ -154,6 +164,9 @@ export function Footer() {
             </a>
           </li>
         ))}
+        <li className="flex items-center">
+          <BrandKey className="brand-key--foot" />
+        </li>
       </ul>
     </footer>
   )
