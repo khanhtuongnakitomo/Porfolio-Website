@@ -2833,6 +2833,36 @@ article:nth-of-type(2n) .name-plate__sheen {
   text-transform: uppercase;
   color: var(--text);
 }
+/* Leave room for the preference keys beside the fifth destination, also in Vietnamese. */
+@media (72rem <= width < 83rem) {
+  .nav-caps .kw { min-width: 78px; }
+  .nav-caps .kw__top { padding-inline: 6px; }
+  .nav-caps .kw__legend { font-size: 12px; }
+}
+:lang(vi) .nav-caps .kw__top { padding-inline: 6px; }
+.subject-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.subject-link .data {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 12px;
+  padding: 3px 5px;
+  border-radius: 3px;
+  font-weight: 500;
+  transform: rotate(-3deg);
+}
+.subject-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.subject-link:hover svg { translate: 3px 0; }
+@media (max-width: 410px) {
+  .subject-link { font-size: 13px; gap: 5px; }
+  .subject-link svg { display: none; }
+}
 .kw-link:hover .kw {
   translate: 0 -1px;
 }

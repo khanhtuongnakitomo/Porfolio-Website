@@ -14,12 +14,12 @@ function BrandKey({ className = '' }: { className?: string }) {
   return <img src={keycap} alt="" aria-hidden width={64} height={64} className={`brand-key ${className}`} />
 }
 
-/** About is the landing page; then the work, the story, and the person outside work. */
-const NAV: { key: 'about' | 'work' | 'journey' | 'life'; to: Path }[] = [
+const NAV: { key: 'about' | 'work' | 'journey' | 'life' | 'learning'; to: Path }[] = [
   { key: 'about', to: '/' },
   { key: 'work', to: '/projects' },
   { key: 'journey', to: '/journey' },
   { key: 'life', to: '/life' },
+  { key: 'learning', to: '/43030' },
 ]
 
 /** "Contact me" stays on the current page and scrolls to its contact section. */
@@ -31,7 +31,7 @@ export function ContactButton({ path, className = 'pill pill-sm pill-primary', o
   )
 }
 
-/** Where each nav word starts in the typing sequence, so the four words type as one line. */
+/** Where each nav word starts in the typing sequence. */
 const startsFor = (labels: string[]) => labels.reduce<number[]>((acc, _l, i) => [...acc, i === 0 ? 0 : acc[i - 1] + labels[i - 1].length + 1], [])
 
 /** The caps stay blank until the page can be seen (after the hello greeting), then type themselves out. */
@@ -100,20 +100,31 @@ export function Nav({ path }: { path: Path }) {
 
   return (
     <>
-      <a href="#main" className="sr-only-focusable pill pill-secondary fixed top-4 left-4 z-50">
+      <Link to={path} section="main" onClick={() => document.getElementById('main')?.focus({ preventScroll: true })} className="sr-only-focusable pill pill-secondary fixed top-4 left-4 z-50">
         {t.nav.skip}
-      </a>
+      </Link>
       <header className="site-nav-wrap container-x relative z-40">
         <nav aria-label={t.nav.main} className="site-nav flex items-center justify-between gap-4 py-2">
-          <Link to="/" className="wordmark min-[72rem]:shrink-0" aria-label={fill(t.nav.home, { name: PROFILE.name })}>
-            <BrandKey />
-            {PROFILE.name}
-          </Link>
+          <div className="flex flex-col items-start min-[72rem]:shrink-0">
+            <Link to="/" className="wordmark" aria-label={fill(t.nav.home, { name: PROFILE.name })}>
+              <BrandKey />
+              {PROFILE.name}
+            </Link>
+            {path === '/' && (
+              <Link to="/43030" className="subject-link">
+                <span className="data"><span className="max-[410px]:hidden">UTS </span>43030</span>
+                {t.nav.hints.learning}
+                <svg aria-hidden width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6">
+                  <path d="M2 8h12M8 2l6 6-6 6" />
+                </svg>
+              </Link>
+            )}
+          </div>
 
           <ul className="nav-caps nav-float hidden items-center min-[72rem]:flex" data-scrolled={scrolled || undefined} data-typing={typing}>
             {NAV.map((n, i) => (
               <li key={n.to}>
-                <Link to={n.to} aria-current={path === n.to ? 'page' : undefined} className="kw-link">
+                <Link to={n.to} aria-current={path === n.to ? 'page' : undefined} className="kw-link" title={t.nav.hints[n.key]}>
                   <KeyWord text={labels[i]} start={starts[i]} on={path === n.to} />
                 </Link>
               </li>

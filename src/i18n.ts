@@ -43,7 +43,8 @@ export const fill = (s: string, vars: Record<string, string | number>) => s.repl
 const EN = {
   nav: {
     about: 'About', work: 'Work', journey: 'Journey', life: 'Life', main: 'Main', menu: 'Menu', close: 'Close', skip: 'Skip to content', home: '{name}, home',
-    hints: { about: 'Who I am and what I do', work: 'Projects and prizes', journey: 'Studies and team roles', life: 'Stories from outside class' },
+    learning: '43030',
+    hints: { about: 'Who I am and what I do', work: 'Projects and prizes', journey: 'Studies and team roles', life: 'Stories from outside class', learning: 'Learning portfolio' },
     preferences: 'Language, sound, theme',
   },
   contactMe: 'Contact me',
@@ -186,7 +187,8 @@ type Dict = typeof EN
 const VI: Dict = {
   nav: {
     about: 'Giới thiệu', work: 'Dự án', journey: 'Hành trình', life: 'Đời sống', main: 'Chính', menu: 'Menu', close: 'Đóng', skip: 'Đến nội dung', home: '{name}, trang chủ',
-    hints: { about: 'Về tôi và công việc của tôi', work: 'Các dự án và giải thưởng', journey: 'Việc học và vai trò trong nhóm', life: 'Chuyện ngoài lớp học' },
+    learning: '43030',
+    hints: { about: 'Về tôi và công việc của tôi', work: 'Các dự án và giải thưởng', journey: 'Việc học và vai trò trong nhóm', life: 'Chuyện ngoài lớp học', learning: 'Hồ sơ học tập' },
     preferences: 'Ngôn ngữ, âm thanh, giao diện',
   },
   contactMe: 'Liên hệ',

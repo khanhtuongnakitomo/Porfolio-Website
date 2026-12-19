@@ -1,0 +1,264 @@
+/* The portfolio follows the site’s paper, mechanical keys and one-column reading styles. */
+.study-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr);
+  gap: 3.5%;
+  align-items: center;
+  padding-block: clamp(60px, 6vw, 90px) clamp(74px, 7.4vw, 110px);
+}
+.study-intro .display { font-size: clamp(72px, 8.5vw, 110px); }
+.study-intro .display .muted { font-size: 0.45em; line-height: 1.1; }
+
+/* A wire-bound field book. Paper and ink stay legible in both canvas themes. */
+.study-book {
+  position: relative;
+  display: block;
+  justify-self: center;
+  container-type: inline-size;
+  width: min(80%, 362px);
+  aspect-ratio: 0.82;
+  rotate: 6deg;
+  cursor: pointer;
+  text-align: start;
+  color: var(--well);
+  background: var(--disk);
+  border-radius: 2% 5% 5% 2%;
+  box-shadow: 0 4px 3px var(--shadow), 5px 21px 30px -9px var(--shadow);
+}
+.study-page {
+  position: absolute;
+  inset: 0 1.3% 2.7% 0;
+  padding: 7% 8% 6% 14%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: var(--on-well);
+  background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+  --rule: color-mix(in srgb, var(--well) 7%, transparent);
+  background-size: 4.7cqw 4.7cqw;
+  border-radius: 1% 4% 4% 1%;
+  box-shadow: inset 0 0 1px var(--well), 0 1px 1px var(--frame), 1px 4px var(--on-well), 1px 5px var(--key-edge), 2px 7px var(--on-well);
+}
+.study-spiral {
+  display: flex;
+  position: absolute;
+  inset: 4.5% auto 4.5% -3.8%;
+  width: 10.5%;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.study-spiral i {
+  position: relative;
+  height: 1.9cqw;
+  border-radius: 8px;
+  rotate: -5deg;
+  background: linear-gradient(180deg, var(--disk-top), var(--on-well) 32%, var(--disk-top) 68%, var(--well));
+  box-shadow: 0 2px 2px var(--shadow);
+}
+.study-spiral i::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  right: -1.1cqw;
+  top: -0.85cqw;
+  width: 3.6cqw;
+  aspect-ratio: 1;
+  background: var(--disk);
+  border-radius: 50%;
+}
+.study-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 4cqw;
+  padding-bottom: 2%;
+  border-bottom: 1px solid;
+}
+.study-number {
+  position: relative;
+  isolation: isolate;
+  align-self: start;
+  font: 600 30cqw/1 var(--font-display);
+  letter-spacing: -0.04em;
+  font-stretch: 68%;
+}
+.study-number::after {
+  content: '';
+  z-index: -1;
+  background: var(--accent);
+  position: absolute;
+  inset: 51% -6% 8% -4%;
+  transform: rotate(-3deg) skewX(-12deg);
+  clip-path: polygon(1% 0, 100% 5%, 98% 55%, 100% 98%, 0 100%, 1% 58%);
+}
+.study-map { width: 100%; }
+.study-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 4%;
+  border-top: 1px solid;
+  font-size: 4.35cqw;
+  font-weight: 600;
+  line-height: 1.2;
+  gap: 2%;
+}
+.study-caption svg { flex-shrink: 0; width: 6cqw; }
+@media (prefers-reduced-motion: no-preference) {
+  .study-book { transition: rotate 300ms var(--ease), translate 300ms var(--ease); }
+  .study-book:is(:hover, :focus-visible) { rotate: 2deg; translate: 0 -5px; }
+  .study-book:active { rotate: 1deg; translate: 0 2px; }
+}
+
+/* The index stays outside the reading column so the fixed navigation never covers it. */
+.study-body {
+  display: grid;
+  grid-template-columns: minmax(196px, 22%) minmax(0, 780px);
+  column-gap: 7%;
+  border-top: 1px solid var(--frame);
+  align-items: start;
+}
+.study-index {
+  position: sticky;
+  top: 120px;
+  padding-top: 42px;
+}
+.study-index button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-size: 16px;
+  text-align: left;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.study-index button::before {
+  content: '';
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid var(--frame);
+  background: var(--plate-top);
+  box-shadow: inset 0 2px 2px var(--shadow), 0 1px var(--emboss);
+}
+.study-index button[aria-current] { font-weight: 600; color: var(--text); }
+.study-index button[aria-current]::before { background: var(--accent); border-color: var(--accent-edge); }
+.study-index button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.study-entry {
+  padding-top: 42px;
+  line-height: 1.55;
+  font-size: 18px;
+}
+.study-entry:focus, main[tabindex="-1"]:focus { outline: none; }
+.study-entry + .study-entry, .study-body p + .study-entry {
+  margin-top: 62px;
+  padding-top: 54px;
+  border-top: 1px solid var(--frame);
+}
+.study-entry h2 { text-wrap: balance; }
+.study-entry > p { margin-top: 20px; max-width: 69ch; }
+.study-entry .study-aim { font-size: 16px; color: var(--text-2); }
+.study-aim strong { margin-right: 0.5em; color: var(--text); }
+.study-entry > figure { margin-block: 28px; }
+.study-letter {
+  padding: 30px clamp(22px, 4vw, 50px);
+  background: var(--surface);
+  box-shadow: 0 1px 2px var(--shadow), 0 14px 18px -18px var(--shadow);
+}
+.study-letter blockquote { font-size: clamp(21px, 2.1vw, 28px); font-weight: 500; line-height: 1.3; letter-spacing: -0.015em; }
+.study-letter figcaption, .study-shots figcaption, .study-measure p { margin-top: 16px; font-size: 14px; line-height: 1.5; }
+.study-letter figcaption { color: var(--text-2); }
+.study-shots, .study-measure { padding: clamp(16px, 3vw, 36px); background: var(--well); color: var(--on-well); }
+.study-shots > div { max-width: 600px; margin: auto; }
+.study-shots .proof { aspect-ratio: 390 / 844; }
+.study-shots figcaption, .study-measure p { color: var(--well-muted); }
+.study-shots figcaption { text-align: center; }
+.study-table { width: 100%; font-size: 16px; }
+.study-table caption { text-align: left; margin-bottom: 14px; }
+.study-table tr { border-block: 1px solid var(--frame); }
+.study-table :is(th, td) { padding-block: 12px; }
+.study-table th { text-align: start; font-weight: 400; }
+.study-table td { text-align: end; padding-left: 14px; font-weight: 500; }
+.study-distance {
+  display: grid;
+  grid-template-columns: 7.5em 1fr 4em;
+  align-items: center;
+  gap: 16px;
+  font-size: 16px;
+  margin-top: 20px;
+}
+.study-distance .data { text-align: end; font-size: 16px; }
+.study-track { background: color-mix(in srgb, var(--on-well) 16%, transparent); }
+.study-track > span { display: block; height: 9px; background: var(--accent); }
+.study-check { padding: clamp(20px, 3vw, 32px); background: var(--surface); border: 1px solid var(--line); }
+.study-check output { min-height: 3.8em; }
+
+/* Show the full certificate, with the viewing control clear of signatures and dates. */
+.study-certificates .proof {
+  display: grid;
+  width: 100%;
+  padding: 12px 12px 0;
+  background: var(--well);
+}
+.study-certificates .proof img {
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  object-position: center;
+}
+.study-certificates .proof__hint {
+  position: static;
+  justify-self: end;
+  padding: 8px 0;
+  color: var(--on-well);
+  background: transparent;
+  opacity: 1;
+}
+
+@media (min-width: 72rem) {
+  .study-entry { padding-top: 116px; margin-top: -74px; }
+  .study-entry + .study-entry, .study-body p + .study-entry {
+    margin-top: 0;
+    padding-top: 116px;
+    border-top: 0;
+    position: relative;
+  }
+  .study-entry + .study-entry::before, .study-body p + .study-entry::before {
+    content: '';
+    position: absolute;
+    inset: 62px 0 auto;
+    border-top: 1px solid var(--frame);
+  }
+}
+@media (max-width: 960px) {
+  .study-intro { gap: 18px; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+  .study-intro .display { font-size: 8.3vw; }
+  .study-book { width: 85%; }
+  .study-body { grid-template-columns: 180px minmax(0, 1fr); gap: 4%; }
+  .study-entry { font-size: 17px; }
+  .study-index button { font-size: 15px; gap: 8px; }
+}
+@media (max-width: 767px) {
+  .study-intro { grid-template-columns: 1fr; gap: 50px; padding-block: 44px 56px; }
+  .study-intro .display { font-size: clamp(44px, 14vw, 86px); }
+  .study-intro .display .muted { font-size: 0.49em; }
+  .study-book { width: min(68%, 287px); }
+  .study-body { display: block; }
+  .study-index { position: static; padding-block: 28px; border-bottom: 1px solid var(--frame); }
+  .study-index > div { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .study-index button { font-size: 14px; }
+  .study-entry, .study-entry + .study-entry, .study-body p + .study-entry { padding-top: 36px; }
+  .study-entry + .study-entry, .study-body p + .study-entry { margin-top: 40px; }
+  .study-entry .heading-sm { line-height: 1.06; }
+  .study-entry > figure { margin-block: 22px; }
+  .study-shots .proof__hint { right: 4px; bottom: 4px; font-size: 0; gap: 0; padding: 6px; }
+  .study-table, .study-distance, .study-distance .data { font-size: 14px; }
+  .study-distance { grid-template-columns: 6.5em 1fr 3.5em; gap: 10px; }
+  .study-table td { padding-left: 8px; }
+}
+@media (max-width: 480px) {
+  :root[data-style='studio'] .study-actions .pill { padding-inline: 12px; font-size: 14px; }
+  .study-check .pill { width: 100%; }
+}
+:lang(vi) .study-entry h2 { line-height: 1.1; }

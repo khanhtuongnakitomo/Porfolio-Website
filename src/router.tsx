@@ -1,9 +1,8 @@
 import type { AnchorHTMLAttributes, MouseEvent, ReactNode } from 'react'
 import { smoothScrollTo } from './fx/smooth'
 
-/** Tiny hash router: #/work, #/about, ... Works on any static host without rewrites. */
-/** '/' is About: the landing page is the introduction. */
-export const PATHS = ['/', '/projects', '/journey', '/life'] as const
+/** The learning portfolio has a shareable URL. Existing hash links still work. */
+export const PATHS = ['/', '/projects', '/journey', '/life', '/43030'] as const
 export type Path = (typeof PATHS)[number]
 
 /** Old routes from earlier versions keep working. */
@@ -18,8 +17,18 @@ const REDIRECTS: Record<string, Path> = {
   '/credentials': '/projects',
 }
 
+const isLearningPage = () => /^\/43030\/?$/.test(window.location.pathname)
+
+function pageHref(path: Path) {
+  if (path === '/43030') return path
+  // Leave the subject URL when opening another page, including in a new tab.
+  return isLearningPage() ? `/#${path}` : `#${path}`
+}
+
 export function readPath(): Path {
-  const raw = window.location.hash.replace(/^#/, '') || '/'
+  const { hash } = window.location
+  if (!hash.startsWith('#/')) return isLearningPage() ? '/43030' : '/'
+  const raw = hash.slice(1)
   const p = REDIRECTS[raw] ?? raw
   return (PATHS as readonly string[]).includes(p) ? (p as Path) : '/'
 }
@@ -48,7 +57,14 @@ export function go(path: Path, section?: string) {
     return
   }
   pendingSection = section ?? null
-  window.location.hash = path
+  const href = pageHref(path)
+  if (href.startsWith('#')) {
+    window.location.hash = path
+  } else {
+    // pushState changes the pathname without a reload or a native navigation event.
+    window.history.pushState(null, '', href)
+    window.dispatchEvent(new PopStateEvent('popstate'))
+  }
 }
 
 export function Link({
@@ -60,7 +76,7 @@ export function Link({
 }: { to: Path; section?: string; children: ReactNode } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'>) {
   return (
     <a
-      href={`#${to}`}
+      href={pageHref(to)}
       onClick={(e: MouseEvent<HTMLAnchorElement>) => {
         onClick?.(e)
         if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return

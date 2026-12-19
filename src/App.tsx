@@ -5,6 +5,7 @@ import { About } from './pages/About'
 import { Projects } from './pages/Projects'
 import { Journey } from './pages/Journey'
 import { Life } from './pages/Life'
+import { Learning } from './pages/Learning'
 import { PATHS, readPath, scrollToSection, takePendingSection, type Path } from './router'
 import { COVER_MS, HOLD_MS, LIFT_MS, PageTransition, TRANSITION_DONE, reducedMotion, type TransitionPhase } from './fx/PageTransition'
 
@@ -24,6 +25,7 @@ const PAGES: Record<Path, () => ReactNode> = {
   '/projects': () => <Projects />,
   '/journey': () => <Journey />,
   '/life': () => <Life />,
+  '/43030': () => <Learning />,
 }
 
 export default function App() {
@@ -31,7 +33,7 @@ export default function App() {
   const lang = useLang()
   const t = useT()
   /** Names on the transition screen and in the tab title: the nav labels, so '/' reads About. */
-  const navLabels: Record<Path, string> = { '/': t.nav.about, '/projects': t.nav.work, '/journey': t.nav.journey, '/life': t.nav.life }
+  const navLabels: Record<Path, string> = { '/': t.nav.about, '/projects': t.nav.work, '/journey': t.nav.journey, '/life': t.nav.life, '/43030': '43030' }
   useEffect(() => {
     document.documentElement.lang = lang
   }, [lang])
@@ -48,12 +50,10 @@ export default function App() {
       // Wait for the new page to render, then position it.
       requestAnimationFrame(() => scrollToSection(takePendingSection(), 'instant'))
     }
-    const onHash = () => {
+    const onNavigate = () => {
       const next = readPath()
-      if (next === pathRef.current) {
-        scrollToSection(takePendingSection())
-        return
-      }
+      // History traversal can fire both popstate and hashchange for one navigation.
+      if (next === pathRef.current) return
       pathRef.current = next
       if (reducedMotion() || helloShowing()) {
         swap(next)
@@ -71,8 +71,13 @@ export default function App() {
         }, COVER_MS + HOLD_MS + LIFT_MS),
       )
     }
-    window.addEventListener('hashchange', onHash)
-    return () => (clear(), window.removeEventListener('hashchange', onHash))
+    window.addEventListener('hashchange', onNavigate)
+    window.addEventListener('popstate', onNavigate)
+    return () => {
+      clear()
+      window.removeEventListener('hashchange', onNavigate)
+      window.removeEventListener('popstate', onNavigate)
+    }
   }, [])
 
   // When the first-visit greeting's curtain clears, replay the page entrance in full view.
@@ -88,7 +93,9 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    document.title = `${PROFILE.name}, ${path === '/' ? PROFILE.role : navLabels[path]}`
+    document.title = path === '/43030'
+      ? `43030 · ${lang === 'vi' ? 'Hồ sơ học tập' : 'Learning portfolio'} · ${PROFILE.name}`
+      : `${PROFILE.name}, ${path === '/' ? PROFILE.role : navLabels[path]}`
   })
 
   const [showBlur, setShowBlur] = useState(() => window.matchMedia('(min-width: 768px)').matches)
@@ -111,7 +118,7 @@ export default function App() {
     <>
       <Nav path={path} />
       {/* key: remount on navigation (and after the greeting) so the crossfade and headline reveal replay. */}
-      <main id="main" key={`${path}-${intro}`} className="page-fade">
+      <main id="main" tabIndex={-1} key={`${path}-${intro}`} className="page-fade">
         {PAGES[path]()}
         <ContactBlock />
       </main>
