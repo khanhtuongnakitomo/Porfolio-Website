@@ -9,7 +9,7 @@ pnpm check          # type-check, build, serve, audit every page at the widths b
 pnpm check:dev      # audit the running dev server instead (faster, no build)
 ```
 
-The audit runs at 1440px, 768px, 390px and 360px in light mode, plus 1440px in dark mode. The phone runs emulate a mobile viewport and touch input.
+The audit runs at 1440px, 1280px, 768px, 390px and 360px in light mode, plus 1440px in dark mode. The phone runs emulate a mobile viewport and touch input.
 
 It fails (exit code 1) on any rule marked **fail** below. Screenshots of every page for each run and `report.md` land in `.quality/` (gitignored). **Look at the screenshots before you call a change done.** The check finds known patterns; it cannot tell you whether a page is good.
 

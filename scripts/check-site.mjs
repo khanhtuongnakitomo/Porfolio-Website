@@ -17,6 +17,7 @@ const PATHS = [...readFileSync(join(ROOT, 'src/router.tsx'), 'utf8').match(/PATH
 // Light at every width, plus dark at desktop width (the theme follows the OS on a first visit).
 const RUNS = [
   { width: 1440, scheme: 'light' },
+  { width: 1280, scheme: 'light' },
   { width: 768, scheme: 'light' },
   { width: 390, scheme: 'light' },
   { width: 360, scheme: 'light' },

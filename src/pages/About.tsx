@@ -9,6 +9,7 @@ import utsLogo from '../assets/logos/uts.svg'
 import hcmutLogo from '../assets/logos/hcmut.png'
 import { useEffect, useRef, useState } from 'react'
 import { HangingCard } from '../components/HangingCard'
+import { Film } from '../components/Film'
 import { fill, useT } from '../i18n'
 import { FloppyDisk, SkillShelf } from '../components/Studio'
 import cardFront from '../assets/card/card-front.jpg'
@@ -21,7 +22,7 @@ import cardBack from '../assets/card/card-back.jpg'
 function Intro() {
   const t = useT()
   return (
-    <section className="container-x mt-12 grid items-center gap-12 lg:mt-16 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
+    <section className="intro-hero container-x mt-12 grid items-center gap-12 lg:mt-16 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
       <div>
         {/* The greeting flips in like a departure board (React Bits SplitFlapText), in the headline's own type. */}
         <h1 className="display">
@@ -346,6 +347,7 @@ export function About() {
   return (
     <>
       <Intro />
+      <Film />
       <Glance />
       <MoreAboutMe />
       <ProudOf />

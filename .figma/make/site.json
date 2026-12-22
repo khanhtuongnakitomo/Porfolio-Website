@@ -10,6 +10,9 @@
   "icons": {
     "icon": "/favicon.png?v=2"
   },
+  "openGraph": {
+    "image": "https://tuonghuynh.tuongnakitomo.workers.dev/og.jpg"
+  },
   "customScripts": {
     "headEnd": "<link rel=\"apple-touch-icon\" href=\"/apple-touch-icon.png?v=2\">"
   },

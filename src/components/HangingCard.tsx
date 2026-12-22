@@ -341,8 +341,8 @@ export function HangingCard({ front, back, alt, label = '' }: { front: string; b
         onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setFlipped((f) => !f))}
       >
         <div className="hang__flip" data-flipped={flipped || undefined}>
-          <img className="hang__face" src={front} alt="" width={1024} height={1440} fetchPriority="high" draggable={false} />
-          <img className="hang__face hang__face--back" src={back} alt="" width={1024} height={1440} draggable={false} />
+          <img className="hang__face" src={front} alt="" width={768} height={1080} fetchPriority="high" draggable={false} />
+          <img className="hang__face hang__face--back" src={back} alt="" width={768} height={1080} fetchPriority="low" draggable={false} />
           <span className="hang__hole" aria-hidden />
         </div>
       </div>

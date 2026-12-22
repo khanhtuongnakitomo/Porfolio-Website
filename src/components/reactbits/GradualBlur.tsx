@@ -171,7 +171,8 @@ const GradualBlur = ({
           : page.scrollWidth - window.innerWidth
       const box = root.getBoundingClientRect()
       const reach = Math.max(vertical ? box.height : box.width, 1)
-      const room = start ? offset : limit - offset
+      // At rest at the top nothing is hidden yet, so the blur waits for the first scroll (it used to cover the intro's buttons).
+      const room = start ? offset : Math.min(limit - offset, offset)
       root.style.setProperty('--gradual-blur-reveal', clamp01(room / reach).toFixed(3))
     }
 

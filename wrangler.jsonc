@@ -4,8 +4,12 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "porfolio-website",
   "compatibility_date": "2026-11-01",
+  // Only films go through this script; every other file is served straight from dist/.
+  "main": "./worker/index.js",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/*.mp4"],
     // The site routes with #/ links, so every unknown path can fall back to index.html.
     "not_found_handling": "single-page-application"
   }

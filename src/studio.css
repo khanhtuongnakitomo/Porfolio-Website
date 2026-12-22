@@ -1272,7 +1272,7 @@
   transform: rotate(-7deg);
 }
 /* On narrow screens there is no room beside the frame: keep it inside the page edge. */
-@media (max-width: 1279px) {
+@media (max-width: 1359px) {
   .case-file__print {
     right: -2%;
     top: -12%;
@@ -2274,7 +2274,7 @@ article:nth-of-type(2n) .name-plate__sheen {
 .rig__nums {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 12px 20px;
   margin-top: 12px;
 }
 .rig__nums p {
@@ -2446,8 +2446,10 @@ article:nth-of-type(2n) .name-plate__sheen {
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4), 0 0 10px color-mix(in srgb, var(--screen-text) 25%, transparent);
 }
 .rig__logo img {
-  max-width: 100%;
-  max-height: 100%;
+  /* Fixed box: the UTS shield is taller than it is wide and used to spill onto the school name. */
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
 }
 .rig__numfull {
   display: block;
@@ -3431,3 +3433,65 @@ article:nth-of-type(2n) .name-plate__sheen {
 .rig:not([data-live]) * {
   animation-play-state: paused !important;
 }
+
+/* Two readings side by side on a phone: smaller digits, so 86.25 and 3.71 never touch. */
+@media (max-width: 480px) {
+  .rig__big { font-size: clamp(38px, 11.4vw, 46px); }
+}
+
+/* The intro film (About > Film): one poster with one key on it. Phones get the vertical cut. */
+.film {
+  position: relative;
+  /* Never taller than the window, so the whole picture and its controls stay in view. */
+  width: min(100%, calc((100svh - 9rem) * 16 / 9));
+  min-width: min(100%, 40rem);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-tile);
+  background: #161616;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18), 0 22px 36px -22px rgba(0, 0, 0, 0.45);
+}
+.film video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.film__play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  padding: clamp(16px, 3vw, 32px);
+  cursor: pointer;
+}
+.film__play .pill { gap: 10px; }
+.film__play:hover .pill { translate: 0 2px; }
+.film__play:focus-visible { outline: 3px solid #161616; outline-offset: -8px; }
+@media (max-width: 767px) {
+  .film {
+    width: min(100%, 24rem);
+    min-width: 0;
+    aspect-ratio: 9 / 16;
+    margin-inline: auto;
+  }
+}
+
+/* Short laptop windows: pull the introduction up so its buttons are visible without scrolling. */
+@media (min-width: 1024px) and (max-height: 860px) {
+  .intro-hero { margin-top: 20px; }
+  .intro-hero .body-lg { margin-top: 20px; }
+  .intro-hero .about-hero-actions { margin-top: 24px; }
+}
+@media (min-width: 1024px) and (max-height: 700px) {
+  .intro-hero { margin-top: 0; }
+  .intro-hero .display { font-size: 64px; }
+  .intro-hero .body-lg { margin-top: 14px; font-size: 17px; }
+  .intro-hero .about-hero-actions { margin-top: 16px; }
+}
+
+/* Vietnamese stacks accents above and below its letters, so two-line titles need more air. */
+:lang(vi) .display { line-height: 1; }
+:lang(vi) .display .muted { line-height: 1.15; margin-top: 0.4em; }
+:lang(vi) .heading { line-height: 1.08; }
