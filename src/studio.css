@@ -510,14 +510,9 @@
   opacity: 1;
 }
 
-/* Contact (§18.6): field, then a 62px full-width accent key "Say hi ⏎". */
-/* Compact contact form: field and Send on one row (stacked on phones). */
-:root[data-style='studio'] .contact-form {
-  gap: 12px;
-}
-:root[data-style='studio'] .contact-form .pill {
-  min-height: 52px;
-  margin-bottom: 0;
+/* Contact: the address itself, sized to stay on one line on the narrowest phones. */
+:root[data-style='studio'] .contact-email {
+  font-size: clamp(28px, 8.4vw, 40px);
 }
 
 /* ---------- Open-to-work switch (status indicator) ---------- */

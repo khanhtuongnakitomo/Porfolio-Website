@@ -1,4 +1,4 @@
-import { useId, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { Block } from '../data'
 import { PROFILE } from '../data'
 import { fill, useT } from '../i18n'
@@ -165,73 +165,48 @@ export function Schematic({ blocks, label, n, note }: { blocks: Block[]; label: 
 
 /* ---------- Contact block ---------- */
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
 export function ContactBlock() {
   const id = useId()
   const t = useT()
-  const [email, setEmail] = useState('')
-  const [error, setError] = useState('')
-  const [sent, setSent] = useState(false)
+  const address = useRef<HTMLAnchorElement>(null)
+  const [copied, setCopied] = useState(false)
 
-  const submit = (e: FormEvent) => {
-    e.preventDefault()
-    if (!EMAIL_RE.test(email.trim())) {
-      setError(t.contact.error)
-      return
+  useEffect(() => {
+    if (!copied) return
+    const timer = setTimeout(() => setCopied(false), 3500)
+    return () => clearTimeout(timer)
+  }, [copied])
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(PROFILE.email)
+      setCopied(true)
+    } catch {
+      // Clipboard blocked: select the address so it can be copied by hand.
+      if (address.current) window.getSelection()?.selectAllChildren(address.current)
     }
-    setError('')
-    setSent(true)
-    // No backend: hand off to the visitor's mail app with their address filled in.
-    const subject = encodeURIComponent(t.contact.subject)
-    const body = encodeURIComponent(`Hi ${PROFILE.firstName},\n\n\n\nReply to: ${email.trim()}\n`)
-    window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`
   }
 
   return (
     <section id="contact" aria-labelledby={`${id}-h`} className="container-x section">
-      {/* Compact: the question and note on the left, the email form on the right. */}
-      <div className="inverse-block grid items-center gap-x-12 gap-y-6 rounded-tile bg-inverse px-6 py-8 text-on-inverse md:px-10 lg:grid-cols-[1.1fr_1fr]">
+      {/* The question on the left, my address on the right. */}
+      <div className="inverse-block grid items-center gap-x-12 gap-y-8 rounded-tile bg-inverse px-6 py-8 text-on-inverse md:px-10 md:py-10 lg:grid-cols-[1.1fr_1fr]">
         <div>
           <Headline id={`${id}-h`} as="h2" className="heading-sm" text={t.contact.heading} />
-          <p className="mt-3 max-w-[46ch] text-[16px] leading-snug opacity-80">
-            {t.contact.text}{' '}
-            <a href={`mailto:${PROFILE.email}`} className="underline underline-offset-4">
-              {PROFILE.email}
-            </a>
-            .
-          </p>
+          <p className="mt-3 max-w-[46ch] text-[16px] leading-snug opacity-80">{t.contact.text}</p>
         </div>
         <div>
-          <form onSubmit={submit} noValidate className="contact-form flex w-full flex-col gap-2.5 sm:flex-row">
-            <label htmlFor={`${id}-email`} className="sr-only">
-              {t.contact.label}
-            </label>
-            <input
-              id={`${id}-email`}
-              type="email"
-              autoComplete="email"
-              placeholder="you@example.com"
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value)
-                if (error) setError('')
-              }}
-              aria-invalid={error ? true : undefined}
-              aria-describedby={error ? `${id}-err` : undefined}
-              className="input min-w-0 flex-1 text-left"
-            />
-            <button type="submit" className="pill pill-primary">
-              {t.contact.send}
+          <a
+            ref={address}
+            href={`mailto:${PROFILE.email}?subject=${encodeURIComponent(t.contact.subject)}`}
+            className="contact-email card-title inline-block underline decoration-1 underline-offset-[6px]"
+          >
+            {PROFILE.email}
+          </a>
+          <div className="mt-6">
+            <button type="button" className="pill pill-primary" onClick={copy}>
+              <span aria-live="polite">{copied ? t.contact.copied : t.contact.copy}</span>
             </button>
-          </form>
-          <div className="mt-2 min-h-5 text-[14px]" aria-live="polite">
-            {error && (
-              <p id={`${id}-err`} className="text-on-inverse">
-                {error}
-              </p>
-            )}
-            {sent && !error && <p>{fill(t.contact.sent, { email: PROFILE.email })}</p>}
           </div>
         </div>
       </div>
